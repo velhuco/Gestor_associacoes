@@ -98,6 +98,7 @@ Cada atleta tem um histórico da sua evolução, com três fontes:
 3. **Resultados de provas.**
 
 **Onde aparece:**
+
 - Na ficha do atleta, separador **"Performance"**: gráfico e lista de cada teste ao longo do tempo, com o melhor resultado assinalado, a evolução das avaliações e as provas.
 - **Comparação do grupo** num teste: últimos e melhores resultados de todos os atletas.
 - **No ecrã "Mudanças de grupo"**: cada atleta mostra os últimos testes e avaliações, para que as exceções sejam decididas com dados.
