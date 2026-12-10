@@ -31,7 +31,7 @@ Everything else below is proposed by Claude and marked *(proposal)*. The club ca
 
 **Non-goals (v1)**
 - Athletes logging in themselves (coach/admin only in v1).
-- Training plan authoring, payments/membership fees, chat, Strava/Garmin sync.
+- Training plan authoring and Strava/Garmin sync (planned for phase 3, see §13a), payments/membership fees, chat.
 - Google Play Store publication (APK sideload in v1; Play internal testing can come later).
 - iOS build (Flutter keeps it possible later, but not built or tested in v1).
 - Full offline editing.
@@ -238,6 +238,19 @@ Import runs in order: **athletes → attendance → race results → test result
 - Email: no club domain, so the system sends no email in v1 (temporary passwords set by the admin, dumps downloaded from the panel). If the club gets a domain later, invites and dump emails can be added with a custom SMTP provider.
 - Coaches' Android versions: target Android 8.0+ (API 26).
 - Portuguese (pt-PT) UI; code and docs in English.
+
+## 13a. Roadmap: phase 3, training planning (TrainingPeaks-like)
+Club idea for a later phase, **not designed or built now**. It gets its own design round when its turn comes. Outline only:
+- **Workout builder**: coaches create structured workouts (warm-up / sets / cool-down, by time, distance, pace, HR or RPE) and a workout library.
+- **Training calendar** per group and per athlete: drag workouts onto days; group plans with individual tweaks.
+- **Athlete / guardian access**: athletes, or guardians for minors, see their plan and mark sessions done with RPE and comments. This needs athlete accounts and a consent review, a significant change from v1 (coach-only).
+- **Device sync**: completed workouts imported from Garmin / Strava / Apple Health. These APIs need developer approval from each vendor.
+- **Load and progress**: weekly volume per segment and training load trends, linked to the v1 performance history.
+
+**What v1 does now so phase 3 fits without rework** *(Claude's call)*:
+- `sessions` and `timetable` keep a segment and duration, so planned workouts can attach to them later.
+- Users are modelled with roles (`profiles.role`), so an `athlete` / `guardian` role can be added without restructuring auth.
+- Test results and assessments keep dates and units consistent, so they can feed load and progress charts.
 
 ## 14. Left to the builder
 - Exact Flutter state management, folder structure, and UI component library (Material 3 assumed).

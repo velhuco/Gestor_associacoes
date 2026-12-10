@@ -168,9 +168,19 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 ## 13. Fora do âmbito desta versão
 
 - Acesso dos próprios atletas.
-- Planos de treino, quotas e pagamentos, chat, ligação ao Strava ou Garmin.
+- Planos de treino e ligação ao Strava ou Garmin (previstos para a Fase 3, ver abaixo), quotas e pagamentos, chat.
 - Publicação na Google Play Store e versão iPhone (possíveis mais tarde).
 - Envio de emails pelo sistema (o clube não tem domínio próprio; é possível acrescentar depois).
+
+## 13a. Futuro: Fase 3, planeamento de treino (estilo TrainingPeaks)
+Ideia do clube para uma fase posterior. Será desenhada com o clube quando chegar a altura. Em linhas gerais:
+- **Criação de treinos estruturados** pelos treinadores (aquecimento, séries, retorno à calma, por tempo, distância, ritmo ou esforço) e uma biblioteca de treinos.
+- **Calendário de treino** por grupo e por atleta, com planos de grupo e ajustes individuais.
+- **Acesso dos atletas ou dos encarregados de educação** para verem o plano e marcarem os treinos feitos, com esforço e comentários. Implica contas para atletas e rever os consentimentos.
+- **Ligação a Garmin, Strava ou Apple Health** para importar os treinos realizados.
+- **Carga de treino e evolução**, ligadas ao histórico de performance da Fase 1.
+
+A Fase 1 já é construída a pensar nisto, para que a Fase 3 se acrescente sem refazer o que existe.
 
 ## 14. O que precisamos do clube
 
