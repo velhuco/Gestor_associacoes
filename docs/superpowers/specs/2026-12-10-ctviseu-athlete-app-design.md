@@ -36,7 +36,7 @@ Everything else below is proposed by Claude and marked *(proposal)*. The club ca
 - Full offline editing.
 
 **Anti-goals (would be a failure even if it "works")**
-- A coach can change athletes outside their group, or see another group's sensitive data.
+- A coach can change athletes outside their group, or see another group's administrative personal data (NIF, address, emails).
 - Club data that can't be got out (export missing fields or not openable in Excel).
 - Import that silently duplicates or overwrites athletes.
 - Coaches find logging in slower than the WhatsApp/spreadsheet they use today.
@@ -73,10 +73,11 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 | Role | Where | Can |
 |---|---|---|
 | **Admin** *(proposal: club direction, 1–2 people)* | Web panel (and app) | Everything: all groups, coach accounts, move athletes between groups, import, full export, delete/anonymise athletes, see audit log |
-| **Coach** (3) | App (web read-only optional) | **Own group:** view/create/edit athletes, attendance and results. **Other groups:** view only, read-only, sensitive fields hidden (club decision). Export **their own group** |
+| **Coach** (3) | App (web read-only optional) | **Own group:** view/create/edit athletes, attendance and results. **Other groups:** read-only, including medical notes and emergency contacts; administrative data hidden (club decision). Export **their own group** |
 
 - A coach is linked to one group; the data model allows several coaches per group (e.g. an assistant later) without changes.
-- **Cross-group visibility** (club decision 2026-12-10): coaches can see athletes of the other groups but not change them. Hidden from other groups' coaches *(Claude's call, data minimisation)*: medical notes, NIF, address, and guardian/emergency contact details. Implemented by keeping those fields in a separate `athlete_private` table with own-group-only RLS. Other groups' attendance and race results are visible read-only.
+- **Cross-group visibility** (club decision 2026-12-10): coaches can see athletes of the other groups but not change them. **Safety data is visible to every coach** (club decision 2026-12-10: sessions change and a coach may take another group's athletes): medical notes, emergency contact, and guardian name + phone. **Hidden from other groups' coaches** *(Claude's call, data minimisation: not needed to run a session)*: NIF, address, athlete and guardian emails. Those fields live in a separate `athlete_private` table with own-group + admin RLS.
+- When a coach opens the medical notes of an athlete outside their group, it is written to the audit log *(Claude's call: medical data is special-category under GDPR, so cross-group access should be traceable)*. The coach is not blocked or warned. Other groups' attendance and race results are visible read-only.
 - **Every athlete belongs to exactly one group** (club decision: there are no athletes without a group). `athletes.group_id` is NOT NULL; inactive athletes keep their group with status *inactive*. Joint sessions across groups are out of scope for v1.
 - **Groups follow age categories (escalões).** Each group is configured with the FTP escalões it covers (e.g. Benjamins + Infantis → group 1). An athlete's escalão is computed from year of birth and the season year; the escalão table (name, min/max age at 31 Dec of the season year) is editable by the admin, because the federation can change it.
 - **Group changes are semi-automatic, started by the admin** (club offered fully automatic or semi-automatic; Claude's call: semi-automatic, because exceptions such as an athlete staying an extra year must not be moved silently):
@@ -116,7 +117,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
   - club: group_id, status (active / inactive / injured), join date, membership number
   - federation: **FTP licence number** (Federação de Triatlo de Portugal), licence expiry date
   - medical: medical exam (EMD) expiry date, medical notes (restricted), emergency contact name/phone
-  - *restricted fields (medical notes, NIF, address, guardian and emergency contacts) live in `athlete_private`: own group + admin only*
+  - *`athlete_private` (own group + admin only): NIF, address, athlete email, guardian email. Medical notes, emergency contact and guardian name/phone stay on `athletes`, readable by all coaches.*
   - minors: guardian name, phone, email, relationship
   - consent: data-processing consent date, photo/image consent (yes/no), consent given by (self/guardian)
   - sport: swim/bike/run level (1–5 or text), equipment notes, general notes
@@ -132,7 +133,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 
 ### Mobile app (coach) *(screens in Portuguese, pt-PT)*
 1. **Lock screen**: biometric prompt.
-2. **My group**: searchable athlete list with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired). A group switcher shows **other groups read-only** (no edit buttons, restricted fields hidden).
+2. **My group**: searchable athlete list with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired). A group switcher shows **other groups read-only** (no edit buttons; medical notes and emergency/guardian phones shown with tap-to-call; NIF, address and emails hidden).
 3. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
 4. **Add athlete** to own group.
 5. **Attendance** *(proposal)*: create today's session in two taps, tick athletes present.
@@ -172,14 +173,15 @@ Import runs in three steps, in order: **athletes → attendance → race results
 
 ## 10. Privacy and GDPR
 - Supabase project in an **EU region** (Frankfurt or Paris).
-- Data minimisation: restricted fields (medical notes, NIF, address, guardian/emergency contacts) are visible to the athlete's own group coach and admins only; other coaches see the rest read-only. NIF optional.
+- Data minimisation: NIF, address and emails are visible to the athlete's own group coach and admins only. Medical notes and emergency/guardian phone are visible to all coaches for safety, and cross-group opening of medical notes is logged. NIF optional.
+- The consent text given to athletes/guardians must state that **all club coaches** can see medical notes and emergency contacts. The club adapts its consent form before go-live.
 - Consent fields recorded per athlete; for under-18s, consent is given by the guardian.
 - Right to erasure: admin can delete or anonymise an athlete (keeps anonymised attendance/results statistics).
 - Exports contain personal data. The weekly dumps live in a private bucket and links expire. A note in the panel reminds the admin to store downloaded files safely.
 - Audit log for changes, imports and exports.
 
 ## 11. Testing strategy
-1. **Database / RLS tests** (SQL test scripts run against a local Supabase via CLI): the coach of group A **can select** group B athletes but **cannot insert/update/delete** them, **cannot select** group B's `athlete_private` rows, and cannot see no-group athletes; the admin can do everything; an anonymous user gets nothing. These are the most important tests.
+1. **Database / RLS tests** (SQL test scripts run against a local Supabase via CLI): the coach of group A **can select** group B athletes but **cannot insert/update/delete** them, **can read** group B's medical notes and emergency contacts (and that read of medical notes is audit-logged), **cannot select** group B's `athlete_private` rows, the admin can do everything; an anonymous user gets nothing. These are the most important tests.
 2. **Edge Function tests**: export produces a valid xlsx with the expected sheets/columns, and a coach-triggered export is group-limited. Import dry run classifies New/Update/Error correctly, matching works, and commit is atomic.
 3. **Flutter**: unit tests for models/validation, widget tests for the main screens, and the biometric lock flow tested with a mocked `local_auth`.
 4. **Web**: Playwright end-to-end tests for login + MFA, import (dry run → commit), export download, and moving an athlete between groups.

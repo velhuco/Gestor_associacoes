@@ -37,7 +37,9 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 | **Treinador** (3) | Aplicação | **Seu grupo:** ver, criar e editar atletas. **Outros grupos:** apenas consultar, sem alterar. Exportar o seu grupo |
 
 - Um treinador **pode ver** os atletas dos outros grupos, **mas não os pode alterar**.
-- Nos outros grupos **não são mostrados os dados sensíveis**: notas médicas, NIF, morada e contactos do encarregado de educação e de emergência. Esses dados só são vistos pelo treinador do próprio grupo e pela direção.
+- Como os treinos podem mudar e um treinador pode ficar com atletas de outro grupo, **todos os treinadores veem as notas médicas, o contacto de emergência e o nome e telefone do encarregado de educação** de qualquer atleta, com ligação direta para telefonar.
+- O **NIF, a morada e os emails** só são vistos pelo treinador do próprio grupo e pela direção, porque não são precisos para dar um treino.
+- Quando um treinador abre as notas médicas de um atleta de outro grupo, isso fica registado (sem o impedir), como boa prática de proteção de dados de saúde.
 - **Todos os atletas pertencem a um grupo.** Os atletas inativos mantêm o grupo, com o estado "inativo".
 - **Os grupos seguem os escalões.** Cada grupo tem os escalões da FTP que abrange (por exemplo, Benjamins + Infantis → grupo 1). O escalão de cada atleta é calculado a partir da data de nascimento e da época. A direção pode editar a tabela de escalões, se a Federação a alterar.
 - **Mudança de grupo semi-automática, iniciada pela direção:**
@@ -118,13 +120,14 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 
 - Dados alojados na **União Europeia**.
 - Consentimentos registados por atleta. Nos menores de 18 anos, o consentimento é dado pelo encarregado de educação.
+- **O formulário de consentimento do clube deve indicar que todos os treinadores do clube têm acesso às notas médicas e aos contactos de emergência.** O clube deve atualizá-lo antes da entrada em produção.
 - Direito ao esquecimento: a direção pode apagar ou anonimizar um atleta.
 - Registo de todas as alterações, importações e exportações.
 - Os ficheiros exportados contêm dados pessoais e devem ser guardados em local seguro.
 
 ## 11. Testes e aceitação
 
-1. Testes automáticos, sobretudo a garantir que **nenhum treinador altera atletas de outro grupo nem vê os seus dados sensíveis**.
+1. Testes automáticos, sobretudo a garantir que **nenhum treinador altera atletas de outro grupo nem vê o NIF, a morada e os emails de outros grupos**.
 2. Testes da importação e da exportação com o ficheiro real do clube.
 3. Testes em pelo menos dois telemóveis Android reais (um com impressão digital, outro com reconhecimento facial).
 4. **Semana de teste com os 3 treinadores e a direção**, num ambiente de testes, com uma lista de tarefas (procurar um atleta, editar, exportar, etc.). Depois recolhem-se as opiniões e fazem-se os ajustes.
