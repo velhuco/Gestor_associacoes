@@ -1,0 +1,211 @@
+# Clube de Triatlo de Viseu — Athlete Management App: Design
+
+Date: 2026-12-10 · Status: for approval (open questions answered)
+
+## 1. Intent and why
+
+The club needs one place to keep its athlete profiles, replacing scattered spreadsheets and messages. Three coaches each run a different training group; each should manage their own athletes from their phone, quickly and securely. The club must always be able to get all of its data out as an Excel file, so it is never locked into the app.
+
+Success looks like: every athlete is in the system (bulk-imported, not retyped), each coach uses the app weekly for their group, and the admin can produce a complete Excel dump in one click at any time.
+
+## 2. Requirements from the club (mandatory)
+
+1. **3 coaches, 3 groups.** Each coach manages a different group.
+2. **Biometric authentication** in the mobile app.
+3. **Backend dump to Excel.**
+4. **Android app delivered as an APK.**
+5. **Web admin panel on Vercel**, alongside the app.
+6. **Import of existing athletes** (bulk).
+
+Everything else below is proposed by Claude and marked *(proposal)*. The club can strike or change it.
+
+## 3. Goals, non-goals, anti-goals
+
+**Goals**
+- Coaches manage their own group's athletes on Android, unlocked by fingerprint/face.
+- An admin manages everything from a web panel: groups, coaches, athletes, import, export.
+- Full Excel export on demand plus an automatic weekly dump.
+- Bulk import of the existing athlete list from Excel/CSV.
+- GDPR-appropriate handling of personal data, including minors.
+
+**Non-goals (v1)**
+- Athletes logging in themselves (coach/admin only in v1).
+- Training plan authoring, payments/membership fees, chat, Strava/Garmin sync.
+- Google Play Store publication (APK sideload in v1; Play internal testing can come later).
+- iOS build (Flutter keeps it possible later, but not built or tested in v1).
+- Full offline editing.
+
+**Anti-goals (would be a failure even if it "works")**
+- A coach can see or change athletes outside their group.
+- Club data that can't be got out (export missing fields or not openable in Excel).
+- Import that silently duplicates or overwrites athletes.
+- Coaches find logging in slower than the WhatsApp/spreadsheet they use today.
+
+## 4. Approaches considered
+
+| Approach | Trade-off | Verdict |
+|---|---|---|
+| **A. Flutter app + Supabase backend + Next.js admin on Vercel** | One Postgres DB with row-level security enforcing group privacy; EU hosting; easy xlsx generation; Flutter builds APK (and iOS later). Free Supabase tier pauses after ~1 week idle (mitigate with a keep-alive or $25/mo Pro). | **Chosen** |
+| B. Native Kotlin + Firebase | Android-only; Firestore's document model is awkward to flatten into Excel sheets and to enforce per-group rules cleanly. | Rejected |
+| C. Phone-only app with local storage | No shared data between coaches, no backend to dump. Fails requirements 1 and 3. | Rejected |
+
+The club chose A, and added Vercel for the admin panel and an import feature.
+
+## 5. Architecture
+
+```
+ Android app (Flutter)  ─┐
+                         ├──►  Supabase (EU region)
+ Web admin (Next.js,     │      • Postgres + Row-Level Security
+ hosted on Vercel)      ─┘      • Auth (email + password)
+                                • Edge Functions: export-xlsx, import-athletes
+                                • Storage: private "exports" bucket
+                                • pg_cron: weekly dump + keep-alive
+```
+
+- **Supabase** is the single source of truth. All access rules live in the database (RLS), not in app code, so both clients get the same protection.
+- **Mobile app**: Flutter, Android target, `supabase_flutter`, `local_auth`, `flutter_secure_storage`.
+- **Web admin**: Next.js (App Router) on Vercel, `@supabase/ssr`. Admin-only.
+- **Excel**: generated server-side in an Edge Function (SheetJS / `exceljs`), so the output is identical whether triggered from web, app or schedule.
+
+## 6. Roles and permissions
+
+| Role | Where | Can |
+|---|---|---|
+| **Admin** *(proposal: club direction, 1–2 people)* | Web panel (and app) | Everything: all groups, coach accounts, move athletes between groups, import, full export, delete/anonymise athletes, see audit log |
+| **Coach** (3) | App (web read-only optional) | View/create/edit athletes **in their own group only**; attendance and results for their group; export **their own group** |
+
+- A coach is linked to one group; the data model allows several coaches per group (e.g. an assistant later) without changes.
+- An athlete belongs to **exactly one group or none** *(Claude's call)*. Athletes with no group (inactive, self-coached, federated only) are visible to admins only. Joint sessions across groups are out of scope for v1.
+- Moving an athlete to another group is admin-only *(proposal)*: it prevents coaches "pulling" athletes between groups.
+- Enforced by RLS policies keyed on `auth.uid()` → `coaches.group_id`, plus `profiles.role = 'admin'`.
+
+## 7. Authentication
+
+**Mobile (mandatory biometrics)**
+1. First use: the coach signs in with email + password. The club has no email domain, so **the admin creates the account in the web panel with a temporary password**, gives it to the coach in person, and the app forces a password change at first login. No emails are sent by the system in v1.
+2. The app then requires biometric enrolment on the device. **Broad device support** (club decision: coaches' phones unknown): any enrolled biometric is accepted, fingerprint or face, strong or weak.
+   - If the device has a **strong (Class 3)** biometric, the Supabase refresh token is encrypted with a Keystore key that needs biometric authentication, so it is cryptographically bound to the biometric.
+   - If the device only has a **weak (Class 2)** biometric, such as most face unlock, the token is still stored Keystore-encrypted, but the biometric prompt acts as an app gate, not a key unlock. This is accepted as a trade-off for device coverage.
+   - The app records which mode each device uses (shown to the admin per coach), so the club can see who has the weaker protection.
+3. Every app open, and on return after **5 minutes** in background *(proposal)*, shows the biometric prompt. No biometric = no access.
+4. Fallback: if biometrics fail 5× or the device has none enrolled, the user must sign in again with email + password; the app does not unlock with just a device PIN.
+5. Logout or admin disabling the coach revokes the session server-side.
+
+**Web admin**
+- Email + password plus **TOTP two-factor** (Supabase MFA) for admin accounts *(Claude's call: the biometric requirement applies to the mobile app)*. Browser passkeys are a possible later upgrade.
+
+## 8. Data model (core)
+
+- `groups` — id, name, description, active
+- `profiles` — user id, name, email, role (`admin` | `coach`), active
+- `coaches` — user id → group id (many-to-one)
+- `athletes`
+  - identity: first/last name, date of birth, sex, NIF *(optional)*, photo *(optional)*
+  - contact: phone, email, address, postal code, locality
+  - club: group_id, status (active / inactive / injured), join date, membership number
+  - federation: **FTP licence number** (Federação de Triatlo de Portugal), licence expiry date
+  - medical: medical exam (EMD) expiry date, medical notes (restricted), emergency contact name/phone
+  - minors: guardian name, phone, email, relationship
+  - consent: data-processing consent date, photo/image consent (yes/no), consent given by (self/guardian)
+  - sport: swim/bike/run level (1–5 or text), equipment notes, general notes
+  - audit: created/updated at/by
+- `sessions` — group, date/time, discipline (swim/bike/run/brick/S&C), location, notes
+- `attendance` — session × athlete, status (present / absent / excused)
+- `race_results` — athlete, date, event name, distance (sprint/olympic/…/other), category, overall time, splits (swim/T1/bike/T2/run), position overall/category, notes
+- `audit_log` — who changed what, when (insert/update/delete on athletes, group moves, exports, imports)
+
+## 9. Features
+
+**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, and **import of all existing data, including historical attendance and race results** (club decision). The attendance and results tables therefore exist from phase 1 and appear in the export. **Phase 2** = the app screens for recording new attendance and race results.
+
+### Mobile app (coach) *(screens in Portuguese, pt-PT)*
+1. **Lock screen**: biometric prompt.
+2. **My group**: searchable athlete list with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired).
+3. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
+4. **Add athlete** to own group.
+5. **Attendance** *(proposal)*: create today's session in two taps, tick athletes present.
+6. **Race results** *(proposal)*: add a result to an athlete.
+7. **Alerts** *(proposal)*: list of expiring licences/medicals in my group.
+8. **Export my group** to Excel (opens/shares the .xlsx).
+
+### Web admin panel (Vercel)
+1. Dashboard: athlete counts per group, expiring documents, last export/backup time.
+2. Athletes: table across all groups, filters, edit, **move between groups**, deactivate, GDPR delete/anonymise.
+3. Groups & coaches: create/rename groups, invite/disable coaches, assign coach → group.
+4. **Import** (below).
+5. **Export** (below), including history of automatic dumps.
+6. Audit log viewer.
+
+### Import (mandatory)
+**What the club has** (club decision): one spreadsheet containing all athletes, plus historical attendance and race results. It must be **split across the 3 groups**; the club will supply the athlete → group breakdown. That breakdown is pending, so the importer must accept the group either as a column in the file or as a separate athlete → group list uploaded alongside it.
+
+Import runs in three steps, in order: **athletes → attendance → race results**, because the history rows refer to athletes already imported. Attendance and result rows are linked to athletes by licence number, or by name + date of birth. History rows that match no athlete are reported as errors and not imported.
+
+- In the web panel, the admin uploads **.xlsx or .csv**; a workbook with several sheets can be imported sheet by sheet.
+- A **downloadable template** is provided, with the same columns as the "Atletas" sheet of the export, so export → edit in Excel → re-import works round-trip.
+- Flexible column mapping screen if the club's existing sheet has different headers (auto-match by header name, admin confirms).
+- **Dry run first**: preview table showing each row as *New* / *Update* / *Error* with reasons (missing name, bad date, unknown group, duplicate in file).
+- **Matching** to avoid duplicates: by FTP licence number if present, otherwise by first name + last name + date of birth.
+- Updates only overwrite fields that are non-empty in the file *(proposal)*; nothing is deleted by import.
+- Group assignment from a "Grupo" column, a separate athlete → group list, or one group chosen for the whole file. Athletes with no group assigned are imported as "no group" (admin-only) and listed for follow-up.
+- Commit is all-or-nothing (single transaction), recorded in the audit log with a row count.
+
+### Excel dump (mandatory)
+- Edge Function `export-xlsx` builds one workbook with sheets: **Atletas, Grupos, Treinadores, Presenças, Resultados**, plus an "Info" sheet with export date and the exporter's name.
+- Columns are human-readable Portuguese headers; dates are real Excel dates; one row per record.
+- Triggers:
+  - **On demand** in the web panel (all data) and the app (coach: own group; admin: all).
+  - **Automatic weekly dump** *(proposal: Sundays 23:00 Lisbon time)* via pg_cron. It is saved to a private Storage bucket and the last 12 are kept *(proposal)*. No email (no club domain); the admin downloads dumps from the panel.
+- Coach exports are restricted by the same RLS, so a coach's file contains only their group.
+
+## 10. Privacy and GDPR
+- Supabase project in an **EU region** (Frankfurt or Paris).
+- Data minimisation: medical notes free text is visible to coach of the group and admins only; NIF optional.
+- Consent fields recorded per athlete; for under-18s, consent is given by the guardian.
+- Right to erasure: admin can delete or anonymise an athlete (keeps anonymised attendance/results statistics).
+- Exports contain personal data. The weekly dumps live in a private bucket and links expire. A note in the panel reminds the admin to store downloaded files safely.
+- Audit log for changes, imports and exports.
+
+## 11. Testing strategy
+1. **Database / RLS tests** (SQL test scripts run against a local Supabase via CLI): the coach of group A cannot select/insert/update/delete group B athletes; the admin can; an anonymous user gets nothing. These are the most important tests.
+2. **Edge Function tests**: export produces a valid xlsx with the expected sheets/columns, and a coach-triggered export is group-limited. Import dry run classifies New/Update/Error correctly, matching works, and commit is atomic.
+3. **Flutter**: unit tests for models/validation, widget tests for the main screens, and the biometric lock flow tested with a mocked `local_auth`.
+4. **Web**: Playwright end-to-end tests for login + MFA, import (dry run → commit), export download, and moving an athlete between groups.
+5. **Real-device testing**: the APK is installed on at least two Android phones (one fingerprint, one face unlock) to check biometrics, background re-lock and session revocation.
+6. **User acceptance test with the 3 coaches + admin**: import the real athlete list into a staging project, each coach runs a scripted checklist for one week (find athlete, edit, attendance, result, export), feedback is collected, then the go-live import into production.
+7. **Environments**: `staging` and `production` Supabase projects; Vercel preview deployments per change.
+
+## 12. Delivery
+**Ownership and handover** (club decision): during development the developer owns the Supabase organisation, the Vercel project, the GitHub repo and the APK signing keystore. At production go-live they are **transferred to the club**:
+- Supabase: transfer the project to a club-owned organisation.
+- Vercel: transfer the project to a club-owned account/team.
+- Hand over the keystore file + passwords and the repo, with a short runbook (how to build a release, rotate admin, restore a backup).
+- A handover checklist is part of the plan and is ticked off before go-live.
+- Release APK signed with a club keystore (kept safe; losing it blocks future updates). It is shared to coaches via a link (Supabase Storage or Google Drive) with install instructions.
+- The app shows its version and, *(proposal)*, a "new version available" banner when the server reports a newer build.
+- Web panel at a Vercel URL (custom domain optional, e.g. `admin.<club domain>`).
+
+## 13. Constraints
+- Club budget: aim for **€0/month** (Supabase free + Vercel hobby).
+- Idle pause: a pg_cron job inside the database probably does not count as activity, so a **Vercel Cron job pings the Supabase API daily** *(Claude's call)*.
+- Backups: the free tier has no automatic database backups, so a **weekly GitHub Actions `pg_dump`** goes to private storage alongside the Excel dump *(Claude's call)*.
+- Email: no club domain, so the system sends no email in v1 (temporary passwords set by the admin, dumps downloaded from the panel). If the club gets a domain later, invites and dump emails can be added with a custom SMTP provider.
+- Coaches' Android versions: target Android 8.0+ (API 26).
+- Portuguese (pt-PT) UI; code and docs in English.
+
+## 14. Left to the builder
+- Exact Flutter state management, folder structure, and UI component library (Material 3 assumed).
+- Choice of xlsx library in the Edge Function.
+- Table/column naming, migrations layout, CI setup (GitHub Actions suggested).
+- Visual styling (club colours/logo to be supplied by the club; neutral defaults until then).
+
+## 15. Club decisions (answered 2026-12-10)
+1. **Coaches' phones**: unknown, so support broadly. Strong biometrics bind the login key; weak face unlock is accepted as an app gate (§7).
+2. **Existing data**: one file with everything, including historical attendance and results; it must be split across the 3 groups using a breakdown the club will supply (§9 Import). *Still pending: the file itself and the breakdown.*
+3. **Email domain**: none, so no system email; admin sets temporary passwords (§7).
+4. **Ownership**: the developer holds all accounts and keys during development and transfers them to the club at production (§12).
+
+## 16. Documents
+- This document (English) is for the developer.
+- A Portuguese (pt-PT) version for the club: `2026-12-10-ctviseu-athlete-app-design.pt.md`.
