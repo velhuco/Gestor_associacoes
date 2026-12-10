@@ -1,4 +1,4 @@
-# Clube de Triatlo de Viseu — Athlete Management App: Design
+# Triatlo Viseu (Associação Os Infantes de Viseu) — Athlete Management App: Design
 
 Date: 2026-12-10 · Status: for approval (open questions answered)
 
@@ -10,7 +10,7 @@ Success looks like: every athlete is in the system (bulk-imported, not retyped),
 
 ## 2. Requirements from the club (mandatory)
 
-1. **3 coaches, 3 groups.** Each coach manages a different group.
+1. **3 coaches, 4 groups.** Iniciação 1 and Iniciação 2 share one coach; Formação and Formação Avançada each have their own.
 2. **Biometric authentication** in the mobile app.
 3. **Backend dump to Excel.**
 4. **Android app delivered as an APK.**
@@ -73,21 +73,25 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 | Role | Where | Can |
 |---|---|---|
 | **Admin** *(proposal: club direction, 1–2 people)* | Web panel (and app) | Everything: all groups, coach accounts, move athletes between groups, import, full export, delete/anonymise athletes, see audit log |
-| **Coach** (3) | App (web read-only optional) | **Own group:** view/create/edit athletes, attendance and results. **Other groups:** read-only, including medical notes and emergency contacts; administrative data hidden (club decision). Export **their own group** |
+| **Coach** (3) | App (web read-only optional) | **Own group(s):** view/create/edit athletes, attendance and results. **Other groups:** read-only, including medical notes and emergency contacts; administrative data hidden (club decision). Export **their own group(s)** |
 
-- A coach is linked to one group; the data model allows several coaches per group (e.g. an assistant later) without changes.
+- Coaches and groups are **many-to-many** (`coach_groups`): the Iniciação coach has two groups; a group can have several coaches (e.g. an assistant later). "Own group" everywhere below means any group the coach is assigned to.
 - **Cross-group visibility** (club decision 2026-12-10): coaches can see athletes of the other groups but not change them. **Safety data is visible to every coach** (club decision 2026-12-10: sessions change and a coach may take another group's athletes): medical notes, emergency contact, and guardian name + phone. **Hidden from other groups' coaches** *(Claude's call, data minimisation: not needed to run a session)*: NIF, address, athlete and guardian emails. Those fields live in a separate `athlete_private` table with own-group + admin RLS.
 - When a coach opens the medical notes of an athlete outside their group, it is written to the audit log *(Claude's call: medical data is special-category under GDPR, so cross-group access should be traceable)*. The coach is not blocked or warned. Other groups' attendance and race results are visible read-only.
 - **Every athlete belongs to exactly one group** (club decision: there are no athletes without a group). `athletes.group_id` is NOT NULL; inactive athletes keep their group with status *inactive*. Joint sessions across groups are out of scope for v1.
-- **Groups follow age categories (escalões).** Each group is configured with the FTP escalões it covers (e.g. Benjamins + Infantis → group 1). An athlete's escalão is computed from year of birth and the season year; the escalão table (name, min/max age at 31 Dec of the season year) is editable by the admin, because the federation can change it.
-- **Group changes are semi-automatic, started by the admin** (club offered fully automatic or semi-automatic; Claude's call: semi-automatic, because exceptions such as an athlete staying an extra year must not be moved silently):
-  1. When a new season starts (season start date configurable, default 1 January), the web dashboard shows "N athletes change escalão". The admin can also open the screen at any time.
-  2. The **"Mudanças de escalão" screen** lists every athlete whose computed escalão now maps to a different group: current group → proposed group, with the reason (new escalão).
-  3. Every row is ticked by default. The admin unticks exceptions and can pin an athlete to their current group until the next season.
-  4. On confirm, all moves apply in one transaction, are written to the audit log, and both coaches see the change straight away. A summary is downloadable as Excel.
-  - Fully automatic moves (a scheduled job at season start) can be switched on later with the same logic; off in v1.
+- **The 4 training groups** (club letter, 2026 season): **Iniciação 1** (Benjamins born 2018–2020), **Iniciação 2** (Benjamins born 2017 + the rest of the Iniciação age group), **Formação**, **Formação Avançada**. Group names are editable by the admin.
+- **Groups are defined by age, every group including Formação → Formação Avançada** (club decision). Each group has an **age rule: min/max age reached during the season's calendar year** (e.g. Iniciação 1 = ages 6–8). Rules are relative ages, not birth years, so they roll forward each season without editing. FTP escalões are also computed and shown on the profile for information, but group assignment uses the group age rules. *Pending from the club: the age ranges of Iniciação 2, Formação and Formação Avançada.*
+- **Season**: group changes happen at the end of the competitive season. The **season change date is configurable, default 1 September** (the 2026 timetable starts 8 September).
+- **Exceptions** (club: some children aren't ready for their age group): the admin can set an exception on an athlete: **keep in current group** or **place in group X**, with a mandatory short reason. An exception stays in force until removed and overrides the age rule.
+- **Group changes are semi-automatic, started by the admin** (club offered either; Claude's call: semi-automatic, so no child is moved without the admin seeing it):
+  1. From the season change date, the web dashboard shows "N athletes change group". The admin can also open the screen at any time.
+  2. The **"Mudanças de grupo" screen** lists every athlete whose age rule now points to a different group: current → proposed group, with the reason (age).
+  3. Athletes with an **exception** appear in their own section flagged "exceção da época anterior", with the reason, **unticked by default**, so each exception is reviewed every season but never applied silently. The admin can keep, change or remove the exception there.
+  4. Normal moves are ticked by default; the admin can untick any (which creates an exception, asking for a reason).
+  5. On confirm, all moves apply in one transaction, are written to the audit log, and the affected coaches see the change straight away. A summary is downloadable as Excel.
+  - Fully automatic moves (a scheduled job on the season change date) can be switched on later with the same logic; off in v1.
 - Manual moves between groups are admin-only: it prevents coaches "pulling" athletes between groups.
-- Enforced by RLS policies keyed on `auth.uid()` → `coaches.group_id`, plus `profiles.role = 'admin'`.
+- Enforced by RLS policies keyed on `auth.uid()` → `coach_groups`, plus `profiles.role = 'admin'`.
 
 ## 7. Authentication
 
@@ -107,10 +111,13 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 ## 8. Data model (core)
 
 - `groups` — id, name, description, active
-- `escaloes` — name, min age, max age (age at 31 Dec of season year), order; `group_escaloes` maps escalões to groups
-- `group_pins` — athlete, season: keeps an athlete in their current group for that season despite their escalão
+- `group_age_rules` — group, min age, max age (age reached in the season's calendar year)
+- `escaloes` — FTP escalão name, min/max age, order (informational, admin-editable)
+- `group_exceptions` — athlete, type (keep / place in group X), target group, reason, set by/at, active
+- `seasons` — name (e.g. 2026/27), change date, timetable start date
+- `timetable` — group, weekday, start/end time, segment (Natação/Corrida/Ciclismo), location, valid from/to
 - `profiles` — user id, name, email, role (`admin` | `coach`), active
-- `coaches` — user id → group id (many-to-one)
+- `coach_groups` — user id ↔ group id (many-to-many)
 - `athletes`
   - identity: first/last name, date of birth, sex, NIF *(optional)*, photo *(optional)*
   - contact: phone, email, address, postal code, locality
@@ -122,35 +129,38 @@ The club chose A, and added Vercel for the admin panel and an import feature.
   - consent: data-processing consent date, photo/image consent (yes/no), consent given by (self/guardian)
   - sport: swim/bike/run level (1–5 or text), equipment notes, general notes
   - audit: created/updated at/by
-- `sessions` — group, date/time, discipline (swim/bike/run/brick/S&C), location, notes
+- `sessions` — group, date/time, segment, location, notes; generated from `timetable` (one per timetable slot per date) or created ad hoc
 - `attendance` — session × athlete, status (present / absent / excused)
 - `race_results` — athlete, date, event name, distance (sprint/olympic/…/other), category, overall time, splits (swim/T1/bike/T2/run), position overall/category, notes
 - `audit_log` — who changed what, when (insert/update/delete on athletes, group moves, exports, imports)
 
 ## 9. Features
 
-**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, and **import of all existing data, including historical attendance and race results** (club decision). The attendance and results tables therefore exist from phase 1 and appear in the export. **Phase 2** = the app screens for recording new attendance and race results.
+**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, and **import of all existing data, including historical attendance and race results** (club decision). The attendance and results tables therefore exist from phase 1 and appear in the export. **Phase 2** = the app screens for recording new attendance (on the pre-generated timetable sessions) and race results.
 
 ### Mobile app (coach) *(screens in Portuguese, pt-PT)*
 1. **Lock screen**: biometric prompt.
-2. **My group**: searchable athlete list with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired). A group switcher shows **other groups read-only** (no edit buttons; medical notes and emergency/guardian phones shown with tap-to-call; NIF, address and emails hidden).
-3. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
-4. **Add athlete** to own group.
-5. **Attendance** *(proposal)*: create today's session in two taps, tick athletes present.
-6. **Race results** *(proposal)*: add a result to an athlete.
-7. **Alerts** *(proposal)*: list of expiring licences/medicals in my group.
-8. **Export my group** to Excel (opens/shares the .xlsx).
+2. **Today**: today's sessions from the timetable (own groups first, then others), with time, segment and location.
+3. **My group(s)**: searchable athlete list (a tab per group for the Iniciação coach) with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired). A group switcher shows **other groups read-only** (no edit buttons; medical notes and emergency/guardian phones shown with tap-to-call; NIF, address and emails hidden).
+4. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
+5. **Add athlete** to an own group (group proposed from age, coach can choose another own group).
+6. **Attendance** *(phase 2)*: open today's pre-generated session, tick athletes present.
+7. **Race results** *(phase 2)*: add a result to an athlete.
+8. **Alerts**: list of expiring licences/medicals in my group.
+9. **Export my group(s)** to Excel (opens/shares the .xlsx).
 
 ### Web admin panel (Vercel)
 1. Dashboard: athlete counts per group, expiring documents, last export/backup time.
 2. Athletes: table across all groups, filters, edit, **move between groups**, deactivate, GDPR delete/anonymise.
-3. Groups & coaches: create/rename groups, invite/disable coaches, assign coach → group.
-4. **Import** (below).
-5. **Export** (below), including history of automatic dumps.
-6. Audit log viewer.
+3. Groups & coaches: create/rename groups, age rules, assign coaches to one or more groups, create/disable coach accounts.
+4. **Timetable** per group and season (day, time, segment, location), pre-filled with the 2026 timetable from the club letter.
+5. **Season change** ("Mudanças de grupo") and **exceptions** list (§6).
+6. **Import** (below).
+7. **Export** (below), including history of automatic dumps.
+8. Audit log viewer.
 
 ### Import (mandatory)
-**What the club has** (club decision): one spreadsheet containing all athletes, plus historical attendance and race results. It must be **split across the 3 groups**; the club will supply the athlete → group breakdown. That breakdown is pending, so the importer must accept the group either as a column in the file or as a separate athlete → group list uploaded alongside it.
+**What the club has** (club decision): one spreadsheet containing all athletes, plus historical attendance and race results. It must be **split across the 4 groups**; the club will supply the athlete → group breakdown. That breakdown is pending, so the importer must accept the group either as a column in the file or as a separate athlete → group list uploaded alongside it.
 
 Import runs in three steps, in order: **athletes → attendance → race results**, because the history rows refer to athletes already imported. Attendance and result rows are linked to athletes by licence number, or by name + date of birth. History rows that match no athlete are reported as errors and not imported.
 
@@ -160,11 +170,11 @@ Import runs in three steps, in order: **athletes → attendance → race results
 - **Dry run first**: preview table showing each row as *New* / *Update* / *Error* with reasons (missing name, bad date, unknown group, duplicate in file).
 - **Matching** to avoid duplicates: by FTP licence number if present, otherwise by first name + last name + date of birth.
 - Updates only overwrite fields that are non-empty in the file *(proposal)*; nothing is deleted by import.
-- Group assignment, in priority order: a "Grupo" column, a separate athlete → group list (the club's breakdown), or **automatically from the athlete's escalão**. A row whose group cannot be determined (no group given and no date of birth) is an **error** and blocks the commit, because every athlete must have a group.
+- Group assignment, in priority order: a "Grupo" column, a separate athlete → group list (the club's breakdown), or **automatically from the group age rules** (exceptions in the breakdown are imported as exceptions with reason "imported"). A row whose group cannot be determined (no group given and no date of birth) is an **error** and blocks the commit, because every athlete must have a group.
 - Commit is all-or-nothing (single transaction), recorded in the audit log with a row count.
 
 ### Excel dump (mandatory)
-- Edge Function `export-xlsx` builds one workbook with sheets: **Atletas, Grupos, Treinadores, Presenças, Resultados**, plus an "Info" sheet with export date and the exporter's name.
+- Edge Function `export-xlsx` builds one workbook with sheets: **Atletas, Grupos, Treinadores, Horário, Exceções, Presenças, Resultados**, plus an "Info" sheet with export date and the exporter's name.
 - Columns are human-readable Portuguese headers; dates are real Excel dates; one row per record.
 - Triggers:
   - **On demand** in the web panel (all data) and the app (coach: own group; admin: all).
@@ -186,7 +196,7 @@ Import runs in three steps, in order: **athletes → attendance → race results
 3. **Flutter**: unit tests for models/validation, widget tests for the main screens, and the biometric lock flow tested with a mocked `local_auth`.
 4. **Web**: Playwright end-to-end tests for login + MFA, import (dry run → commit), export download, and moving an athlete between groups.
 5. **Real-device testing**: the APK is installed on at least two Android phones (one fingerprint, one face unlock) to check biometrics, background re-lock and session revocation.
-6. **User acceptance test with the 3 coaches + admin**: import the real athlete list into a staging project, each coach runs a scripted checklist for one week (find athlete, edit, attendance, result, export), feedback is collected, then the go-live import into production.
+6. **User acceptance test with the 3 coaches (4 groups) + admin**: import the real athlete list into a staging project, each coach runs a scripted checklist for one week (find athlete, edit, attendance, result, export), feedback is collected, then the go-live import into production.
 7. **Environments**: `staging` and `production` Supabase projects; Vercel preview deployments per change.
 
 ## 12. Delivery
@@ -215,10 +225,14 @@ Import runs in three steps, in order: **athletes → attendance → race results
 
 ## 15. Club decisions (answered 2026-12-10)
 1. **Coaches' phones**: unknown, so support broadly. Strong biometrics bind the login key; weak face unlock is accepted as an app gate (§7).
-2. **Existing data**: one file with everything, including historical attendance and results; it must be split across the 3 groups using a breakdown the club will supply (§9 Import). *Still pending: the file itself, the breakdown, and which escalões each group covers.*
+2. **Existing data**: one file with everything, including historical attendance and results; it must be split across the 3 groups using a breakdown the club will supply (§9 Import). *Still pending: the file itself, the breakdown, and the age ranges of each group.*
 5. **No athletes without a group** (2026-12-10).
 6. **Coaches see other groups read-only** (2026-12-10), §6.
-7. **Group changes on escalão change**: automatic or semi-automatic started by the admin; semi-automatic chosen for v1 (§6).
+7. **Group changes by age**: automatic or semi-automatic started by the admin; semi-automatic chosen for v1, at the end of the competitive season (§6).
+8. **4 groups, 3 coaches**: Iniciação 1 + 2 share one coach (§6).
+9. **Formação → Formação Avançada is by age** (§6).
+10. **Exceptions** for children not ready for their age group (§6).
+11. **Club identity**: Triatlo Viseu / Associação Os Infantes de Viseu, from the club letter *(Claude's call, confirm)*.
 3. **Email domain**: none, so no system email; admin sets temporary passwords (§7).
 4. **Ownership**: the developer holds all accounts and keys during development and transfers them to the club at production (§12).
 
