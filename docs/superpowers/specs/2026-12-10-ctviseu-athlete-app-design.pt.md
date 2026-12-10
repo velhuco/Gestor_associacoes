@@ -38,8 +38,15 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 
 - Um treinador **pode ver** os atletas dos outros grupos, **mas não os pode alterar**.
 - Nos outros grupos **não são mostrados os dados sensíveis**: notas médicas, NIF, morada e contactos do encarregado de educação e de emergência. Esses dados só são vistos pelo treinador do próprio grupo e pela direção.
-- Só o administrador muda atletas de grupo.
-- Um atleta pertence a um grupo ou a nenhum. Os atletas sem grupo (inativos, sem treinador, apenas federados) só são visíveis para a direção.
+- **Todos os atletas pertencem a um grupo.** Os atletas inativos mantêm o grupo, com o estado "inativo".
+- **Os grupos seguem os escalões.** Cada grupo tem os escalões da FTP que abrange (por exemplo, Benjamins + Infantis → grupo 1). O escalão de cada atleta é calculado a partir da data de nascimento e da época. A direção pode editar a tabela de escalões, se a Federação a alterar.
+- **Mudança de grupo semi-automática, iniciada pela direção:**
+  1. No início de cada época (data configurável, por defeito 1 de janeiro), o painel avisa: "N atletas mudam de escalão".
+  2. O ecrã **"Mudanças de escalão"** mostra cada atleta que deve mudar: grupo atual → grupo proposto, e porquê.
+  3. Todas as mudanças vêm marcadas. A direção desmarca as exceções, por exemplo um atleta que fica mais um ano no grupo.
+  4. Ao confirmar, as mudanças são feitas todas de uma vez, ficam registadas e os treinadores veem-nas logo. É possível descarregar um resumo em Excel.
+  - A mudança totalmente automática pode ser ativada mais tarde. Fica desligada nesta versão para que nenhum atleta mude de grupo sem a direção ver.
+- Fora disso, só a direção muda atletas de grupo.
 
 ## 5. Segurança e acesso
 
@@ -89,7 +96,7 @@ O histórico de presenças e resultados é **importado e exportado já na Fase 1
 
 ## 8. Importação dos dados existentes
 
-O clube entrega **um ficheiro com todos os atletas e o histórico de presenças e resultados**, e ainda **a distribuição dos atletas pelos 3 grupos**.
+O clube entrega **um ficheiro com todos os atletas e o histórico de presenças e resultados**, e ainda **a distribuição dos atletas pelos 3 grupos**. Os atletas que não estejam na distribuição são colocados no grupo do seu escalão. Todos os atletas ficam obrigatoriamente com grupo.
 
 1. Fica disponível um **modelo Excel** com as mesmas colunas da exportação. Exportar, editar no Excel e voltar a importar funciona sempre.
 2. Se o ficheiro do clube tiver outros nomes de colunas, o sistema faz a correspondência e a direção confirma.
@@ -140,6 +147,6 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 ## 14. O que precisamos do clube
 
 1. O ficheiro com os atletas, as presenças e os resultados.
-2. A distribuição dos atletas pelos 3 grupos.
+2. A distribuição dos atletas pelos 3 grupos e os escalões que cada grupo abrange.
 3. Os nomes dos grupos e dos 3 treinadores, e quem será administrador.
 4. O logótipo e as cores do clube (opcional).

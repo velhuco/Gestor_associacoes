@@ -76,9 +76,16 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 | **Coach** (3) | App (web read-only optional) | **Own group:** view/create/edit athletes, attendance and results. **Other groups:** view only, read-only, sensitive fields hidden (club decision). Export **their own group** |
 
 - A coach is linked to one group; the data model allows several coaches per group (e.g. an assistant later) without changes.
-- An athlete belongs to **exactly one group or none** *(Claude's call)*. Athletes with no group (inactive, self-coached, federated only) are visible to admins only. Joint sessions across groups are out of scope for v1.
-- **Cross-group visibility** (club decision 2026-12-10): coaches can see athletes of the other groups but not change them. Hidden from other groups' coaches *(Claude's call, data minimisation)*: medical notes, NIF, address, and guardian/emergency contact details. Implemented by keeping those fields in a separate `athlete_private` table with own-group-only RLS. Other groups' attendance and race results are visible read-only. Athletes with **no group** remain admin-only.
-- Moving an athlete to another group is admin-only *(proposal)*: it prevents coaches "pulling" athletes between groups.
+- **Cross-group visibility** (club decision 2026-12-10): coaches can see athletes of the other groups but not change them. Hidden from other groups' coaches *(Claude's call, data minimisation)*: medical notes, NIF, address, and guardian/emergency contact details. Implemented by keeping those fields in a separate `athlete_private` table with own-group-only RLS. Other groups' attendance and race results are visible read-only.
+- **Every athlete belongs to exactly one group** (club decision: there are no athletes without a group). `athletes.group_id` is NOT NULL; inactive athletes keep their group with status *inactive*. Joint sessions across groups are out of scope for v1.
+- **Groups follow age categories (escalões).** Each group is configured with the FTP escalões it covers (e.g. Benjamins + Infantis → group 1). An athlete's escalão is computed from year of birth and the season year; the escalão table (name, min/max age at 31 Dec of the season year) is editable by the admin, because the federation can change it.
+- **Group changes are semi-automatic, started by the admin** (club offered fully automatic or semi-automatic; Claude's call: semi-automatic, because exceptions such as an athlete staying an extra year must not be moved silently):
+  1. When a new season starts (season start date configurable, default 1 January), the web dashboard shows "N athletes change escalão". The admin can also open the screen at any time.
+  2. The **"Mudanças de escalão" screen** lists every athlete whose computed escalão now maps to a different group: current group → proposed group, with the reason (new escalão).
+  3. Every row is ticked by default. The admin unticks exceptions and can pin an athlete to their current group until the next season.
+  4. On confirm, all moves apply in one transaction, are written to the audit log, and both coaches see the change straight away. A summary is downloadable as Excel.
+  - Fully automatic moves (a scheduled job at season start) can be switched on later with the same logic; off in v1.
+- Manual moves between groups are admin-only: it prevents coaches "pulling" athletes between groups.
 - Enforced by RLS policies keyed on `auth.uid()` → `coaches.group_id`, plus `profiles.role = 'admin'`.
 
 ## 7. Authentication
@@ -99,6 +106,8 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 ## 8. Data model (core)
 
 - `groups` — id, name, description, active
+- `escaloes` — name, min age, max age (age at 31 Dec of season year), order; `group_escaloes` maps escalões to groups
+- `group_pins` — athlete, season: keeps an athlete in their current group for that season despite their escalão
 - `profiles` — user id, name, email, role (`admin` | `coach`), active
 - `coaches` — user id → group id (many-to-one)
 - `athletes`
@@ -150,7 +159,7 @@ Import runs in three steps, in order: **athletes → attendance → race results
 - **Dry run first**: preview table showing each row as *New* / *Update* / *Error* with reasons (missing name, bad date, unknown group, duplicate in file).
 - **Matching** to avoid duplicates: by FTP licence number if present, otherwise by first name + last name + date of birth.
 - Updates only overwrite fields that are non-empty in the file *(proposal)*; nothing is deleted by import.
-- Group assignment from a "Grupo" column, a separate athlete → group list, or one group chosen for the whole file. Athletes with no group assigned are imported as "no group" (admin-only) and listed for follow-up.
+- Group assignment, in priority order: a "Grupo" column, a separate athlete → group list (the club's breakdown), or **automatically from the athlete's escalão**. A row whose group cannot be determined (no group given and no date of birth) is an **error** and blocks the commit, because every athlete must have a group.
 - Commit is all-or-nothing (single transaction), recorded in the audit log with a row count.
 
 ### Excel dump (mandatory)
@@ -204,7 +213,10 @@ Import runs in three steps, in order: **athletes → attendance → race results
 
 ## 15. Club decisions (answered 2026-12-10)
 1. **Coaches' phones**: unknown, so support broadly. Strong biometrics bind the login key; weak face unlock is accepted as an app gate (§7).
-2. **Existing data**: one file with everything, including historical attendance and results; it must be split across the 3 groups using a breakdown the club will supply (§9 Import). *Still pending: the file itself and the breakdown.*
+2. **Existing data**: one file with everything, including historical attendance and results; it must be split across the 3 groups using a breakdown the club will supply (§9 Import). *Still pending: the file itself, the breakdown, and which escalões each group covers.*
+5. **No athletes without a group** (2026-12-10).
+6. **Coaches see other groups read-only** (2026-12-10), §6.
+7. **Group changes on escalão change**: automatic or semi-automatic started by the admin; semi-automatic chosen for v1 (§6).
 3. **Email domain**: none, so no system email; admin sets temporary passwords (§7).
 4. **Ownership**: the developer holds all accounts and keys during development and transfers them to the club at production (§12).
 
