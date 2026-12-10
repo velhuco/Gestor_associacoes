@@ -16,6 +16,7 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 4. **Aplicação Android** (ficheiro APK).
 5. **Painel web de administração.**
 6. **Importação dos atletas e do histórico existentes.**
+7. **Histórico de capacidade e performance de cada atleta**, com testes definidos pelos treinadores.
 
 ## 3. Como funciona
 
@@ -86,6 +87,22 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 - Importação e exportação (ver abaixo).
 - Registo de alterações.
 
+### Histórico de capacidade e performance (Fase 1)
+Cada atleta tem um histórico da sua evolução, com três fontes:
+
+1. **Testes de controlo, definidos pelos treinadores.**
+   - Qualquer treinador cria um teste: nome (por exemplo, "50 m livres"), segmento (natação, ciclismo, corrida, transições, outro), unidade (tempo, distância, repetições, pontos), se o melhor é o valor mais baixo ou o mais alto, e a descrição ou protocolo.
+   - Os testes são **partilhados por todo o clube**, por isso os resultados são comparáveis entre grupos. Só quem criou o teste, ou a direção, o pode alterar.
+   - Os treinadores registam os resultados dos atletas dos seus grupos. Num dia de testes, escolhem o teste e o grupo e escrevem um valor por atleta.
+2. **Avaliação do treinador:** por atleta e por segmento, uma nota de 1 a 5 e um comentário (por exemplo, uma vez por período).
+3. **Resultados de provas.**
+
+**Onde aparece:**
+- Na ficha do atleta, separador **"Performance"**: gráfico e lista de cada teste ao longo do tempo, com o melhor resultado assinalado, a evolução das avaliações e as provas.
+- **Comparação do grupo** num teste: últimos e melhores resultados de todos os atletas.
+- **No ecrã "Mudanças de grupo"**: cada atleta mostra os últimos testes e avaliações, para que as exceções sejam decididas com dados.
+- Os treinadores consultam os outros grupos, mas não alteram.
+
 ### Fase 2
 - Registo de presenças nos treinos pela aplicação: o treino de hoje já está criado a partir do horário, basta marcar as presenças.
 - Registo de resultados de provas pela aplicação.
@@ -111,13 +128,13 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 2. Se o ficheiro do clube tiver outros nomes de colunas, o sistema faz a correspondência e a direção confirma.
 3. **Primeiro é feita uma simulação**: cada linha aparece como *Novo*, *Atualizar* ou *Erro* (com o motivo). Nada é gravado sem confirmação.
 4. **Sem duplicados**: os atletas são reconhecidos pelo número de licença FTP ou, se não houver, por nome + data de nascimento.
-5. A importação faz-se por ordem: **atletas → presenças → resultados**.
+5. A importação faz-se por ordem: **atletas → presenças → resultados → testes e avaliações** (se o ficheiro tiver esse histórico).
 6. A importação **nunca apaga** dados e só preenche os campos que vêm preenchidos no ficheiro.
 7. A importação ou é gravada toda, ou não é gravado nada, e fica registada.
 
 ## 9. Exportação para Excel
 
-- Um ficheiro com as folhas **Atletas, Grupos, Treinadores, Horário, Exceções, Presenças, Resultados** e **Info** (data e autor da exportação).
+- Um ficheiro com as folhas **Atletas, Grupos, Treinadores, Horário, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações** e **Info** (data e autor da exportação).
 - Colunas em português e datas em formato Excel.
 - **A pedido**: no painel web (tudo) ou na aplicação (cada treinador exporta o seu grupo).
 - **Automática todas as semanas** (domingo às 23h): fica guardada no painel e são mantidas as últimas 12.
@@ -156,7 +173,7 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 
 ## 14. O que precisamos do clube
 
-1. O ficheiro com os atletas, as presenças e os resultados.
+1. O ficheiro com os atletas, as presenças, os resultados e, se existir, o histórico de testes.
 2. A distribuição dos atletas pelos 4 grupos, incluindo as exceções atuais.
 3. As faixas de idade da Iniciação 2, da Formação e da Formação Avançada.
 4. Os nomes dos 3 treinadores e quem será administrador.

@@ -16,6 +16,7 @@ Success looks like: every athlete is in the system (bulk-imported, not retyped),
 4. **Android app delivered as an APK.**
 5. **Web admin panel on Vercel**, alongside the app.
 6. **Import of existing athletes** (bulk).
+7. **History of each athlete's capability and performance**, with tests defined by the coaches.
 
 Everything else below is proposed by Claude and marked *(proposal)*. The club can strike or change it.
 
@@ -131,23 +132,43 @@ The club chose A, and added Vercel for the admin panel and an import feature.
   - audit: created/updated at/by
 - `sessions` — group, date/time, segment, location, notes; generated from `timetable` (one per timetable slot per date) or created ad hoc
 - `attendance` — session × athlete, status (present / absent / excused)
+- `tests` — name, segment, unit, better (lower/higher), description, target groups, created by, archived
+- `test_results` — test, athlete, date, value, notes, recorded by
+- `assessments` — athlete, date, segment, score 1–5, comment, coach
 - `race_results` — athlete, date, event name, distance (sprint/olympic/…/other), category, overall time, splits (swim/T1/bike/T2/run), position overall/category, notes
 - `audit_log` — who changed what, when (insert/update/delete on athletes, group moves, exports, imports)
 
 ## 9. Features
 
-**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, and **import of all existing data, including historical attendance and race results** (club decision). The attendance and results tables therefore exist from phase 1 and appear in the export. **Phase 2** = the app screens for recording new attendance (on the pre-generated timetable sessions) and race results.
+**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, **performance history (tests, assessments, charts)**, and **import of all existing data, including historical attendance and race results** (club decision). The attendance and results tables therefore exist from phase 1 and appear in the export. **Phase 2** = the app screens for recording new attendance (on the pre-generated timetable sessions) and race results.
 
 ### Mobile app (coach) *(screens in Portuguese, pt-PT)*
 1. **Lock screen**: biometric prompt.
 2. **Today**: today's sessions from the timetable (own groups first, then others), with time, segment and location.
 3. **My group(s)**: searchable athlete list (a tab per group for the Iniciação coach) with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired). A group switcher shows **other groups read-only** (no edit buttons; medical notes and emergency/guardian phones shown with tap-to-call; NIF, address and emails hidden).
 4. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
-5. **Add athlete** to an own group (group proposed from age, coach can choose another own group).
-6. **Attendance** *(phase 2)*: open today's pre-generated session, tick athletes present.
-7. **Race results** *(phase 2)*: add a result to an athlete.
-8. **Alerts**: list of expiring licences/medicals in my group.
-9. **Export my group(s)** to Excel (opens/shares the .xlsx).
+5. **Performance**: record test results (single or batch for a group), record assessments, create tests; Performance tab on each profile; group comparison.
+6. **Add athlete** to an own group (group proposed from age, coach can choose another own group).
+7. **Attendance** *(phase 2)*: open today's pre-generated session, tick athletes present.
+8. **Race results** *(phase 2)*: add a result to an athlete.
+9. **Alerts**: list of expiring licences/medicals in my group.
+10. **Export my group(s)** to Excel (opens/shares the .xlsx).
+
+### Performance history (club requirement, phase 1)
+Each athlete has a history of capability and performance, built from three sources:
+
+1. **Control tests, defined by coaches** (club decision).
+   - Any coach can create a test: name (e.g. "50 m livres"), segment (Natação / Ciclismo / Corrida / Transições / Outro), unit (time mm:ss.d, distance m, repetitions, points), whether lower or higher is better, optional description/protocol, and optional target groups.
+   - The test catalogue is **shared club-wide** *(Claude's call)*, so all coaches can reuse each other's tests and results stay comparable across groups. Only the creator or an admin can edit a test; a test that has results can be archived but not deleted.
+   - Coaches record results for athletes in their own groups: date, value, optional notes. **Batch entry** for a whole group on a test day: pick test + group, then type one value per athlete.
+2. **Coach assessments** *(Claude's call)*: per athlete, per segment (Natação, Ciclismo, Corrida, Transições), a 1–5 score plus a comment, recorded whenever the coach chooses (suggested: once per term). Shows how capability evolves beyond raw times.
+3. **Race results** (already in the model).
+
+**Where it shows**
+- App, athlete profile → **"Performance" tab**: per test, a chart and list over time with personal best highlighted; assessment scores over time per segment; race results.
+- App/web → **group comparison**: pick a test and a group, see all athletes' latest and best results.
+- **Season change screen**: each proposed move and each exception shows the athlete's latest test results and assessments, so exception decisions rest on data.
+- Visibility follows the profile rule: own groups record; other groups read-only.
 
 ### Web admin panel (Vercel)
 1. Dashboard: athlete counts per group, expiring documents, last export/backup time.
@@ -162,7 +183,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 ### Import (mandatory)
 **What the club has** (club decision): one spreadsheet containing all athletes, plus historical attendance and race results. It must be **split across the 4 groups**; the club will supply the athlete → group breakdown. That breakdown is pending, so the importer must accept the group either as a column in the file or as a separate athlete → group list uploaded alongside it.
 
-Import runs in three steps, in order: **athletes → attendance → race results**, because the history rows refer to athletes already imported. Attendance and result rows are linked to athletes by licence number, or by name + date of birth. History rows that match no athlete are reported as errors and not imported.
+Import runs in order: **athletes → attendance → race results → test results / assessments** (the last only if the club's file has such history; tests found in the file are created in the catalogue), because the history rows refer to athletes already imported. Attendance and result rows are linked to athletes by licence number, or by name + date of birth. History rows that match no athlete are reported as errors and not imported.
 
 - In the web panel, the admin uploads **.xlsx or .csv**; a workbook with several sheets can be imported sheet by sheet.
 - A **downloadable template** is provided, with the same columns as the "Atletas" sheet of the export, so export → edit in Excel → re-import works round-trip.
@@ -174,7 +195,7 @@ Import runs in three steps, in order: **athletes → attendance → race results
 - Commit is all-or-nothing (single transaction), recorded in the audit log with a row count.
 
 ### Excel dump (mandatory)
-- Edge Function `export-xlsx` builds one workbook with sheets: **Atletas, Grupos, Treinadores, Horário, Exceções, Presenças, Resultados**, plus an "Info" sheet with export date and the exporter's name.
+- Edge Function `export-xlsx` builds one workbook with sheets: **Atletas, Grupos, Treinadores, Horário, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações**, plus an "Info" sheet with export date and the exporter's name.
 - Columns are human-readable Portuguese headers; dates are real Excel dates; one row per record.
 - Triggers:
   - **On demand** in the web panel (all data) and the app (coach: own group; admin: all).
@@ -192,12 +213,13 @@ Import runs in three steps, in order: **athletes → attendance → race results
 
 ## 11. Testing strategy
 1. **Database / RLS tests** (SQL test scripts run against a local Supabase via CLI): the coach of group A **can select** group B athletes but **cannot insert/update/delete** them, **can read** group B's medical notes and emergency contacts (and that read of medical notes is audit-logged), **cannot select** group B's `athlete_private` rows, the admin can do everything; an anonymous user gets nothing. These are the most important tests.
-2. **Edge Function tests**: export produces a valid xlsx with the expected sheets/columns, and a coach-triggered export is group-limited. Import dry run classifies New/Update/Error correctly, matching works, and commit is atomic.
-3. **Flutter**: unit tests for models/validation, widget tests for the main screens, and the biometric lock flow tested with a mocked `local_auth`.
-4. **Web**: Playwright end-to-end tests for login + MFA, import (dry run → commit), export download, and moving an athlete between groups.
-5. **Real-device testing**: the APK is installed on at least two Android phones (one fingerprint, one face unlock) to check biometrics, background re-lock and session revocation.
-6. **User acceptance test with the 3 coaches (4 groups) + admin**: import the real athlete list into a staging project, each coach runs a scripted checklist for one week (find athlete, edit, attendance, result, export), feedback is collected, then the go-live import into production.
-7. **Environments**: `staging` and `production` Supabase projects; Vercel preview deployments per change.
+2. **Performance logic tests**: personal best respects lower/higher-is-better; a coach can record results only for own-group athletes; archived tests keep results.
+3. **Edge Function tests**: export produces a valid xlsx with the expected sheets/columns, and a coach-triggered export is group-limited. Import dry run classifies New/Update/Error correctly, matching works, and commit is atomic.
+4. **Flutter**: unit tests for models/validation, widget tests for the main screens, and the biometric lock flow tested with a mocked `local_auth`.
+5. **Web**: Playwright end-to-end tests for login + MFA, import (dry run → commit), export download, and moving an athlete between groups.
+6. **Real-device testing**: the APK is installed on at least two Android phones (one fingerprint, one face unlock) to check biometrics, background re-lock and session revocation.
+7. **User acceptance test with the 3 coaches (4 groups) + admin**: import the real athlete list into a staging project, each coach runs a scripted checklist for one week (find athlete, edit, create a test, batch-record results, assessment, export), feedback is collected, then the go-live import into production.
+8. **Environments**: `staging` and `production` Supabase projects; Vercel preview deployments per change.
 
 ## 12. Delivery
 **Ownership and handover** (club decision): during development the developer owns the Supabase organisation, the Vercel project, the GitHub repo and the APK signing keystore. At production go-live they are **transferred to the club**:
@@ -226,6 +248,8 @@ Import runs in three steps, in order: **athletes → attendance → race results
 ## 15. Club decisions (answered 2026-12-10)
 1. **Coaches' phones**: unknown, so support broadly. Strong biometrics bind the login key; weak face unlock is accepted as an app gate (§7).
 2. **Existing data**: one file with everything, including historical attendance and results; it must be split across the 4 groups using a breakdown the club will supply (§9 Import). *Still pending: the file itself, the breakdown, and the age ranges of each group.*
+3. **Email domain**: none, so no system email; admin sets temporary passwords (§7).
+4. **Ownership**: the developer holds all accounts and keys during development and transfers them to the club at production (§12).
 5. **No athletes without a group** (2026-12-10).
 6. **Coaches see other groups read-only** (2026-12-10), §6.
 7. **Group changes by age**: automatic or semi-automatic started by the admin; semi-automatic chosen for v1, at the end of the competitive season (§6).
@@ -233,8 +257,7 @@ Import runs in three steps, in order: **athletes → attendance → race results
 9. **Formação → Formação Avançada is by age** (§6).
 10. **Exceptions** for children not ready for their age group (§6).
 11. **Club identity**: Triatlo Viseu / Associação Os Infantes de Viseu, from the club letter *(Claude's call, confirm)*.
-3. **Email domain**: none, so no system email; admin sets temporary passwords (§7).
-4. **Ownership**: the developer holds all accounts and keys during development and transfers them to the club at production (§12).
+12. **Performance history** per athlete; tests defined by coaches (§9).
 
 ## 16. Documents
 - This document (English) is for the developer.
