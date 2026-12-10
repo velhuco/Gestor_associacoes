@@ -36,7 +36,7 @@ Everything else below is proposed by Claude and marked *(proposal)*. The club ca
 - Full offline editing.
 
 **Anti-goals (would be a failure even if it "works")**
-- A coach can see or change athletes outside their group.
+- A coach can change athletes outside their group, or see another group's sensitive data.
 - Club data that can't be got out (export missing fields or not openable in Excel).
 - Import that silently duplicates or overwrites athletes.
 - Coaches find logging in slower than the WhatsApp/spreadsheet they use today.
@@ -73,10 +73,11 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 | Role | Where | Can |
 |---|---|---|
 | **Admin** *(proposal: club direction, 1–2 people)* | Web panel (and app) | Everything: all groups, coach accounts, move athletes between groups, import, full export, delete/anonymise athletes, see audit log |
-| **Coach** (3) | App (web read-only optional) | View/create/edit athletes **in their own group only**; attendance and results for their group; export **their own group** |
+| **Coach** (3) | App (web read-only optional) | **Own group:** view/create/edit athletes, attendance and results. **Other groups:** view only, read-only, sensitive fields hidden (club decision). Export **their own group** |
 
 - A coach is linked to one group; the data model allows several coaches per group (e.g. an assistant later) without changes.
 - An athlete belongs to **exactly one group or none** *(Claude's call)*. Athletes with no group (inactive, self-coached, federated only) are visible to admins only. Joint sessions across groups are out of scope for v1.
+- **Cross-group visibility** (club decision 2026-12-10): coaches can see athletes of the other groups but not change them. Hidden from other groups' coaches *(Claude's call, data minimisation)*: medical notes, NIF, address, and guardian/emergency contact details. Implemented by keeping those fields in a separate `athlete_private` table with own-group-only RLS. Other groups' attendance and race results are visible read-only. Athletes with **no group** remain admin-only.
 - Moving an athlete to another group is admin-only *(proposal)*: it prevents coaches "pulling" athletes between groups.
 - Enforced by RLS policies keyed on `auth.uid()` → `coaches.group_id`, plus `profiles.role = 'admin'`.
 
@@ -106,6 +107,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
   - club: group_id, status (active / inactive / injured), join date, membership number
   - federation: **FTP licence number** (Federação de Triatlo de Portugal), licence expiry date
   - medical: medical exam (EMD) expiry date, medical notes (restricted), emergency contact name/phone
+  - *restricted fields (medical notes, NIF, address, guardian and emergency contacts) live in `athlete_private`: own group + admin only*
   - minors: guardian name, phone, email, relationship
   - consent: data-processing consent date, photo/image consent (yes/no), consent given by (self/guardian)
   - sport: swim/bike/run level (1–5 or text), equipment notes, general notes
@@ -121,7 +123,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 
 ### Mobile app (coach) *(screens in Portuguese, pt-PT)*
 1. **Lock screen**: biometric prompt.
-2. **My group**: searchable athlete list with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired).
+2. **My group**: searchable athlete list with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired). A group switcher shows **other groups read-only** (no edit buttons, restricted fields hidden).
 3. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
 4. **Add athlete** to own group.
 5. **Attendance** *(proposal)*: create today's session in two taps, tick athletes present.
@@ -161,14 +163,14 @@ Import runs in three steps, in order: **athletes → attendance → race results
 
 ## 10. Privacy and GDPR
 - Supabase project in an **EU region** (Frankfurt or Paris).
-- Data minimisation: medical notes free text is visible to coach of the group and admins only; NIF optional.
+- Data minimisation: restricted fields (medical notes, NIF, address, guardian/emergency contacts) are visible to the athlete's own group coach and admins only; other coaches see the rest read-only. NIF optional.
 - Consent fields recorded per athlete; for under-18s, consent is given by the guardian.
 - Right to erasure: admin can delete or anonymise an athlete (keeps anonymised attendance/results statistics).
 - Exports contain personal data. The weekly dumps live in a private bucket and links expire. A note in the panel reminds the admin to store downloaded files safely.
 - Audit log for changes, imports and exports.
 
 ## 11. Testing strategy
-1. **Database / RLS tests** (SQL test scripts run against a local Supabase via CLI): the coach of group A cannot select/insert/update/delete group B athletes; the admin can; an anonymous user gets nothing. These are the most important tests.
+1. **Database / RLS tests** (SQL test scripts run against a local Supabase via CLI): the coach of group A **can select** group B athletes but **cannot insert/update/delete** them, **cannot select** group B's `athlete_private` rows, and cannot see no-group athletes; the admin can do everything; an anonymous user gets nothing. These are the most important tests.
 2. **Edge Function tests**: export produces a valid xlsx with the expected sheets/columns, and a coach-triggered export is group-limited. Import dry run classifies New/Update/Error correctly, matching works, and commit is atomic.
 3. **Flutter**: unit tests for models/validation, widget tests for the main screens, and the biometric lock flow tested with a mocked `local_auth`.
 4. **Web**: Playwright end-to-end tests for login + MFA, import (dry run → commit), export download, and moving an athlete between groups.

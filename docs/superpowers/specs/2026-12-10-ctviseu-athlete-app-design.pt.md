@@ -34,9 +34,10 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 | Perfil | Onde | Pode |
 |---|---|---|
 | **Administrador** (direção, 1–2 pessoas) | Painel web e aplicação | Tudo: todos os grupos, contas dos treinadores, mudar atletas de grupo, importar, exportar tudo, apagar ou anonimizar atletas, ver o registo de alterações |
-| **Treinador** (3) | Aplicação | Ver, criar e editar **apenas** os atletas do seu grupo e exportar o seu grupo |
+| **Treinador** (3) | Aplicação | **Seu grupo:** ver, criar e editar atletas. **Outros grupos:** apenas consultar, sem alterar. Exportar o seu grupo |
 
-- Um treinador **nunca** vê atletas de outro grupo.
+- Um treinador **pode ver** os atletas dos outros grupos, **mas não os pode alterar**.
+- Nos outros grupos **não são mostrados os dados sensíveis**: notas médicas, NIF, morada e contactos do encarregado de educação e de emergência. Esses dados só são vistos pelo treinador do próprio grupo e pela direção.
 - Só o administrador muda atletas de grupo.
 - Um atleta pertence a um grupo ou a nenhum. Os atletas sem grupo (inativos, sem treinador, apenas federados) só são visíveis para a direção.
 
@@ -56,6 +57,7 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 ### Fase 1
 **Aplicação (treinador):**
 - Lista do meu grupo, com pesquisa e avisos ⚠ de licença ou exame médico a expirar (≤30 dias) ou expirado.
+- Consulta dos outros grupos, só de leitura.
 - Ficha completa do atleta, com ligação direta para o atleta, o encarregado de educação e o contacto de emergência.
 - Adicionar atletas ao grupo.
 - Lista de alertas de documentos a expirar.
@@ -115,7 +117,7 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 
 ## 11. Testes e aceitação
 
-1. Testes automáticos, sobretudo a garantir que **nenhum treinador vê dados de outro grupo**.
+1. Testes automáticos, sobretudo a garantir que **nenhum treinador altera atletas de outro grupo nem vê os seus dados sensíveis**.
 2. Testes da importação e da exportação com o ficheiro real do clube.
 3. Testes em pelo menos dois telemóveis Android reais (um com impressão digital, outro com reconhecimento facial).
 4. **Semana de teste com os 3 treinadores e a direção**, num ambiente de testes, com uma lista de tarefas (procurar um atleta, editar, exportar, etc.). Depois recolhem-se as opiniões e fazem-se os ajustes.
