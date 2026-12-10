@@ -225,7 +225,7 @@ Import runs in three steps, in order: **athletes → attendance → race results
 
 ## 15. Club decisions (answered 2026-12-10)
 1. **Coaches' phones**: unknown, so support broadly. Strong biometrics bind the login key; weak face unlock is accepted as an app gate (§7).
-2. **Existing data**: one file with everything, including historical attendance and results; it must be split across the 3 groups using a breakdown the club will supply (§9 Import). *Still pending: the file itself, the breakdown, and the age ranges of each group.*
+2. **Existing data**: one file with everything, including historical attendance and results; it must be split across the 4 groups using a breakdown the club will supply (§9 Import). *Still pending: the file itself, the breakdown, and the age ranges of each group.*
 5. **No athletes without a group** (2026-12-10).
 6. **Coaches see other groups read-only** (2026-12-10), §6.
 7. **Group changes by age**: automatic or semi-automatic started by the admin; semi-automatic chosen for v1, at the end of the competitive season (§6).
