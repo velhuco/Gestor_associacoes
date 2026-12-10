@@ -1,6 +1,6 @@
 # Triatlo Viseu (Associação Os Infantes de Viseu) — Athlete Management App: Design
 
-Date: 2026-12-10 · Status: for approval (open questions answered)
+Date: 2026-12-10 · Status: **approved by the club 2026-12-10** (timetable removed from scope)
 
 ## 1. Intent and why
 
@@ -31,6 +31,7 @@ Everything else below is proposed by Claude and marked *(proposal)*. The club ca
 
 **Non-goals (v1)**
 - Athletes logging in themselves (coach/admin only in v1).
+- **Training timetable** (club decision 2026-12-10: not for now; may return in a later phase).
 - Training plan authoring and Strava/Garmin sync (planned for phase 3, see §13a), payments/membership fees, chat.
 - Google Play Store publication (APK sideload in v1; Play internal testing can come later).
 - iOS build (Flutter keeps it possible later, but not built or tested in v1).
@@ -82,7 +83,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 - **Every athlete belongs to exactly one group** (club decision: there are no athletes without a group). `athletes.group_id` is NOT NULL; inactive athletes keep their group with status *inactive*. Joint sessions across groups are out of scope for v1.
 - **The 4 training groups** (club letter, 2026 season): **Iniciação 1** (Benjamins born 2018–2020), **Iniciação 2** (Benjamins born 2017 + the rest of the Iniciação age group), **Formação**, **Formação Avançada**. Group names are editable by the admin.
 - **Groups are defined by age, every group including Formação → Formação Avançada** (club decision). Each group has an **age rule: min/max age reached during the season's calendar year** (e.g. Iniciação 1 = ages 6–8). Rules are relative ages, not birth years, so they roll forward each season without editing. FTP escalões are also computed and shown on the profile for information, but group assignment uses the group age rules. *Pending from the club: the age ranges of Iniciação 2, Formação and Formação Avançada.*
-- **Season**: group changes happen at the end of the competitive season. The **season change date is configurable, default 1 September** (the 2026 timetable starts 8 September).
+- **Season**: group changes happen at the end of the competitive season. The **season change date is configurable, default 1 September**
 - **Exceptions** (club: some children aren't ready for their age group): the admin can set an exception on an athlete: **keep in current group** or **place in group X**, with a mandatory short reason. An exception stays in force until removed and overrides the age rule.
 - **Group changes are semi-automatic, started by the admin** (club offered either; Claude's call: semi-automatic, so no child is moved without the admin seeing it):
   1. From the season change date, the web dashboard shows "N athletes change group". The admin can also open the screen at any time.
@@ -115,8 +116,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 - `group_age_rules` — group, min age, max age (age reached in the season's calendar year)
 - `escaloes` — FTP escalão name, min/max age, order (informational, admin-editable)
 - `group_exceptions` — athlete, type (keep / place in group X), target group, reason, set by/at, active
-- `seasons` — name (e.g. 2026/27), change date, timetable start date
-- `timetable` — group, weekday, start/end time, segment (Natação/Corrida/Ciclismo), location, valid from/to
+- `seasons` — name (e.g. 2026/27), change date
 - `profiles` — user id, name, email, role (`admin` | `coach`), active
 - `coach_groups` — user id ↔ group id (many-to-many)
 - `athletes`
@@ -130,7 +130,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
   - consent: data-processing consent date, photo/image consent (yes/no), consent given by (self/guardian)
   - sport: swim/bike/run level (1–5 or text), equipment notes, general notes
   - audit: created/updated at/by
-- `sessions` — group, date/time, segment, location, notes; generated from `timetable` (one per timetable slot per date) or created ad hoc
+- `sessions` — group, date/time, segment, duration, location, notes; created by the coach (no timetable in this version)
 - `attendance` — session × athlete, status (present / absent / excused)
 - `tests` — name, segment, unit, better (lower/higher), description, target groups, created by, archived
 - `test_results` — test, athlete, date, value, notes, recorded by
@@ -140,19 +140,18 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 
 ## 9. Features
 
-**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, **performance history (tests, assessments, charts)**, and **import of all existing data, including historical attendance and race results** (club decision). The attendance and results tables therefore exist from phase 1 and appear in the export. **Phase 2** = the app screens for recording new attendance (on the pre-generated timetable sessions) and race results.
+**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, **performance history (tests, assessments, charts)**, and **import of all existing data, including historical attendance and race results** (club decision). The attendance and results tables therefore exist from phase 1 and appear in the export. **Phase 2** = the app screens for recording new attendance  and race results.
 
 ### Mobile app (coach) *(screens in Portuguese, pt-PT)*
 1. **Lock screen**: biometric prompt.
-2. **Today**: today's sessions from the timetable (own groups first, then others), with time, segment and location.
-3. **My group(s)**: searchable athlete list (a tab per group for the Iniciação coach) with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired). A group switcher shows **other groups read-only** (no edit buttons; medical notes and emergency/guardian phones shown with tap-to-call; NIF, address and emails hidden).
-4. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
-5. **Performance**: record test results (single or batch for a group), record assessments, create tests; Performance tab on each profile; group comparison.
-6. **Add athlete** to an own group (group proposed from age, coach can choose another own group).
-7. **Attendance** *(phase 2)*: open today's pre-generated session, tick athletes present.
-8. **Race results** *(phase 2)*: add a result to an athlete.
-9. **Alerts**: list of expiring licences/medicals in my group.
-10. **Export my group(s)** to Excel (opens/shares the .xlsx).
+2. **My group(s)**: searchable athlete list (a tab per group for the Iniciação coach) with status chips and ⚠ alerts (licence/medical expiring ≤30 days or expired). A group switcher shows **other groups read-only** (no edit buttons; medical notes and emergency/guardian phones shown with tap-to-call; NIF, address and emails hidden).
+3. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
+4. **Performance**: record test results (single or batch for a group), record assessments, create tests; Performance tab on each profile; group comparison.
+5. **Add athlete** to an own group (group proposed from age, coach can choose another own group).
+6. **Attendance** *(phase 2)*: create today's session in two taps (group, segment; date/time prefilled), tick athletes present.
+7. **Race results** *(phase 2)*: add a result to an athlete.
+8. **Alerts**: list of expiring licences/medicals in my group.
+9. **Export my group(s)** to Excel (opens/shares the .xlsx).
 
 ### Performance history (club requirement, phase 1)
 Each athlete has a history of capability and performance, built from three sources:
@@ -174,11 +173,10 @@ Each athlete has a history of capability and performance, built from three sourc
 1. Dashboard: athlete counts per group, expiring documents, last export/backup time.
 2. Athletes: table across all groups, filters, edit, **move between groups**, deactivate, GDPR delete/anonymise.
 3. Groups & coaches: create/rename groups, age rules, assign coaches to one or more groups, create/disable coach accounts.
-4. **Timetable** per group and season (day, time, segment, location), pre-filled with the 2026 timetable from the club letter.
-5. **Season change** ("Mudanças de grupo") and **exceptions** list (§6).
-6. **Import** (below).
-7. **Export** (below), including history of automatic dumps.
-8. Audit log viewer.
+4. **Season change** ("Mudanças de grupo") and **exceptions** list (§6).
+5. **Import** (below).
+6. **Export** (below), including history of automatic dumps.
+7. Audit log viewer.
 
 ### Import (mandatory)
 **What the club has** (club decision): one spreadsheet containing all athletes, plus historical attendance and race results. It must be **split across the 4 groups**; the club will supply the athlete → group breakdown. That breakdown is pending, so the importer must accept the group either as a column in the file or as a separate athlete → group list uploaded alongside it.
@@ -195,7 +193,7 @@ Import runs in order: **athletes → attendance → race results → test result
 - Commit is all-or-nothing (single transaction), recorded in the audit log with a row count.
 
 ### Excel dump (mandatory)
-- Edge Function `export-xlsx` builds one workbook with sheets: **Atletas, Grupos, Treinadores, Horário, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações**, plus an "Info" sheet with export date and the exporter's name.
+- Edge Function `export-xlsx` builds one workbook with sheets: **Atletas, Grupos, Treinadores, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações**, plus an "Info" sheet with export date and the exporter's name.
 - Columns are human-readable Portuguese headers; dates are real Excel dates; one row per record.
 - Triggers:
   - **On demand** in the web panel (all data) and the app (coach: own group; admin: all).
@@ -248,7 +246,7 @@ Club idea for a later phase, **not designed or built now**. It gets its own desi
 - **Load and progress**: weekly volume per segment and training load trends, linked to the v1 performance history.
 
 **What v1 does now so phase 3 fits without rework** *(Claude's call)*:
-- `sessions` and `timetable` keep a segment and duration, so planned workouts can attach to them later.
+- `sessions` keep a segment and duration, so planned workouts can attach to them later.
 - Users are modelled with roles (`profiles.role`), so an `athlete` / `guardian` role can be added without restructuring auth.
 - Test results and assessments keep dates and units consistent, so they can feed load and progress charts.
 
@@ -271,6 +269,8 @@ Club idea for a later phase, **not designed or built now**. It gets its own desi
 10. **Exceptions** for children not ready for their age group (§6).
 11. **Club identity**: Triatlo Viseu / Associação Os Infantes de Viseu, from the club letter *(Claude's call, confirm)*.
 12. **Performance history** per athlete; tests defined by coaches (§9).
+13. **Phase 3 training planning** added to the roadmap only (§13a).
+14. **No training timetable for now** (§3 non-goals).
 
 ## 16. Documents
 - This document (English) is for the developer.

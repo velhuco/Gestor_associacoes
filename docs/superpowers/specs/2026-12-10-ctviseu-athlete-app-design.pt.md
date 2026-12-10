@@ -1,6 +1,6 @@
 # Triatlo Viseu (Associação Os Infantes de Viseu) — Aplicação de Gestão de Atletas
 
-**Documento de design para o clube** · 10 de dezembro de 2026 · Para aprovação
+**Documento de design para o clube** · 10 de dezembro de 2026 · Aprovado
 
 ## 1. O que é e porquê
 
@@ -70,7 +70,6 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 
 ### Fase 1
 **Aplicação (treinador):**
-- **Hoje:** os treinos do dia, conforme o horário (primeiro os seus grupos), com hora, segmento e local.
 - Lista do meu grupo (um separador por grupo para o treinador da Iniciação), com pesquisa e avisos ⚠ de licença ou exame médico a expirar (≤30 dias) ou expirado.
 - Consulta dos outros grupos, só de leitura.
 - Ficha completa do atleta, com ligação direta para o atleta, o encarregado de educação e o contacto de emergência.
@@ -82,7 +81,6 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 - Resumo: atletas por grupo, documentos a expirar, data da última cópia de segurança.
 - Tabela de todos os atletas: filtros, edição, mudança de grupo, desativar, apagar ou anonimizar (RGPD).
 - Grupos e treinadores: criar, renomear, faixas de idade, atribuir treinadores a um ou mais grupos, ativar ou desativar contas.
-- **Horário** de cada grupo por época (dia, hora, segmento, local), já preenchido com o horário que começa a 8 de setembro.
 - **Mudanças de grupo** e lista de **exceções**.
 - Importação e exportação (ver abaixo).
 - Registo de alterações.
@@ -105,7 +103,7 @@ Cada atleta tem um histórico da sua evolução, com três fontes:
 - Os treinadores consultam os outros grupos, mas não alteram.
 
 ### Fase 2
-- Registo de presenças nos treinos pela aplicação: o treino de hoje já está criado a partir do horário, basta marcar as presenças.
+- Registo de presenças nos treinos pela aplicação: o treinador cria o treino de hoje em dois toques e marca as presenças.
 - Registo de resultados de provas pela aplicação.
 
 O histórico de presenças e resultados é **importado e exportado já na Fase 1**. A Fase 2 só acrescenta o registo de dados novos na aplicação.
@@ -135,7 +133,7 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 
 ## 9. Exportação para Excel
 
-- Um ficheiro com as folhas **Atletas, Grupos, Treinadores, Horário, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações** e **Info** (data e autor da exportação).
+- Um ficheiro com as folhas **Atletas, Grupos, Treinadores, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações** e **Info** (data e autor da exportação).
 - Colunas em português e datas em formato Excel.
 - **A pedido**: no painel web (tudo) ou na aplicação (cada treinador exporta o seu grupo).
 - **Automática todas as semanas** (domingo às 23h): fica guardada no painel e são mantidas as últimas 12.
@@ -167,6 +165,7 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 
 ## 13. Fora do âmbito desta versão
 
+- Horário dos treinos (fica para mais tarde).
 - Acesso dos próprios atletas.
 - Planos de treino e ligação ao Strava ou Garmin (previstos para a Fase 3, ver abaixo), quotas e pagamentos, chat.
 - Publicação na Google Play Store e versão iPhone (possíveis mais tarde).
