@@ -2,6 +2,16 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint A1: phone app setup
+
+- New `app/` Flutter project (Flutter 3.50.3 stable, Android and iOS), package `pt.gestoratletas.gestor_atletas`.
+- **Club setup code**: `decodeSetupCode` reads the web panel's `GA1.` + base64url JSON `{u, k, n}` (padding optional, accents fine); refuses other prefixes, bad data, missing fields and plain `http` except for a local stack. Saved with `ClubStore`; first-run screen "Configurar a aplicação" shows "Código inválido" on a bad code.
+- **Lisbon time** without a timezone database (EU summer-time rule), `ptDate` and `ptTime`, so "Hoje" is the club's day anywhere.
+- Theme from the wireframe tokens (deep-green app bar, pill buttons, white tab bar).
+- CI workflow `app-ci` (checksum-verified Flutter SDK, analyze, tests, debug APK); runbook `docs/runbook/app.md`.
+- Tests: 17 (setup code 8, time and format 7, setup screen 2). `flutter analyze`: no issues.
+- Docs: coach and admin manuals (pt-PT) added to plan 5; athlete dashboard recorded as the next phase in the spec and plan index.
+
 ## 2026-12-11 · Sprint W1: web panel setup and sign-in
 
 - New `web/` project: Next.js 16.5.1 (App Router), `@supabase/ssr`, pinned dependencies; `pnpm audit --prod` clean.

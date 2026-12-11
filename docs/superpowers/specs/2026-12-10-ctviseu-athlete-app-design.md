@@ -265,6 +265,8 @@ Import runs in order: **athletes → attendance → race results → test result
 - Portuguese (pt-PT) UI; code and docs in English.
 
 ## 13a. Roadmap: phase 3, training planning (TrainingPeaks-like)
+
+- **Athlete dashboard** *(requested 2026-12-11, next phase)*: each athlete, or the guardian for a minor, opens their own page: attendance, measurements and growth curve, test bests with charts, race results and the week's plan. Same backend and RLS, with an `athlete`/`guardian` role limited to their own rows. To be designed with the club (brainstorm) after go-live.
 Club idea for a later phase, **not designed or built now**. It gets its own design round when its turn comes. Outline only:
 - **Workout builder**: coaches create structured workouts (warm-up / sets / cool-down, by time, distance, pace, HR or RPE) and a workout library.
 - **Training calendar** per group and per athlete: drag workouts onto days; group plans with individual tweaks.
