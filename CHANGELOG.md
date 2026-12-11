@@ -2,6 +2,16 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprints A11–A12: alerts, export, new-version banner and athlete report in the phone app
+
+- Alertas tab: licences and medical exams of the coach's groups, "Expirados" first, then "A expirar (30 dias)", with filter chips and days overdue or left. Tapping one opens the athlete's record. Dates follow Lisbon time.
+- Exportar tab: generates the Excel file and opens the phone's share sheet. A coach in "by group" mode exports only their own groups; the admin, or any coach in "open" mode, can also export every athlete. It also shows the account (name, biometric mode, app version) and "Terminar sessão".
+- Android shows "Nova versão disponível" with a download link when the admin publishes a newer version in the app settings (see the runbook). It stays hidden on iPhone, which updates through TestFlight.
+- Athlete report: the "Relatório" button on an athlete's record builds a PDF with the biometric data, best tests and attendance for "Época" or the last 12 months, or biometrics only. It can be shared or saved, and carries a warning when the athlete is a minor.
+- The report never includes NIF, address, emails, phones, notes or medical notes; tests check the PDF for them.
+- New app packages: pdf, printing, share_plus, path_provider (licences checked in the security scan).
+- Tests: 179 app tests, 10 tests against the local database (the Excel download needs the export function served locally), 210 database tests, OSV scan clean.
+
 ## 2026-12-11 · Sprint A10: batch test entry in the phone app
 
 - The Testes tab opens "Registo de testes em lote": choose a test, a group and a date (today by default, never in the future), then type a value per athlete. Blank means the athlete did not do it.
