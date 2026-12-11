@@ -88,6 +88,13 @@ Club feedback: groups would cause confusion at season transitions, and with only
 - Each club runs its **own installation** (own Supabase project, app build and web deployment) with its own settings *(Claude's call: complete data separation between clubs, €0 per club; a shared multi-club system can come later)*.
 - The rest of §6 describes `by_group` mode.
 
+### 6.1 Product model (2026-12-11)
+- The system is **sold as software to clubs and associations**, Triatlo Viseu being the first. **Each club gets its own installation**: its own Supabase project, web panel deployment and settings, so clubs' data is fully separate. A shared multi-club (SaaS) version can come later.
+- **Editions:** `free` now. Paid top-end features come later and are unlocked per installation by an `edition` setting (`free` | `pro`). Candidates: phase 3 training planning, device sync, custom branding. **Data export to Excel is free in every edition**, so a club is never locked in.
+- **Nothing club-specific is hardcoded.** Club name, logo, colours, group mode, edition, groups and age rules live in `club_settings` and are loaded per installation by a provisioning script. The same migrations and code install any club.
+- **One Android app for every club** *(Claude's call, detailed in the app plan)*: on first launch the coach scans a QR code or enters a setup code from their club's web panel, which points the app at that club's backend and loads its name and colours. One app can later go on the Play Store without a build per club.
+- Each installation belongs to its club: during development the developer holds the accounts, and at go-live they are transferred to the club (§12).
+
 
 | Role | Where | Can |
 |---|---|---|
@@ -292,6 +299,7 @@ Club idea for a later phase, **not designed or built now**. It gets its own desi
 15. **Group mode configurable at backend level** (2026-12-11): Triatlo Viseu runs `open` mode; `by_group` stays available for other clubs (§6.0).
 16. **Attendance recording moves to phase 1** (2026-12-11).
 17. **Simple athlete profile**: the club sends its draft with tabs; fields are adjusted then (2026-12-11).
+18. **Sold as software, one installation per club, free edition now with paid features later** (2026-12-11), §6.1.
 
 ## 16. Documents
 - This document (English) is for the developer.
