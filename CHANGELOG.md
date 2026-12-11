@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint A4: Semana in the phone app
+
+- After unlocking, the app opens on Semana: the club timetable for the week, today first ("Hoje · quinta-feira"), then the rest of the week.
+- Day strip with a dot on days that have training, and arrows to move between weeks.
+- Each session shows time, sport colour, group and place. A session in progress shows "Agora", and a cancelled one is struck through with its reason.
+- Coaches see their own groups first. "Todos os grupos" shows every group, and coaches without groups (the admin) see all.
+- "Hoje" and session days follow Lisbon time and the timetable date, so a phone set to another timezone still shows the club's days.
+- Tests: 41 app tests pass.
+
 ## 2026-12-11 · Sprint W3: athletes list in the web panel
 
 - New Atletas page listing every person: name, birth year, group, FTP escalão, member, school, status, licence and medical exam.
