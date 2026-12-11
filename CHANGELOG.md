@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 15: plans for the web panel and the app, Strava note
+
+- **Plan 2, web panel** (`docs/superpowers/plans/2026-12-11-02-web.md`): 7 tasks over sprints W1–W9 (sign-in with TOTP and admin gate, dashboard, athletes, coaches, timetable, import wizard, export/log/settings/season change). Defines the app setup code `GA1.<base64url {u,k,n}>`.
+- **Plan 3, app** (`docs/superpowers/plans/2026-12-11-03-app.md`): 9 tasks over sprints A1–A13 (setup code, biometric lock, Semana + Presenças with offline queue, athletes, biometric data, tests and group comparison, alerts/export, PDF report, release builds). Adds attendance status `race` ("Prova") from the wireframes.
+- **Strava design note** (`docs/design/2026-12-11-strava-home-training.md`): Strava's API terms let apps show data only to the athlete; coach access is unclear and a paid tier may apply from June 2026. Recommends a private Strava club now, manual entry if needed, and the API only after Strava confirms.
+- Sprint plan page published (private link).
+
 ## 2026-12-11 · Sprint 14: weekly training timetable
 
 - **Timetable per group** (`training_slots`: ISO weekday, start, duration, segment, location, validity window) with RLS (staff read, own-group write) and audit.
