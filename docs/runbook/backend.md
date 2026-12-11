@@ -8,6 +8,8 @@ Commands run from the repository root. Never commit keys: pass them on the comma
 1. **Config:** `cp clubs/example.json clubs/<slug>.json`, then edit it:
    - name, `group_mode` (`open`: every coach edits everything; `by_group`: coaches edit their own groups);
    - groups and age ranges (they must not overlap), default group, season, first admin email.
+   - optional `tests`: the club's standard tests (`name`, `segment`, `unit` = time | distance | reps | points | cm | percent, `better` = lower | higher). Only missing ones are created, and existing tests and their results are never changed.
+   - optional `alavanca_formula`: `esquelico` (default), `perna_altura` or `manual`.
 2. **Project:** create a Supabase project named `<slug>` (region `eu-central-1`, free plan). Note the project ref, DB password, URL and service-role key.
 3. **Link and push the schema:**
    ```bash

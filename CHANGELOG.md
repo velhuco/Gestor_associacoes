@@ -2,6 +2,17 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 16: club tests and the "Medições" sheet
+- Test units **cm** and **percent** (for CMJ, SJ and asymmetry). The import recognises "cm" and "%".
+- `provision-club.ts` creates the club's standard tests from the config (only missing ones; existing tests are never changed) and sets the Alavanca formula.
+  - `clubs/triatlo-viseu.json`: 11 tests: Natação 50/100/400/1500 m, Corrida 50/400/1500/3000 m, CMJ and SJ (cm, higher is better), Assimetria MI (%, lower is better).
+- **"Medições" sheet** in the Excel export: the import columns (Peso, Altura, Comprimento da perna, Altura sentado 90º, Alavanca manual) plus the calculated IMC, índice córmico, índice esquélico, perna/altura and Alavanca.
+- Import of body measurements (`body_measurements`):
+  - decimal commas accepted (`40,5`);
+  - rows with no values, or with an unknown athlete, are reported;
+  - re-importing the same day fills in the gaps without erasing values.
+- Tests: 10 new pgTAP (170 in total), plus extended export and provisioning tests (18 Deno). Lint is clean.
+
 ## 2026-12-11 · Sprint 15: body measurements (Dados biométricos) and "prova"
 - New `body_measurements`: weight (kg), height, leg length, **sitting height at 90º** (cm) and a manual alavanca, one row per athlete per day.
   - Range checks; sitting height and leg length must be below height.

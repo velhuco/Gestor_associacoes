@@ -15,7 +15,7 @@ async function all(c: SupabaseClient, table: string, select = "*"): Promise<Row[
   }
 }
 
-const typeOf = (t: string): ColType => (t === "date" ? "date" : t === "bool" ? "bool" : t === "int" ? "number" : "text");
+const typeOf = (t: string): ColType => (t === "date" ? "date" : t === "bool" ? "bool" : t === "int" || t === "num" ? "number" : "text");
 
 async function importCols(c: SupabaseClient, kind: string) {
   const { data, error } = await c.rpc("import_columns", { p_kind: kind });
@@ -62,9 +62,11 @@ export async function loadExportData(c: SupabaseClient, scope: Scope, ownGroupId
   };
   const activeExc = byId(exc.filter((e) => e.active), "athlete_id");
 
-  const [attCols, raceCols, testResCols, assessCols, sessions, attendance, races, tests, testResults, assessments] = await Promise.all([
+  const [attCols, raceCols, testResCols, assessCols, bodyCols, sessions, attendance, races, tests, testResults, assessments, body] = await Promise.all([
     importCols(c, "attendance"), importCols(c, "race_results"), importCols(c, "test_results"), importCols(c, "assessments"),
+    importCols(c, "body_measurements"),
     all(c, "sessions"), all(c, "attendance"), all(c, "race_results"), all(c, "tests"), all(c, "test_results"), all(c, "assessments"),
+    all(c, "v_body_measurements"),
   ]);
   const S = byId(sessions), T = byId(tests);
 
@@ -130,6 +132,13 @@ export async function loadExportData(c: SupabaseClient, scope: Scope, ownGroupId
     {
       name: "Avaliações", columns: assessCols,
       rows: assessments.filter(inScope).map((r) => ({ ...ref(r.athlete_id), ...r, segment: SEG[r.segment] ?? r.segment })),
+    },
+    {
+      // import columns first (re-importable), then the calculated indices (ignored on import)
+      name: "Medições",
+      columns: [...bodyCols, ...cols(["imc", "IMC", "number"], ["indice_cormico", "Índice córmico", "number"],
+        ["indice_esquelico", "Índice esquélico", "number"], ["perna_altura", "Perna/Altura", "number"], ["alavanca", "Alavanca", "number"])],
+      rows: body.filter(inScope).map((r) => ({ ...ref(r.athlete_id), ...r, alavanca_manual: r.alavanca_manual })),
     },
   ];
   return { sheets, info };

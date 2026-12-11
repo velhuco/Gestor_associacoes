@@ -47,5 +47,77 @@
   "first_admin": {
     "email": "admin@triatlo-viseu.invalid",
     "full_name": "Administrador"
-  }
+  },
+  "tests": [
+    {
+      "name": "Natação 50m",
+      "segment": "natacao",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "Natação 100m",
+      "segment": "natacao",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "Natação 400m",
+      "segment": "natacao",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "Natação 1500m",
+      "segment": "natacao",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "Corrida 50m",
+      "segment": "corrida",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "Corrida 400m",
+      "segment": "corrida",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "Corrida 1500m",
+      "segment": "corrida",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "Corrida 3000m",
+      "segment": "corrida",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "CMJ",
+      "segment": "outro",
+      "unit": "cm",
+      "better": "higher",
+      "description": "Countermovement jump: altura do salto (cm)"
+    },
+    {
+      "name": "SJ",
+      "segment": "outro",
+      "unit": "cm",
+      "better": "higher",
+      "description": "Squat jump a partir de 90º: altura do salto (cm)"
+    },
+    {
+      "name": "Assimetria MI",
+      "segment": "outro",
+      "unit": "percent",
+      "better": "lower",
+      "description": "Assimetria entre membros inferiores (%)"
+    }
+  ],
+  "alavanca_formula": "esquelico"
 }

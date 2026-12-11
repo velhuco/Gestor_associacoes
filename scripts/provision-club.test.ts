@@ -18,7 +18,8 @@ async function counts() {
   const { count: r } = await db.from("group_age_rules").select("*", { count: "exact", head: true });
   const { count: s } = await db.from("seasons").select("*", { count: "exact", head: true }).eq("name", "2027");
   const { count: a } = await db.from("profiles").select("*", { count: "exact", head: true }).eq("email", "admin@triatlo-viseu.invalid");
-  return { groups: g!.length, rules: r, seasons: s, admins: a };
+  const { count: t } = await db.from("tests").select("*", { count: "exact", head: true }).in("name", ["Natação 50m", "Corrida 3000m", "CMJ", "SJ", "Assimetria MI"]);
+  return { groups: g!.length, rules: r, seasons: s, admins: a, tests: t };
 }
 
 Deno.test("provisions Triatlo Viseu and the first admin", opts, async () => {
@@ -27,7 +28,7 @@ Deno.test("provisions Triatlo Viseu and the first admin", opts, async () => {
   const { data: cs } = await db.from("club_settings").select("club_name, group_mode, primary_color, default_group_id").single();
   assertEquals([cs!.club_name, cs!.group_mode, cs!.primary_color], ["Triatlo Viseu", "open", "#4a9b2f"]);
   const c = await counts();
-  assertEquals(c, { groups: 4, rules: 4, seasons: 1, admins: 1 });
+  assertEquals(c, { groups: 4, rules: 4, seasons: 1, admins: 1, tests: 5 });
   const anon = createClient(URL, ANON, { auth: { persistSession: false } });
   const s = await anon.auth.signInWithPassword({ email: "admin@triatlo-viseu.invalid", password: PW });
   assert(!s.error, s.error?.message);
@@ -40,7 +41,7 @@ Deno.test("second run is a no-op", opts, async () => {
   const out = await run(cfgPath);
   assertEquals(out.code, 0);
   const summary = JSON.parse(new TextDecoder().decode(out.stdout));
-  assertEquals([summary.groups_created, summary.rules_set, summary.admin], [0, 0, "já existe"]);
+  assertEquals([summary.groups_created, summary.rules_set, summary.admin, summary.tests_created], [0, 0, "já existe", 0]);
   assertEquals(await counts(), before);
 });
 

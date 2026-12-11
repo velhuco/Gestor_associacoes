@@ -9,7 +9,11 @@ export type ClubConfig = {
   default_group: string;
   season?: { name: string; reference_year: number; change_date: string };
   first_admin: { email: string; full_name: string };
+  tests?: { name: string; segment: string; unit: string; better: "lower" | "higher"; description?: string }[];
+  alavanca_formula?: "esquelico" | "perna_altura" | "manual";
 };
+const SEGMENTS = ["natacao", "ciclismo", "corrida", "transicoes", "outro"];
+const UNITS = ["time", "distance", "reps", "points", "cm", "percent"];
 
 export function validate(c: any): string[] {
   const e: string[] = [];
@@ -38,6 +42,11 @@ export function validate(c: any): string[] {
     if (!str(s.name) || !Number.isInteger(s.reference_year) || !/^\d{4}-\d{2}-\d{2}$/.test(s.change_date ?? "")) e.push("season inválida");
   }
   if (!/^[^@\s]+@[^@\s]+$/.test(c?.first_admin?.email ?? "")) e.push("first_admin.email inválido");
+  if (c?.alavanca_formula !== undefined && !["esquelico", "perna_altura", "manual"].includes(c.alavanca_formula)) e.push("alavanca_formula inválida");
+  for (const t of c?.tests ?? []) {
+    if (typeof t?.name !== "string" || !t.name.trim()) e.push("teste sem nome");
+    else if (!SEGMENTS.includes(t.segment) || !UNITS.includes(t.unit) || !["lower", "higher"].includes(t.better)) e.push(`teste inválido: ${t.name}`);
+  }
   return e;
 }
 
@@ -68,7 +77,17 @@ export async function provision(c: ClubConfig, url: string, serviceKey: string, 
   ok(await db.from("club_settings").upsert({
     id: true, club_name: c.club_name, group_mode: c.group_mode, edition: c.edition,
     primary_color: c.primary_color ?? null, default_group_id: ids.get(c.default_group),
+    ...(c.alavanca_formula ? { alavanca_formula: c.alavanca_formula } : {}),
   }), "club_settings");
+
+  // club tests: create missing ones by name; existing tests (and their results) are never changed
+  summary.tests_created = 0;
+  if (c.tests?.length) {
+    const have = new Set((ok(await db.from("tests").select("name"), "tests") as any[]).map((t) => t.name.toLowerCase()));
+    const missing = c.tests.filter((t) => !have.has(t.name.toLowerCase()));
+    if (missing.length) ok(await db.from("tests").insert(missing), "insert tests");
+    summary.tests_created = missing.length;
+  }
 
   // age rules: only rewrite when different
   const rules = ok(await db.from("group_age_rules").select("group_id, ages"), "rules") as any[];

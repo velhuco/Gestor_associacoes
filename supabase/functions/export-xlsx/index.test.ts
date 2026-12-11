@@ -16,6 +16,7 @@ const { data: ath } = await svc.from("athletes").insert([
   { first_name: "Bruno", last_name: `Dois-${tag}`, date_of_birth: "2012-07-01", group_id: g2 },
 ]).select("id, last_name");
 const [a1, a2] = ath!;
+await svc.from("body_measurements").insert({ athlete_id: a1.id, date: "2026-12-01", weight_kg: 40, height_cm: 150, sitting_height_cm: 78 });
 await svc.from("athlete_private").insert([{ athlete_id: a1.id, nif: "111" }, { athlete_id: a2.id, nif: "222" }]);
 const { data: t } = await svc.from("tests").insert({ name: `100m-${tag}`, segment: "natacao", unit: "time", better: "lower" }).select("id").single();
 await svc.from("test_results").insert([
@@ -48,7 +49,7 @@ Deno.test("admin exports all, with NIF and every sheet", opts, async () => {
   assertEquals(r.status, 200);
   assert(r.disp!.includes("triatlo-viseu-all-"), r.disp!);
   assertEquals(r.wb!.worksheets.map((w) => w.name),
-    ["Atletas", "Grupos", "Treinadores", "Exceções", "Presenças", "Resultados", "Testes", "Resultados de testes", "Avaliações", "Info"]);
+    ["Atletas", "Grupos", "Treinadores", "Exceções", "Presenças", "Resultados", "Testes", "Resultados de testes", "Avaliações", "Medições", "Info"]);
   const at = mine(rows(r.wb!, "Atletas"));
   assertEquals(at.length, 2);
   assertEquals(at.map((x) => x["NIF"]).sort(), ["111", "222"]);
