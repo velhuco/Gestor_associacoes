@@ -1,0 +1,4 @@
+.notice { background: var(--warn-l); color: #6b4700; border-radius: var(--radius); padding: 14px 16px; margin-bottom: 14px; }
+.reason { width: 100%; min-width: 200px; padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fbfcf9; }
+.norule { margin-top: 14px; }
+.ok { color: var(--accent-dd); font-weight: 600; margin-top: 10px; }
