@@ -17,3 +17,6 @@ String ptDecimal(num v, [int digits = 1]) {
   final zero = !s.contains(RegExp('[1-9]'));
   return v < 0 && !zero ? '−$s' : s;
 }
+
+/// Portuguese ordinal for a place ("7.º").
+String ptOrdinal(int n) => '$n.º';
