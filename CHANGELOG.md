@@ -3,6 +3,8 @@
 One entry per sprint (8-minute time box). Newest first.
 
 ## 2026-12-11 · Sprint 13: Triatlo Viseu staging installation, hardening, wireframes
+
+- Wireframes restyled to mid-fidelity in the club colours (dark-green web sidebar and app header, cards with depth, pill buttons, coloured status chips); client PDF rebuilt.
 - **Staging is live** on Supabase project `kmbeiblxrlvuedkepndz` (eu-central-1):
   - all 17 migrations applied; schema verified identical to local (fingerprint of function code and permissions, columns, policies, views, triggers, enums and the WHO table);
   - Edge Functions `admin-users` and `export-xlsx` deployed;
