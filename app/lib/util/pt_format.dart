@@ -10,3 +10,6 @@ String ptTime(DateTime instant) {
   final l = toLisbon(instant);
   return '${_pad2(l.hour)}:${_pad2(l.minute)}';
 }
+
+/// Portuguese ordinal for a place ("7.º").
+String ptOrdinal(int n) => '$n.º';
