@@ -2,7 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
-## Sprint 9 — 2026-12-11 — coach accounts (`admin-users` Edge Function)
+## 2026-12-11 · Sprint 10a: Excel export (`export-xlsx`)
+- One click exports the whole club to Excel: Atletas, Grupos, Treinadores, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações + Info.
+- Same columns and Portuguese headers as the import, so an export can be edited and re-imported; dates as real dates (dd/mm/yyyy), times as `m:ss,d`.
+- Scopes: `all`, `own` (coach's groups), `template` (empty import file). Coaches get `all` in open mode (Triatlo Viseu); admins always. Every export is logged.
+- File name from the club name (e.g. `triatlo-viseu-all-2026-12-11.xlsx`); never limited by edition.
+- Tests: 1 unit (workbook) + 5 integration (13 Deno tests in total).
+- Split: weekly automatic dump to storage moves to Sprint 10b/11 (with the storage buckets).
+
+## 2026-12-11 · Sprint 9: coach accounts (`admin-users`)
 - `admin-users` function: create / disable / enable / reset_password; admin with TOTP (aal2) only; temp password ≥ 10 chars; no email sent.
 - Disable bans the account and revokes all sessions (refresh tokens stop working).
 - Fix: profile role now follows `app_metadata.role` set after sign-up (GoTrue writes it after insert) — before, an admin created through the API became a coach.

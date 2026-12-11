@@ -25,7 +25,7 @@ export function serviceClient(): SupabaseClient {
   return createClient(url(), serviceKey(), noSession);
 }
 
-function claims(token: string): Record<string, unknown> {
+export function claims(token: string): Record<string, unknown> {
   const p = token.split(".")[1].replace(/-/g, "+").replace(/_/g, "/");
   return JSON.parse(atob(p + "=".repeat((4 - (p.length % 4)) % 4)));
 }
