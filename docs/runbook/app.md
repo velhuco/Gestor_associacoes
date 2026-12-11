@@ -106,7 +106,7 @@ phone model, OS version and result next to each line.
 
 | # | Check | Expected |
 |---|---|---|
-| 1 | Install from the release link / TestFlight, open, paste the setup code from Definições do clube | Club name shown, sign-in screen |
+| 1 | Install from the release link / TestFlight, open, tap **Ler código QR** and scan the QR in Definições do clube (also try pasting the text code, and denying the camera) | Club name shown, sign-in screen; with the camera denied, a message to allow it or type the code |
 | 2 | First sign-in with the temporary password | Forced new password (≥ 10 characters), then the biometric prompt |
 | 3 | Close the app fully and reopen | Biometric prompt before anything is shown; device PIN alone does not unlock |
 | 4 | Leave the app in the background for 4 minutes, return | Still unlocked |

@@ -1,5 +1,5 @@
 'use client';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Suspense, useEffect, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -11,7 +11,6 @@ import s from '../entrar.module.css';
 type Enrol = { factorId: string; qr: string; secret: string };
 
 function Totp() {
-  const router = useRouter();
   const voltar = safeReturnPath(useSearchParams().get('voltar'));
   const [factorId, setFactorId] = useState<string | null>(null);
   const [enrol, setEnrol] = useState<Enrol | null>(null);
@@ -44,8 +43,9 @@ function Totp() {
     const { error } = await createBrowserClient().auth.mfa.challengeAndVerify({ factorId, code });
     setBusy(false);
     if (error) { setError('Código inválido. Confirme a hora do telemóvel e tente de novo.'); return; }
-    router.replace(voltar);
-    router.refresh();
+    // Full load: the session is now aal2, and the client router may still hold the earlier
+    // redirect of this path to /entrar/totp.
+    window.location.replace(voltar);
   }
 
   return (

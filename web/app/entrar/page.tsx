@@ -1,5 +1,5 @@
 'use client';
-import { useRouter, useSearchParams } from 'next/navigation';
+import { useSearchParams } from 'next/navigation';
 import { Suspense, useState, type FormEvent } from 'react';
 import { Button } from '@/components/ui/Button';
 import { Card } from '@/components/ui/Card';
@@ -9,7 +9,6 @@ import { safeReturnPath } from '@/lib/return-path';
 import s from './entrar.module.css';
 
 function SignIn() {
-  const router = useRouter();
   const voltar = safeReturnPath(useSearchParams().get('voltar'));
   const [error, setError] = useState('');
   const [busy, setBusy] = useState(false);
@@ -23,8 +22,8 @@ function SignIn() {
     });
     setBusy(false);
     if (error) { setError('Email ou palavra-passe errados.'); return; }
-    router.replace(voltar); // the middleware sends the user on to TOTP or /sem-acesso
-    router.refresh();
+    // Full load so the new session cookie is used; the proxy then sends the user on to TOTP or /sem-acesso.
+    window.location.replace(voltar);
   }
 
   return (

@@ -3,8 +3,8 @@
 Guia rápido para treinadores. Precisa de:
 
 - o seu email e a palavra-passe temporária que o administrador lhe entregou;
-- o código de configuração do clube, que começa por `GA1.` (o administrador copia-o do painel, em
-  **Definições do clube**, e envia-lho por mensagem);
+- o código QR do clube (o administrador mostra-o no painel, em **Definições do clube**) ou o
+  código de configuração em texto, que começa por `GA1.` e que o administrador lhe pode enviar por mensagem;
 - impressão digital ou rosto registado no telemóvel. Sem isso, a aplicação não abre.
 
 ## Android
@@ -27,9 +27,9 @@ e repita os passos 2 a 4. Os seus dados ficam no servidor do clube, não se perd
 
 ## Primeira utilização
 
-1. Copie o código de configuração que recebeu (começa por `GA1.`), cole-o no ecrã
-   **Configurar a aplicação** e toque em **Continuar**. Aparece o nome do clube.
-   Se só tiver o código QR, aponte a câmara do telemóvel ao QR, copie o texto que aparece e cole-o.
+1. No ecrã **Configurar a aplicação**, toque em **Ler código QR**, autorize a câmara e aponte-a ao
+   código QR do clube. Em alternativa, cole o código de texto (começa por `GA1.`) e toque em
+   **Continuar**. Aparece o nome do clube.
 2. Entre com o seu email e a palavra-passe temporária.
 3. Escolha uma palavra-passe nova, com pelo menos 10 caracteres.
 4. Confirme com a impressão digital ou o rosto.

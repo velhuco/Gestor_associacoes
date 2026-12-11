@@ -2,6 +2,19 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprints W4–W9 and A13: the rest of the web panel, privacy fixes, release builds and QR setup
+
+- Athlete record in the panel (W4–W5): Dados pessoais with edit (refused if someone else changed the record first), Assiduidade, Dados biométricos, Cronometragem, Testes, Histórico. "Mudar de grupo…" with a reason, "Anonimizar…" unlocked only by typing the full name, "+ Novo atleta", and bulk move or deactivate from the list.
+- Horário de treinos (W6), Treinadores e grupos with one-time passwords and age ranges per group (W7), the four-step Importar wizard for .xlsx and .csv files with a preview before anything is saved (W8).
+- Exportar e cópias, Registo de alterações, Definições do clube with the app setup code and its QR, and Mudanças de grupo for the season change (W9).
+- Fixed: signing in from a filtered page (for example "/atletas?alertas=1") now returns to the same filters.
+- Fixed: after the two-step code was accepted, the panel could stay on the code screen instead of opening the page. Sign-in and the code screen now do a full page load.
+- Privacy: reading another group's medical notes is logged in the database itself. Anonymising a person now also clears the coaches' assessment comments and hides that person's details in the change log.
+- Phone app setup: "Ler código QR" opens the camera and reads the club's QR from Definições do clube. Typing or pasting the code still works. If the camera is refused, the app says how to allow it.
+- Release builds (A13): a tag "app-v1.2.3" builds the Android app signed with the club's key, checks the signature, and publishes it with the "Nova versão disponível" link. The build refuses to run without the key. The steps, the iPhone (TestFlight) steps and a real-device checklist are in the runbook. A short Portuguese install guide for coaches is in docs/club/instalar-app.md.
+- New packages: read-excel-file and papaparse in the panel; mobile_scanner in the app (licences checked).
+- Tests: 182 app tests, 90 panel unit tests, 29 panel browser tests, 226 database tests, OSV scan clean. A signed release APK was built here with a throwaway key and its certificate checked.
+
 ## 2026-12-11 · Sprints A11–A12: alerts, export, new-version banner and athlete report in the phone app
 
 - Alertas tab: licences and medical exams of the coach's groups, "Expirados" first, then "A expirar (30 dias)", with filter chips and days overdue or left. Tapping one opens the athlete's record. Dates follow Lisbon time.

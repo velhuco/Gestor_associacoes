@@ -777,3 +777,9 @@ name = "xml"
 ecosystem = "Pub"
 license.override = ["MIT"]
 reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "mobile_scanner"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD 3-Clause)"
