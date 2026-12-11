@@ -675,3 +675,105 @@ name = "yet_another_json_isolate"
 ecosystem = "Pub"
 license.override = ["MIT"]
 reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "archive"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "barcode"
+ecosystem = "Pub"
+license.override = ["Apache-2.0"]
+reason = "Verified from the package LICENSE file (Apache-2.0)"
+
+[[PackageOverrides]]
+name = "bidi"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "cross_file"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "fixnum"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "image"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "path_parsing"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "pdf"
+ecosystem = "Pub"
+license.override = ["Apache-2.0"]
+reason = "Verified from the package LICENSE file (Apache-2.0)"
+
+[[PackageOverrides]]
+name = "pdf_widget_wrapper"
+ecosystem = "Pub"
+license.override = ["Apache-2.0"]
+reason = "Verified from the package LICENSE file (Apache-2.0)"
+
+[[PackageOverrides]]
+name = "petitparser"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "posix"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "printing"
+ecosystem = "Pub"
+license.override = ["Apache-2.0"]
+reason = "Verified from the package LICENSE file (Apache-2.0)"
+
+[[PackageOverrides]]
+name = "qr"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "share_plus"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "share_plus_platform_interface"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "uuid"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "xml"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"

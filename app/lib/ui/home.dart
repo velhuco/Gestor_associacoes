@@ -5,7 +5,9 @@ import '../data/attendance_repository.dart';
 import '../data/offline_queue.dart';
 import '../data/sessions_repository.dart';
 import '../data/tests_repository.dart';
+import 'screens/alertas.dart';
 import 'screens/atletas.dart';
+import 'screens/exportar.dart';
 import 'screens/presencas.dart';
 import 'screens/semana.dart';
 import 'screens/testes_lote.dart';
@@ -60,8 +62,8 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       _semana(att),
       AtletasScreen(client: widget.client),
       TestesLoteScreen(repo: _tests),
-      const _Soon('Alertas', 'A11'),
-      const _Soon('Exportar', 'A11'),
+      AlertasScreen(client: widget.client),
+      ExportarScreen(client: widget.client),
     ];
     return Scaffold(
       body: IndexedStack(index: _tab, children: pages),
@@ -105,14 +107,4 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
       },
     );
   }
-}
-
-class _Soon extends StatelessWidget {
-  const _Soon(this.title, this.sprint);
-  final String title, sprint;
-  @override
-  Widget build(BuildContext context) => Scaffold(
-        appBar: AppBar(title: Text(title)),
-        body: Center(child: Text('$title: em construção ($sprint)')),
-      );
 }

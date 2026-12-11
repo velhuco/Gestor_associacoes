@@ -1,6 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
+import '../relatorio.dart';
 import 'assiduidade_tab.dart';
 import 'biometricos_tab.dart';
 import 'cronometragem_tab.dart';
@@ -21,6 +22,15 @@ class AtletaScreen extends StatelessWidget {
       child: Scaffold(
         appBar: AppBar(
           title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
+          actions: [
+            IconButton(
+              tooltip: 'Relatório',
+              icon: const Icon(Icons.picture_as_pdf),
+              onPressed: () => Navigator.of(context).push(
+                MaterialPageRoute(builder: (_) => RelatorioScreen(athleteId: athleteId, name: name, client: client)),
+              ),
+            ),
+          ],
           bottom: const TabBar(isScrollable: true, tabAlignment: TabAlignment.start, tabs: [
             Tab(text: 'Ficha'),
             Tab(text: 'Assiduidade'),
