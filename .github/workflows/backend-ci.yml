@@ -6,11 +6,11 @@ jobs:
   test:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: supabase/setup-cli@v1
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
           version: latest
-      - uses: denoland/setup-deno@v2
+      - uses: denoland/setup-deno@22d081ff2d3a40755e97629de92e3bcbfa7cf2ed # v2.0.5
         with:
           deno-version: v2.x
       - name: Start local Supabase
@@ -20,7 +20,10 @@ jobs:
       - name: Edge Function tests
         run: |
           if ls supabase/functions/*/ >/dev/null 2>&1; then
-            supabase functions serve > /tmp/functions.log 2>&1 &
-            sleep 5
-            deno test -A supabase/functions
+            echo "CRON_SECRET=local-cron-secret" > /tmp/functions.env
+            supabase functions serve --env-file /tmp/functions.env > /tmp/functions.log 2>&1 &
+            for i in $(seq 1 30); do grep -q "Serving functions" /tmp/functions.log && break; sleep 2; done
+            eval "$(supabase status -o env)"
+            export API_URL ANON_KEY SERVICE_ROLE_KEY
+            deno test -A supabase/functions scripts || { cat /tmp/functions.log; exit 1; }
           fi

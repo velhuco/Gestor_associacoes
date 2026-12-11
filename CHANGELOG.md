@@ -2,6 +2,44 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 12: club provisioning and runbook
+- `scripts/provision-club.ts` sets up a club installation from `clubs/<slug>.json`: settings, mode, edition, colour, groups, age rules, season and the first admin (temporary password, change forced at first login). It is idempotent.
+- Validation in Portuguese: group_mode/edition/slug/colour, overlapping age ranges, unknown default group. On an error nothing is written.
+- `clubs/triatlo-viseu.json` (open mode, 4 groups, Iniciação 1 ages 6–8, season 2026/27) and `clubs/example.json` (by_group mode).
+- `docs/runbook/backend.md`: new club in 6 steps, restore, admin rotation, handover, local development.
+- 4 Deno tests (18 in total); CI runs `scripts/` tests too.
+
+## 2026-12-11 · Sprint 10b+11: weekly dump, storage and backups
+- Every Sunday at 22:00 the server saves a full Excel export to the private `exports` bucket (`weekly/YYYY-MM-DD.xlsx`) and keeps the last 12.
+  - pg_cron job `weekly-dump` calls `export-xlsx` in cron mode with a secret; the URL and secret live in Supabase Vault, so the job does nothing until an installation sets them.
+- Private buckets `exports` and `backups`: only an admin with 2FA can read them, and no app or browser can upload to them.
+- `db-backup` GitHub Action: weekly `pg_dump` uploaded to `backups/`, keeps 12. It is off until `BACKUP_ENABLED=true` and the secrets are set, and it can also be run by hand.
+- Tests: 6 pgTAP (132 in total) and 1 Deno integration test for cron mode (14 in total). actionlint is clean.
+
+## 2026-12-11 · Sprint 10a: Excel export (`export-xlsx`)
+- One click exports the whole club to Excel: Atletas, Grupos, Treinadores, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações + Info.
+- Same columns and Portuguese headers as the import, so an export can be edited and re-imported; dates as real dates (dd/mm/yyyy), times as `m:ss,d`.
+- Scopes: `all`, `own` (coach's groups), `template` (empty import file). Coaches get `all` in open mode (Triatlo Viseu); admins always. Every export is logged.
+- File name from the club name (e.g. `triatlo-viseu-all-2026-12-11.xlsx`); never limited by edition.
+- Tests: 1 unit (workbook) + 5 integration (13 Deno tests in total).
+- Split: weekly automatic dump to storage moves to Sprint 10b/11 (with the storage buckets).
+
+## 2026-12-11 · Sprint 9: coach accounts (`admin-users`)
+- `admin-users` function: create / disable / enable / reset_password; admin with TOTP (aal2) only; temp password ≥ 10 chars; no email sent.
+- Disable bans the account and revokes all sessions (refresh tokens stop working).
+- Fix: profile role now follows `app_metadata.role` set after sign-up (GoTrue writes it after insert) — before, an admin created through the API became a coach.
+- `log_event` records the acting admin for service-role calls.
+- Tests: 7 Deno integration tests (TOTP enrolment in-test) + 4 pgTAP (126 pgTAP total). CI waits for the functions server and exports keys.
+- Local note: in this sandbox the Edge runtime needs the proxy CA (`supabase/functions/.env.local`, gitignored).
+
+## 2026-12-11 · Sprint 8: history import
+- Import of past **test results**, **race results**, **attendance** and **assessments**, each with a dry run and an all-or-nothing commit.
+- Rows find their athlete by FTP licence or name + date of birth (same accent-proof matching); unknown athletes are errors.
+- Portuguese values understood: "Natação", "tempo", "menor", "presente"/"falta"/"justificada", times like `0:45,2` or `1:05:00`.
+- Tests named in the file are created once (unit required for a new test); attendance creates one session per group, date and segment.
+- `import_columns()` now also defines the columns of these four sheets (used by the export next).
+- 12 new pgTAP tests (122 in total).
+
 ## 2026-12-11 · Sprint 7: athlete import
 - `import_columns('athletes')`: the single list of columns with Portuguese headers, shared by the import template and the Excel export, so export → edit → re-import works.
 - `parse_pt_date()`: `05/03/2015` is 5 March; also ISO dates and Excel serial numbers; impossible dates rejected.

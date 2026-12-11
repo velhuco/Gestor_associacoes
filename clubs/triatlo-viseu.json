@@ -1,0 +1,16 @@
+{
+  "club_name": "Triatlo Viseu",
+  "slug": "triatlo-viseu",
+  "group_mode": "open",
+  "edition": "free",
+  "primary_color": "#4a9b2f",
+  "groups": [
+    { "name": "Iniciação 1", "sort_order": 1, "ages": [6, 8] },
+    { "name": "Iniciação 2", "sort_order": 2 },
+    { "name": "Formação", "sort_order": 3 },
+    { "name": "Formação Avançada", "sort_order": 4 }
+  ],
+  "default_group": "Iniciação 1",
+  "season": { "name": "2026/27", "reference_year": 2026, "change_date": "2026-09-01" },
+  "first_admin": { "email": "admin@triatlo-viseu.invalid", "full_name": "Administrador" }
+}

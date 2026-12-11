@@ -1,0 +1,15 @@
+{
+  "club_name": "Clube Exemplo",
+  "slug": "clube-exemplo",
+  "group_mode": "by_group",
+  "edition": "free",
+  "primary_color": "#1f5fa8",
+  "groups": [
+    { "name": "Benjamins", "sort_order": 1, "ages": [8, 9] },
+    { "name": "Infantis", "sort_order": 2, "ages": [10, 11] },
+    { "name": "Iniciados", "sort_order": 3, "ages": [12, 13] }
+  ],
+  "default_group": "Benjamins",
+  "season": { "name": "2026/27", "reference_year": 2026, "change_date": "2026-09-01" },
+  "first_admin": { "email": "admin@clube-exemplo.invalid", "full_name": "Administrador" }
+}
