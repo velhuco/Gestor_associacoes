@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 5: performance history, sessions, attendance
+- Coach-defined tests (name, segment, unit, lower/higher is better), shared club-wide; only the creator or the admin edits a test; a test with results can be archived, never deleted.
+- Test results, coach assessments (1–5 per swim/bike/run/transitions), race results with splits.
+- `parse_test_value()`: accepts `1:05.3`, `1:05,3`, `65.3`, `1:02:03`; rejects invalid values such as `1:75`.
+- `v_test_bests`: personal best (min or max depending on the test), latest value, number of results.
+- Sessions and attendance (present / absent / excused), now in phase 1.
+- Everything follows the group mode and is recorded in the change log.
+- 20 new pgTAP tests (79 in total).
+
 ## 2026-12-11 · Sprint 4: age rules, exceptions, season change
 - Seasons with a reference year for ages (seeded: 2026/27, reference year 2026, change date 1 September).
 - Group age rules (overlaps rejected by the database); seeded: Iniciação 1 = ages 6–8 (the other groups' ranges are still waiting on the club). FTP escalões table (informational, empty until the club fills it in).
