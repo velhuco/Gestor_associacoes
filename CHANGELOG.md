@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 6: alerts, device reporting, app config
+- `v_expiry_alerts`: federation licence or medical exam expired, or expiring within 30 days, for active and injured athletes.
+- `report_device()`: the app records which biometric protection each coach's phone uses (strong/weak) and the app version; the admin sees it per coach.
+- `password_changed()`: clears the "must change password" flag after the first login.
+- `app_config`: latest app version and APK link for the "new version available" banner; only the admin changes it.
+- 9 new pgTAP tests (88 in total).
+
 ## 2026-12-11 · Sprint 5: performance history, sessions, attendance
 - Coach-defined tests (name, segment, unit, lower/higher is better), shared club-wide; only the creator or the admin edits a test; a test with results can be archived, never deleted.
 - Test results, coach assessments (1–5 per swim/bike/run/transitions), race results with splits.
