@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 7: athlete import
+- `import_columns('athletes')`: the single list of columns with Portuguese headers, shared by the import template and the Excel export, so export → edit → re-import works.
+- `parse_pt_date()`: `05/03/2015` is 5 March; also ISO dates and Excel serial numbers; impossible dates rejected.
+- `import_preview()` (dry run) classifies each row as novo / atualizar / erro with reasons: missing name, invalid date or value, duplicate in the file, unknown group, no group.
+- Matching by FTP licence, otherwise by name + date of birth ignoring accents, case and extra spaces.
+- Group: "Grupo" column, then the club's breakdown list, then (existing athlete) the current group, then the default group (`open`) or the age rule (`by_group`).
+- `import_commit()` (admin only): all-or-nothing; refused if any row has an error; empty cells never erase existing data; nothing is deleted; exceptions from the breakdown imported with reason "importado"; logged.
+- 18 new pgTAP tests (110 in total).
+
 ## 2026-12-11 · Sprint 6: alerts, device reporting, app config
 - `v_expiry_alerts`: federation licence or medical exam expired, or expiring within 30 days, for active and injured athletes.
 - `report_device()`: the app records which biometric protection each coach's phone uses (strong/weak) and the app version; the admin sees it per coach.
