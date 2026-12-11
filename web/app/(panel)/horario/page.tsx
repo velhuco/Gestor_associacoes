@@ -90,7 +90,7 @@ export default async function HorarioPage({ searchParams }: { searchParams: Prom
               <tr key={g.id} className={g.id === group?.id ? s.selected : undefined}>
                 <th scope="row"><Link href={`/horario?grupo=${g.id}`}>{g.name}</Link></th>
                 {WEEKDAYS_SHORT.map((d, i) => (
-                  <td key={d}>
+                  <td key={d} data-day={d}>
                     {(byCell.get(`${g.id}:${i + 1}`) ?? []).map((x) => (
                       <Link
                         key={x.id}

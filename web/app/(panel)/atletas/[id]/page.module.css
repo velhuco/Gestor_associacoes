@@ -26,3 +26,5 @@
 .race { background: #2f7bbf; }
 .lines { margin: 4px 0 0; padding-left: 18px; }
 .tableWrap { overflow-x: auto; margin-bottom: 14px; }
+
+@media (max-width: 800px) { .cards { grid-template-columns: minmax(0, 1fr); } }

@@ -22,6 +22,24 @@ h2 { font-size: 16px; font-weight: 650; margin: 18px 0 10px; }
 .web nav a:hover, .web nav button:hover { background: rgba(255,255,255,.07); }
 .web nav a[aria-current=page] { background: var(--accent); color: var(--accent-dd); font-weight: 700; }
 .web main { padding: 26px 34px; min-width: 0; }
+.web nav .menubtn { display: none; }
+/* Phone: the sidebar becomes a top bar; links open from "Menu". Wide tables scroll inside their card. */
+@media (max-width: 800px) {
+  .web { grid-template-columns: minmax(0, 1fr); }
+  .web nav { position: sticky; top: 0; z-index: 30; padding: 8px 12px; }
+  .web nav .brandbar { display: flex; align-items: center; gap: 10px; }
+  .web nav .brand { border: 0; margin: 0; padding: 4px 0; flex: 1; min-width: 0; }
+  .web nav .menubtn { display: inline-flex; width: auto; margin: 0; padding: 8px 14px; border: 1px solid rgba(255,255,255,.25); border-radius: 999px; font-weight: 650; color: #fff; }
+  .web nav .links { display: none; padding: 6px 0 4px; }
+  .web nav.open .links { display: block; }
+  .web main { padding: 16px 12px 28px; }
+  h1 { font-size: 20px; }
+  .web .g2 { grid-template-columns: minmax(0, 1fr); }
+  .grid > * { min-width: 0; }
+  .web main { overflow-wrap: break-word; }
+  .web main table { display: block; max-width: 100%; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+  .web main th, .web main td { white-space: nowrap; }
+}
 .row { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; }
 .spacer { flex: 1; }
 .grid { display: grid; gap: 14px; } .g2 { grid-template-columns: 1fr 1fr; } .g3 { grid-template-columns: repeat(3, 1fr); } .g4 { grid-template-columns: repeat(4, 1fr); }

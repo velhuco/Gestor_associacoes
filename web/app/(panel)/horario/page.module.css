@@ -43,3 +43,20 @@ a.sg:hover { box-shadow: 0 0 0 1px var(--accent); }
 .cancelForm input { padding: 4px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 12px; width: 140px; }
 .reason { display: block; margin-top: 2px; }
 .note { border-left: 3px solid #2f7bbf; background: #eaf2fa; border-radius: 6px; padding: 7px 11px; font-size: 12px; color: #2b4a66; margin: 10px 0 0; }
+
+/* Phone: each group becomes a block listing only the days with training; slots become full-width cards. */
+@media (max-width: 800px) {
+  .week, .week tbody, .week tr, .week tbody th { display: block; width: 100%; }
+  .week { margin: 0; border-spacing: 0; overflow: visible; }
+  .week thead { display: none; }
+  .week tr { padding: 4px 0 10px; border-bottom: 1px solid var(--line); }
+  .week tr:last-child { border-bottom: 0; }
+  .week tbody th { font-size: 15px; padding: 8px 0 4px; white-space: normal; }
+  .week td { display: grid; grid-template-columns: 40px minmax(0, 1fr); column-gap: 8px; height: auto; min-height: 0; padding: 0; background: none; white-space: normal; }
+  .week td:empty { display: none; }
+  .week td::before { content: attr(data-day); grid-row: 1 / span 9; padding-top: 10px; font-size: 12px; font-weight: 650; color: var(--mid); }
+  .week td > * { grid-column: 2; }
+  .sg, .sg b { font-size: 13px; }
+  .two { grid-template-columns: minmax(0, 1fr); }
+  .cancelForm { flex-wrap: wrap; }
+}

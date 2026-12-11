@@ -27,3 +27,5 @@
 .details { margin-top: 12px; }
 .details summary { cursor: pointer; font-weight: 600; color: var(--accent-d); }
 .details table { margin-top: 8px; }
+
+@media (max-width: 800px) { .steps { flex-wrap: wrap; } .steps li { flex: 1 1 40%; padding: 7px 6px; } }
