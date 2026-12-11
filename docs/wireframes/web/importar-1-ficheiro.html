@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Importar · Ficheiro · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html" class="on">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Import wizard step 1: choose what to import and upload .xlsx/.csv. -->
+  <h1>Importar dados</h1>
+  <div class="steps">
+    <span class="on">1. Ficheiro</span>
+    <span>2. Colunas</span>
+    <span>3. Pré-visualização</span>
+    <span>4. Concluído</span>
+  </div>
+  <div class="grid g2">
+    <div class="card">
+      <label>O que vai importar?</label>
+      <select><option>Atletas e sócios</option><option>Assiduidade (histórico)</option><option>Resultados de provas</option><option>Resultados de testes</option><option>Avaliações</option><option>Dados biométricos</option></select>
+      <p class="muted">Ordem recomendada: atletas → assiduidade → provas → testes / avaliações / dados biométricos (o histórico liga-se a atletas já importados por licença FTP ou nome + data de nascimento).</p>
+      <label>Ficheiro (.xlsx ou .csv)</label>
+      <div class="box" style="height:120px">Arraste o ficheiro para aqui ou clique para escolher</div>
+      <p class="muted">Selecionado: <b>lista_exemplo.xlsx</b> · 3 folhas</p>
+      <label>Folha</label><select><option>Folha1 (82 linhas)</option><option>Folha2</option></select>
+      <label>Lista atleta → grupo (opcional)</label><input placeholder="Ficheiro separado com a distribuição pelos grupos">
+      <p class="row"><a class="btn primary" href="importar-2-colunas.html">Seguinte</a></p>
+    </div>
+    <div class="card">
+      <h3>Modelo</h3>
+      <p>O modelo tem as mesmas colunas da folha "Atletas" da exportação: exportar → editar no Excel → reimportar.</p>
+      <a class="btn" href="#">Descarregar modelo .xlsx</a>
+      <h3>Regras</h3>
+      <ul class="muted">
+        <li>Nada é gravado antes da pré-visualização (simulação).</li>
+        <li>Correspondência: licença FTP; senão nome + apelido + data de nascimento (sem acentos).</li>
+        <li>Atualizações só escrevem campos não vazios; nada é apagado.</li>
+        <li>Gravação tudo-ou-nada, registada no registo de alterações.</li>
+      </ul>
+    </div>
+  </div>
+</main>
+</div><script src="../wf.js"></script></body></html>

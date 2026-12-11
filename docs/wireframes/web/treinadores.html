@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Treinadores e grupos · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="treinadores.html" class="on">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Coaches & groups. Coach accounts get a temporary password shown once; no email is sent. -->
+  <h1>Treinadores e grupos</h1>
+  <div class="grid g2">
+    <div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">Treinadores</h2><span class="spacer"></span><a class="btn primary" href="#novo">+ Novo treinador</a></div>
+        <table>
+          <tr><th>Nome</th><th>Grupos</th><th>Biometria</th><th>App</th><th>Estado</th><th></th></tr>
+          <tr><td>Treinador A</td><td>Iniciação 1, Iniciação 2</td><td>forte</td><td>1.0.0</td><td><span class="chip ok">Ativo</span></td><td><span class="btn small">Editar</span></td></tr>
+          <tr><td>Treinador B</td><td>Formação</td><td>fraca</td><td>1.0.0</td><td><span class="chip ok">Ativo</span></td><td><span class="btn small">Editar</span></td></tr>
+          <tr><td>Treinador C</td><td>Formação Avançada</td><td>—</td><td>—</td><td><span class="chip warn">Muda palavra-passe</span></td><td><span class="btn small">Editar</span></td></tr>
+          <tr><td>Administrador Exemplo</td><td>(todos)</td><td>—</td><td>—</td><td><span class="chip">Admin</span></td><td></td></tr>
+        </table>
+        <p class="muted">Biometria: "forte" = token ligado à chave biométrica; "fraca" = biometria só como portão da app. Desativar revoga a sessão.</p>
+      </div>
+      <div class="card" id="novo">
+        <h2 style="margin-top:0">Novo treinador</h2>
+        <label>Nome</label><input value="Treinador D">
+        <label>Email (para entrar)</label><input value="treinador.d@example.invalid">
+        <label>Grupos</label>
+        <div class="row"><label style="margin:0"><input type="checkbox"> Iniciação 1</label><label style="margin:0"><input type="checkbox"> Iniciação 2</label><label style="margin:0"><input type="checkbox" checked> Formação</label><label style="margin:0"><input type="checkbox"> Formação Avançada</label></div>
+        <label>Papel</label><select><option>Treinador</option><option>Administrador</option></select>
+        <p><span class="btn primary">Criar conta</span></p>
+        <div class="card" style="background:var(--soft)">
+          <b>Conta criada.</b> Palavra-passe temporária: <code style="font-size:16px">Kx7-pQ2-mW9</code> <span class="btn small">Copiar</span>
+          <p class="muted">Mostrada só uma vez. Entregue-a pessoalmente ao treinador: nenhum email é enviado. Na primeira entrada a app obriga a mudá-la.</p>
+        </div>
+      </div>
+    </div>
+    <div>
+      <div class="card">
+        <div class="row"><h2 style="margin:0">Grupos</h2><span class="spacer"></span><span class="btn">+ Novo grupo</span></div>
+        <table>
+          <tr><th>Grupo</th><th>Idades (na época)</th><th>Treinadores</th><th>Atletas</th><th></th></tr>
+          <tr><td>Iniciação 1 <span class="chip">predefinido</span></td><td>6–8</td><td>Treinador A</td><td>14</td><td><span class="btn small">Editar</span></td></tr>
+          <tr><td>Iniciação 2</td><td>9–11</td><td>Treinador A</td><td>18</td><td><span class="btn small">Editar</span></td></tr>
+          <tr><td>Formação</td><td>12–13</td><td>Treinador B</td><td>12</td><td><span class="btn small">Editar</span></td></tr>
+          <tr><td>Formação Avançada</td><td>14–19</td><td>Treinador C</td><td>9</td><td><span class="btn small">Editar</span></td></tr>
+        </table>
+        <p class="muted">Idade = idade atingida a 31/12 do ano da época. Em modo aberto os grupos são apenas etiquetas para filtrar; as regras de idade só são usadas no modo por grupo.</p>
+      </div>
+      <div class="card">
+        <h2 style="margin-top:0">Escalões FTP <span class="muted">(informativo)</span></h2>
+        <table><tr><th>Escalão</th><th>Idades</th></tr><tr><td>Benjamins</td><td>8–9</td></tr><tr><td>Infantis</td><td>10–11</td></tr><tr><td>Iniciados</td><td>12–13</td></tr><tr><td>Juvenis</td><td>14–15</td></tr><tr><td>…</td><td>…</td></tr></table><p class="muted">Idades de exemplo, a confirmar com o clube.</p>
+      </div>
+    </div>
+  </div>
+</main>
+</div><script src="../wf.js"></script></body></html>

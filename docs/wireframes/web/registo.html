@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Registo de alterações · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html" class="on">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Audit log viewer (audit_log): inserts/updates/deletes, group moves, imports, exports, medical-note reads. -->
+  <h1>Registo de alterações</h1>
+  <div class="card row">
+    <input placeholder="Pesquisar atleta" style="flex:2">
+    <select style="flex:1"><option>Todas as pessoas</option><option>Treinador A</option><option>Administrador Exemplo</option></select>
+    <select style="flex:1"><option>Todas as ações</option><option>Criação</option><option>Alteração</option><option>Eliminação</option><option>Importação</option><option>Exportação</option><option>Leitura de notas médicas</option></select>
+    <input type="date" style="flex:1"><input type="date" style="flex:1">
+  </div>
+  <table>
+    <tr><th>Quando</th><th>Quem</th><th>Ação</th><th>Tabela</th><th>Registo</th><th>Detalhe</th></tr>
+    <tr><td>11/12/2026 10:02</td><td>Administrador Exemplo</td><td>Importação</td><td>athletes</td><td>—</td><td>79 linhas (61 novas, 18 atualizadas)</td></tr>
+    <tr><td>10/12/2026 19:15</td><td>Treinador B</td><td>Criação</td><td>attendance</td><td>Sessão 10/12 Formação</td><td>12 presenças</td></tr>
+    <tr><td>10/12/2026 18:50</td><td>Treinador B</td><td>Alteração</td><td>athletes</td><td><a href="atleta.html">Atleta Exemplo 3</a></td><td><details><summary>estado: active → injured</summary><code>{"status": ["active", "injured"]}</code></details></td></tr>
+    <tr><td>09/12/2026 17:30</td><td>Treinador A</td><td>Criação</td><td>body_measurements</td><td><a href="atleta.html">Atleta Exemplo 1</a></td><td>peso, altura, altura sentado</td></tr>
+    <tr><td>08/12/2026 18:40</td><td>Administrador Exemplo</td><td>Exportação</td><td>—</td><td>—</td><td>Todos os dados (.xlsx)</td></tr>
+    <tr><td>08/12/2026 12:05</td><td>Treinador C</td><td>Leitura de notas médicas</td><td>athlete_medical</td><td><a href="atleta.html">Atleta Exemplo 15</a></td><td>Atleta de outro grupo (só no modo por grupo)</td></tr>
+  </table>
+  <p class="row"><span class="muted">Mostrando 6 de 1 204</span><span class="spacer"></span><span class="btn small">Exportar registo</span><span class="btn small">&lsaquo;</span><span class="btn small">&rsaquo;</span></p>
+</main>
+</div><script src="../wf.js"></script></body></html>

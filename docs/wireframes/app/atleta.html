@@ -1,0 +1,76 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Atleta Exemplo 3 · App (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body>
+<p class="muted" style="text-align:center;margin:8px 0 0"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+<div class="phone-wrap"><div class="phone">
+  <div class="status"><span>9:41</span><span>Triatlo Viseu</span><span>▮▮▮ 100%</span></div>
+  <div class="bar"><a href="atletas.html">&larr;</a><b>Atleta Exemplo 3</b> <a href="relatorio.html" title="Relatório PDF">⇪</a></div>
+  <div class="body">
+    <!-- Athlete record. Tabs follow the club's draft: Assiduidade, Dados biométricos, Cronometragem, Testes.
+         Personal/contact data sits in a collapsible header above the tabs (assumption). -->
+    <div class="row"><div class="avatar" style="width:52px;height:52px"></div>
+      <div style="flex:1"><b>Atleta Exemplo 3</b><br><span class="muted">2013 · M · 13 anos · Formação · Iniciados</span></div>
+      <span class="chip ok">Ativo</span></div>
+    <p class="row" style="gap:6px"><span class="chip err">Exame médico expirado</span><span class="chip">Escola</span></p>
+    <details class="card" style="padding:8px"><summary><b>Ficha e contactos</b></summary>
+      <div class="kv" style="margin-top:6px"><span>Contacto principal</span><span><a href="#">📞 9XX XXX XXX</a></span><span>Encarregado</span><span><a href="#">📞 Encarregado Ex. 3</a></span>
+      <span>Emergência</span><span><a href="#">📞 9XX XXX XXX</a></span><span>Notas médicas</span><span>Asma ligeira (ex.)</span>
+      <span>Licença FTP</span><span>00000 · 31/12/2027</span><span>Exame médico</span><span><b>30/11/2026</b></span></div>
+      <p><span class="btn small">Editar ficha</span></p></details>
+    <div>
+      <div class="tabs"><button data-tab="a1">Assiduidade</button><button data-tab="a2" class="on">Dados biométricos</button><button data-tab="a3">Cronometragem</button><button data-tab="a4">Testes</button></div>
+      <div class="tab-panel" id="a1">
+        <div class="grid g2"><div class="card"><div class="muted">Época 2026</div><div class="stat">86%</div></div><div class="card"><div class="muted">Últimos 30 dias</div><div class="stat">9/10</div></div></div>
+        <div class="kv"><span>Presente</span><span>52</span><span>Falta</span><span>4</span><span>Justificada</span><span>3</span><span>Prova</span><span>5</span></div>
+        <h3>Recentes</h3>
+        <div class="kv"><span>10/12 · Natação</span><span>Presente</span><span>07/12 · Corrida</span><span>Justificada</span><span>06/12 · Prova Exemplo</span><span>Prova</span><span>03/12 · Ciclismo</span><span>Falta</span></div>
+      </div>
+      <div class="tab-panel on" id="a2">
+        <div class="row"><span class="muted">Última medição: 01/12/2026</span><span class="spacer"></span><span class="btn small primary" onclick="document.getElementById('nova').open=true">+ Medição</span></div>
+        <details id="nova" class="card" style="padding:8px;margin-top:8px"><summary>Nova medição</summary>
+          <div class="grid g2"><div><label>Data</label><input value="11/12/2026"></div><div><label>Peso (kg)</label><input></div>
+          <div><label>Altura (cm)</label><input></div><div><label>Altura sentado 90º (cm)</label><input></div>
+          <div><label>Comprimento da perna (cm)</label><input placeholder="opcional"></div></div>
+          <p class="muted">Índices calculados automaticamente. Perna em falta = altura − altura sentado.</p><span class="btn small primary">Guardar</span></details>
+        <h3>Medidas</h3>
+        <div class="grid g2">
+          <div class="card"><div class="muted">Peso</div><b>42,0 kg</b><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,25 25,20 50,18 75,12 100,8"/></svg></div>
+          <div class="card"><div class="muted">Altura</div><b>152,0 cm</b><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,26 25,22 50,17 75,12 100,5"/></svg></div>
+          <div class="card"><div class="muted">Altura sentado 90º</div><b>78,5 cm</b><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,24 25,21 50,18 75,13 100,9"/></svg></div>
+          <div class="card"><div class="muted">Comprimento da perna</div><b>73,5 cm</b> <span class="muted">calc.</span><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,27 25,22 50,16 75,11 100,6"/></svg></div>
+        </div>
+        <h3>Índices calculados</h3>
+        <div class="grid g2">
+          <div class="card"><div class="muted">IMC</div><b>18,2</b> <span class="chip ok">Normal</span><div class="muted">OMS IMC-idade, z = 0,1</div><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,14 25,16 50,15 75,15 100,14"/></svg></div>
+          <div class="card"><div class="muted">Índice córmico</div><b>51,6</b><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,10 25,12 50,15 75,17 100,18"/></svg></div>
+          <div class="card"><div class="muted">Índice esquélico</div><b>93,6</b><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,20 25,18 50,15 75,13 100,12"/></svg></div>
+          <div class="card"><div class="muted">Alavanca <span title="fórmula do clube">(esquélico)</span></div><b>93,6</b><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,20 25,18 50,15 75,13 100,12"/></svg></div>
+          <div class="card"><div class="muted">Maturação (offset)</div><b>−0,6 anos</b><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,26 25,22 50,17 75,12 100,9"/></svg></div>
+          <div class="card"><div class="muted">Idade no PHV</div><b>14,1 anos</b><div class="muted">estimativa ±0,5</div><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,15 25,14 50,16 75,15 100,15"/></svg></div>
+        </div>
+        <p class="muted">Categoria OMS: Magreza acentuada / Magreza / Normal / Excesso de peso / Obesidade (5–19 anos). PHV: Moore et al. 2015.</p>
+      </div>
+      <div class="tab-panel" id="a3">
+        <p class="muted">Resultados de provas (registo de novas provas na fase 2; histórico importado).</p>
+        <div class="card"><b>Prova Exemplo</b> · 06/12/2026 · Supersprint<div class="kv"><span>Tempo final</span><span>32:10</span><span>Natação · T1</span><span>5:02 · 0:48</span><span>Ciclismo · T2</span><span>15:30 · 0:31</span><span>Corrida</span><span>10:19</span><span>Classificação</span><span>7.º geral · 3.º escalão</span></div></div>
+        <div class="card"><b>Prova Exemplo 2</b> · 14/09/2026 · Supersprint<div class="kv"><span>Tempo final</span><span>33:45</span><span>Classificação</span><span>9.º geral · 4.º escalão</span></div></div>
+      </div>
+      <div class="tab-panel" id="a4">
+        <div class="row"><span class="spacer"></span><a class="btn small primary" href="testes-lote.html">+ Resultado</a></div>
+        <div class="card"><b>50 m livres</b> · Natação <span class="muted">(menor é melhor)</span><div class="row"><span>Último 0:41.2</span><span class="spacer"></span><span class="chip on">Melhor 0:40.8</span></div><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,8 25,12 50,16 75,22 100,20"/></svg></div>
+        <div class="card"><b>1000 m</b> · Corrida<div class="row"><span>Último 4:02</span><span class="spacer"></span><span class="chip on">Melhor 4:02</span></div><svg class="chart" style="height:36px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,6 25,10 50,14 75,18 100,24"/></svg></div>
+        <h3>Avaliações do treinador (1–5)</h3>
+        <div class="kv"><span>Natação</span><span>●●●○○</span><span>Ciclismo</span><span>●●●●○</span><span>Corrida</span><span>●●●●○</span><span>Transições</span><span>●●○○○</span></div>
+        <p><span class="btn small">+ Avaliação</span></p>
+      </div>
+    </div>
+  </div>
+  <div class="tabbar">
+    <a href="atletas.html" class="on">Atletas</a>
+    <a href="presencas.html">Presenças</a>
+    <a href="testes-lote.html">Testes</a>
+    <a href="alertas.html">Alertas</a>
+    <a href="exportar.html">Exportar</a>
+  </div>
+</div></div><script src="../wf.js"></script></body></html>

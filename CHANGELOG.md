@@ -2,6 +2,20 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 13: Triatlo Viseu staging installation, hardening, wireframes
+- **Staging is live** on Supabase project `kmbeiblxrlvuedkepndz` (eu-central-1):
+  - all 17 migrations applied; schema verified identical to local (fingerprint of function code and permissions, columns, policies, views, triggers, enums and the WHO table);
+  - Edge Functions `admin-users` and `export-xlsx` deployed;
+  - Triatlo Viseu provisioned: open mode, 4 groups with age ranges, season 2027, 11 standard tests, Alavanca = esquélico.
+  - The weekly Excel dump was tested end to end (pg_cron/pg_net → function → `exports/weekly/2026-12-11.xlsx`).
+- **Cron secret lives only in Vault.** It is generated inside the database and never shown. `export-xlsx` checks it with the new service-role-only RPC `check_cron_secret()`; the `CRON_SECRET` env var is now just a local-dev fallback. `export-xlsx` runs with `verify_jwt = false` (pinned in `config.jsonc`) because pg_net sends no JWT and the function authenticates every request itself.
+- **Security fix:** 14 `SECURITY DEFINER` functions were callable without login through the default `PUBLIC` grant. One was `log_event`: anyone could have written fake audit-log entries. That access is now revoked (other roles keep exactly the access they had). New functions are no longer anon-executable by default. 11 plain functions now pin `search_path`. Checked from outside: an anonymous `rpc/log_event` call returns 401.
+- **Test fix:** the body-measurement audit test counted the whole table and broke when the local DB had leftover rows; it now counts only its own fixture.
+- **Wireframes** (`docs/wireframes/`): 26 clickable low-fidelity screens for the web panel and the iPhone/Android app (Portuguese UI, fictional data only).
+- **Tech-debt log** (`docs/tech-debt.md`): the club questions are now tracked defaults (Iniciação 2 9–11, Alavanca esquélico, postcode 30510, the 2008-born member), plus `pg_net` in `public` (accepted) and the wireframe assumptions.
+- Tests: pgTAP 194 (2 new files); Deno 18; a full `db reset` from scratch passes.
+- Pending: first admin account (create your user in the dashboard, then promote it) and the GitHub secrets for `backup.yml`.
+
 ## 2026-12-11 · Sprint 17: WHO IMC categories and PHV
 - **IMC for children uses the WHO Growth Reference 2007 (5–19 years).** The official L, M, S tables (168 months × 2 sexes) are stored in `who_bmi_lms`.
   - `bmi_zscore()` calculates the z-score, using the WHO adjustment beyond ±3 SD. It reproduces the WHO table's own SD lines exactly.

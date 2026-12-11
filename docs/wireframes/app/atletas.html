@@ -1,0 +1,32 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Atletas · App (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body>
+<p class="muted" style="text-align:center;margin:8px 0 0"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+<div class="phone-wrap"><div class="phone">
+  <div class="status"><span>9:41</span><span>Triatlo Viseu</span><span>▮▮▮ 100%</span></div>
+  <div class="bar"><a href="bloqueio.html">&larr;</a><b>Atletas</b> <a href="#">⋮</a></div>
+  <div class="body">
+    <!-- Athlete list: group chips (labels in open mode), search, status chips and expiry alerts. -->
+    <input placeholder="Pesquisar atleta">
+    <div class="row" style="margin:8px 0;gap:6px;overflow-x:auto;flex-wrap:nowrap">
+      <span class="chip on">Todos</span><span class="chip">Iniciação 1</span><span class="chip">Iniciação 2</span><span class="chip">Formação</span><span class="chip">Form. Avançada</span><span class="chip">Sócios</span>
+    </div>
+    <a class="list-item" href="atleta.html"><div class="avatar"></div><div style="flex:1"><b>Atleta Exemplo 1</b><br><span class="muted">2018 · Iniciação 1</span></div><span class="chip ok">Ativo</span></a>
+    <a class="list-item" href="atleta.html"><div class="avatar"></div><div style="flex:1"><b>Atleta Exemplo 2</b><br><span class="muted">2017 · Iniciação 2</span></div><span class="chip ok">Ativo</span></a>
+    <a class="list-item" href="atleta.html"><div class="avatar"></div><div style="flex:1"><b>Atleta Exemplo 3</b> ⚠<br><span class="muted">2013 · Formação · exame médico expirado</span></div><span class="chip ok">Ativo</span></a>
+    <a class="list-item" href="atleta.html"><div class="avatar"></div><div style="flex:1"><b>Atleta Exemplo 4</b><br><span class="muted">2012 · Formação Avançada</span></div><span class="chip">Lesionado</span></a>
+    <a class="list-item" href="atleta.html"><div class="avatar"></div><div style="flex:1"><b>Atleta Exemplo 6</b><br><span class="muted">2014 · Iniciação 2</span></div><span class="chip ok">Ativo</span></a>
+    <a class="list-item" href="atleta.html"><div class="avatar"></div><div style="flex:1"><b>Atleta Exemplo 7</b> ⚠<br><span class="muted">2016 · Iniciação 2 · licença 20 dias</span></div><span class="chip ok">Ativo</span></a>
+    <a class="list-item" href="atleta.html"><div class="avatar"></div><div style="flex:1"><b>Atleta Exemplo 15</b> ⚠<br><span class="muted">2018 · Iniciação 1 · exame 25 dias</span></div><span class="chip ok">Ativo</span></a>
+    <p style="text-align:right"><a class="btn primary" href="atleta.html">+ Atleta</a></p>
+    <div class="note">Modo aberto: todos os treinadores editam todos. Em modo por grupo, outros grupos aparecem só de leitura.</div>
+  </div>
+  <div class="tabbar">
+    <a href="atletas.html" class="on">Atletas</a>
+    <a href="presencas.html">Presenças</a>
+    <a href="testes-lote.html">Testes</a>
+    <a href="alertas.html">Alertas</a>
+    <a href="exportar.html">Exportar</a>
+  </div>
+</div></div><script src="../wf.js"></script></body></html>

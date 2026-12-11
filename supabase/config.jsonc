@@ -465,6 +465,12 @@
     // },
   },
 
+  // export-xlsx authenticates itself (user JWT via auth.getUser, or the Vault cron secret from
+  // pg_net, which sends no JWT), so the gateway JWT check must be off for it.
+  "functions": {
+    "export-xlsx": { "verify_jwt": false }
+  },
+
   "analytics": {
     "enabled": true,
     "port": 54327,

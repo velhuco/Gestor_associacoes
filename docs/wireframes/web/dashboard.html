@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Painel · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html" class="on">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Dashboard: counts per group, expiry alerts (licence / medical exam), last export/backup. -->
+  <div class="row"><h1>Painel</h1><span class="spacer"></span><span class="muted">Modo de grupos: <b>aberto (open)</b></span></div>
+  <div class="grid g4">
+    <div class="card"><div class="muted">Iniciação 1</div><div class="stat">14</div><a href="atletas.html">ver atletas</a></div>
+    <div class="card"><div class="muted">Iniciação 2</div><div class="stat">18</div><a href="atletas.html">ver atletas</a></div>
+    <div class="card"><div class="muted">Formação</div><div class="stat">12</div><a href="atletas.html">ver atletas</a></div>
+    <div class="card"><div class="muted">Formação Avançada</div><div class="stat">9</div><a href="atletas.html">ver atletas</a></div>
+  </div>
+  <div class="grid g3">
+    <div class="card"><div class="muted">Sócios (fora da escola)</div><div class="stat">27</div></div>
+    <div class="card"><div class="muted">Último export manual</div><div class="stat" style="font-size:16px">08/12/2026 18:40</div></div>
+    <div class="card"><div class="muted">Última cópia semanal</div><div class="stat" style="font-size:16px">06/12/2026 23:00</div><a href="exportar.html">ver cópias</a></div>
+  </div>
+  <div class="card">
+    <div class="row"><h2 style="margin:0">Alertas de validade</h2><span class="spacer"></span><span class="chip err">3 expirados</span><span class="chip warn">4 a expirar ≤30 dias</span></div>
+    <table>
+      <tr><th>Atleta</th><th>Grupo</th><th>Documento</th><th>Validade</th><th>Estado</th></tr>
+      <tr><td><a href="atleta.html">Atleta Exemplo 3</a></td><td>Formação</td><td>Exame médico (EMD)</td><td>30/11/2026</td><td><span class="chip err">Expirado</span></td></tr>
+      <tr><td><a href="atleta.html">Atleta Exemplo 7</a></td><td>Iniciação 2</td><td>Licença FTP</td><td>31/12/2026</td><td><span class="chip warn">20 dias</span></td></tr>
+      <tr><td><a href="atleta.html">Atleta Exemplo 11</a></td><td>Formação Avançada</td><td>Licença FTP</td><td>01/12/2026</td><td><span class="chip err">Expirado</span></td></tr>
+      <tr><td><a href="atleta.html">Atleta Exemplo 15</a></td><td>Iniciação 1</td><td>Exame médico (EMD)</td><td>05/01/2027</td><td><span class="chip warn">25 dias</span></td></tr>
+    </table>
+  </div>
+  <div class="card disabled" data-mode-gate>
+    <b>Mudanças de grupo:</b> 6 atletas mudam de grupo na época 2027. <a href="mudancas-grupo.html">Rever</a>
+    <div class="muted" data-open-only>Só aparece no modo por grupo (by_group).</div>
+  </div>
+</main>
+</div><script src="../wf.js"></script></body></html>

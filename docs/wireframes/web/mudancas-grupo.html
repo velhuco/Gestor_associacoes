@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Mudanças de grupo · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html" class="on">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Season change ("Mudanças de grupo"): only active in by_group mode. Open mode shows it disabled.
+       Preview the enabled state with ?mode=by_group. -->
+  <h1>Mudanças de grupo · época 2027</h1>
+  <div class="card" data-open-only>
+    <b>Indisponível no modo aberto.</b> O clube usa o modo de grupos <b data-mode-label>aberto (open)</b>: os grupos são etiquetas e não há mudanças de época nem exceções.
+    Pode ser ativado em <a href="definicoes.html">Definições do clube</a>. <a href="mudancas-grupo.html?mode=by_group">Pré-visualizar modo por grupo</a>
+  </div>
+  <div class="disabled" data-mode-gate>
+    <p>Propostas pelas regras de idade (idade a 31/12/2027). Nada muda antes de confirmar.</p>
+    <div class="card">
+      <h2 style="margin-top:0">Mudanças pela idade <span class="muted">(marcadas por omissão)</span></h2>
+      <table>
+        <tr><th></th><th>Atleta</th><th>Idade</th><th>Grupo atual</th><th>Grupo proposto</th><th>Últimos testes / avaliações</th></tr>
+        <tr><td><input type="checkbox" checked></td><td>Atleta Exemplo 1</td><td>9</td><td>Iniciação 1</td><td>Iniciação 2</td><td>50 m livres 0:58.0 · Natação 3/5</td></tr>
+        <tr><td><input type="checkbox" checked></td><td>Atleta Exemplo 3</td><td>14</td><td>Formação</td><td>Formação Avançada</td><td>1000 m 4:02 · Corrida 4/5</td></tr>
+        <tr><td><input type="checkbox"></td><td>Atleta Exemplo 6</td><td>12</td><td>Iniciação 2</td><td>Formação</td><td><span class="muted">Desmarcado: vai pedir motivo e criar exceção</span> <input placeholder="Motivo" style="width:160px"></td></tr>
+      </table>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">Exceções da época anterior <span class="muted">(desmarcadas por omissão)</span></h2>
+      <table>
+        <tr><th></th><th>Atleta</th><th>Exceção</th><th>Motivo</th><th>Ação</th></tr>
+        <tr><td><input type="checkbox"></td><td>Atleta Exemplo 8</td><td>Manter em Iniciação 2</td><td>Ainda não está pronto (ex.)</td><td><select style="width:150px"><option>Manter exceção</option><option>Alterar</option><option>Remover</option></select></td></tr>
+      </table>
+    </div>
+    <p class="row"><span class="btn primary">Confirmar 2 mudanças</span><span class="btn">Descarregar resumo .xlsx</span><span class="muted">Aplicado numa só transação e registado no registo de alterações.</span></p>
+  </div>
+</main>
+</div><script src="../wf.js"></script></body></html>

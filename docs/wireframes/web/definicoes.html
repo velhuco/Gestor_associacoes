@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Definições do clube · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html" class="on">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Club settings (club_settings): identity, group mode, Alavanca formula, age rules, season, app setup code. -->
+  <h1>Definições do clube</h1>
+  <div class="grid g2">
+    <div>
+      <div class="card"><h2 style="margin-top:0">Identidade</h2>
+        <label>Nome do clube</label><input value="Triatlo Viseu">
+        <label>Logótipo</label><div class="row"><div class="box" style="width:64px;height:64px">logo</div><span class="btn small">Alterar</span></div>
+        <label>Cor principal</label><div class="row"><span class="chip on">#98c43b</span><input value="#98c43b" style="width:120px"></div>
+        <label>Edição</label><input value="Gratuita (free)" disabled>
+      </div>
+      <div class="card"><h2 style="margin-top:0">Modo de grupos</h2>
+        <label><input type="radio" name="gm" checked> <b>Aberto (open)</b>: todos os treinadores veem e editam todos os atletas; grupos são etiquetas.</label>
+        <label><input type="radio" name="gm"> <b>Por grupo (by_group)</b>: cada treinador edita só os seus grupos; regras de idade, exceções e mudança de época ativas.</label>
+        <label>Grupo predefinido (atletas da escola sem grupo)</label><select><option>Iniciação 1</option><option>Iniciação 2</option><option>Formação</option><option>Formação Avançada</option></select>
+        <div class="note">Mudar o modo é uma decisão do clube; pedir confirmação com aviso do impacto.</div>
+      </div>
+      <div class="card"><h2 style="margin-top:0">Ligação da app</h2>
+        <p>Os treinadores leem este código na primeira abertura da app.</p>
+        <div class="row"><div class="box" style="width:110px;height:110px">QR</div><div><div class="muted">Código de configuração</div><code style="font-size:18px">TVIS-7K2Q</code><br><span class="btn small">Gerar novo</span></div></div>
+      </div>
+    </div>
+    <div>
+      <div class="card"><h2 style="margin-top:0">Dados biométricos: fórmula da "Alavanca"</h2>
+        <label><input type="radio" name="al" checked> Índice esquélico (Manouvrier): (altura − altura sentado) / altura sentado × 100</label>
+        <label><input type="radio" name="al"> Perna / altura: comprimento da perna / altura</label>
+        <label><input type="radio" name="al"> Manual: o treinador introduz o valor</label>
+        <p class="muted">Os outros índices (IMC, categoria OMS, córmico, esquélico, maturação/PHV) são sempre calculados, nunca escritos.</p>
+      </div>
+      <div class="card"><h2 style="margin-top:0">Época e regras de idade</h2>
+        <div class="grid g2"><div><label>Época atual</label><input value="2026"></div><div><label>Data de mudança de época</label><input value="01/01"></div></div>
+        <p class="muted">Idade = idade atingida a 31 de dezembro do ano da época.</p>
+        <table><tr><th>Grupo</th><th>Idade mín.</th><th>Idade máx.</th></tr>
+          <tr><td>Iniciação 1</td><td><input value="6"></td><td><input value="8"></td></tr>
+          <tr><td>Iniciação 2</td><td><input value="9"></td><td><input value="11"></td></tr>
+          <tr><td>Formação</td><td><input value="12"></td><td><input value="13"></td></tr>
+          <tr><td>Formação Avançada</td><td><input value="14"></td><td><input value="19"></td></tr></table>
+        <p class="muted">Usadas para propor grupos (importação, novo atleta) e, no modo por grupo, para a mudança de época.</p>
+      </div>
+      <p class="row"><span class="btn primary">Guardar definições</span></p>
+    </div>
+  </div>
+</main>
+</div><script src="../wf.js"></script></body></html>

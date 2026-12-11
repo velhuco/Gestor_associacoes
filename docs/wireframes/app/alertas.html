@@ -1,0 +1,28 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Alertas · App (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body>
+<p class="muted" style="text-align:center;margin:8px 0 0"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+<div class="phone-wrap"><div class="phone">
+  <div class="status"><span>9:41</span><span>Triatlo Viseu</span><span>▮▮▮ 100%</span></div>
+  <div class="bar"><a href="atletas.html">&larr;</a><b>Alertas</b></div>
+  <div class="body">
+    <!-- Expiry alerts: licence FTP and medical exam (expired or <=30 days). -->
+    <div class="row" style="gap:6px"><span class="chip on">Todos (5)</span><span class="chip">Expirados (2)</span><span class="chip">≤30 dias (3)</span></div>
+    <h3>Expirados</h3>
+    <a class="list-item" href="atleta.html"><div style="flex:1"><b>Atleta Exemplo 3</b><br><span class="muted">Exame médico · 30/11/2026</span></div><span class="chip err">há 11 dias</span></a>
+    <a class="list-item" href="atleta.html"><div style="flex:1"><b>Atleta Exemplo 11</b><br><span class="muted">Licença FTP · 01/12/2026</span></div><span class="chip err">há 10 dias</span></a>
+    <h3>A expirar</h3>
+    <a class="list-item" href="atleta.html"><div style="flex:1"><b>Atleta Exemplo 7</b><br><span class="muted">Licença FTP · 31/12/2026</span></div><span class="chip warn">20 dias</span></a>
+    <a class="list-item" href="atleta.html"><div style="flex:1"><b>Atleta Exemplo 15</b><br><span class="muted">Exame médico · 05/01/2027</span></div><span class="chip warn">25 dias</span></a>
+    <a class="list-item" href="atleta.html"><div style="flex:1"><b>Atleta Exemplo 2</b><br><span class="muted">Exame médico · 09/01/2027</span></div><span class="chip warn">29 dias</span></a>
+    <div class="note">Sem notificações push na v1: os alertas aparecem aqui, na lista (⚠) e no painel web.</div>
+  </div>
+  <div class="tabbar">
+    <a href="atletas.html">Atletas</a>
+    <a href="presencas.html">Presenças</a>
+    <a href="testes-lote.html">Testes</a>
+    <a href="alertas.html" class="on">Alertas</a>
+    <a href="exportar.html">Exportar</a>
+  </div>
+</div></div><script src="../wf.js"></script></body></html>

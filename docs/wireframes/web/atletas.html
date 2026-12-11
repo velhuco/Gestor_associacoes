@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Atletas · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html" class="on">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Athlete list across all groups, with filters: group, sócio/escola, status. -->
+  <div class="row"><h1>Atletas</h1><span class="spacer"></span><a class="btn" href="importar-1-ficheiro.html">Importar</a><a class="btn" href="exportar.html">Exportar</a><a class="btn primary" href="atleta.html">+ Novo atleta</a></div>
+  <div class="card row">
+    <input placeholder="Pesquisar por nome, licença FTP ou n.º de sócio" style="flex:2">
+    <select style="flex:1"><option>Todos os grupos</option><option>Iniciação 1</option><option>Iniciação 2</option><option>Formação</option><option>Formação Avançada</option><option>Sem grupo (só sócios)</option></select>
+    <select style="flex:1"><option>Sócios e escola</option><option>Só escola</option><option>Só sócios</option><option>Sócio e escola</option></select>
+    <select style="flex:1"><option>Todos os estados</option><option>Ativo</option><option>Lesionado</option><option>Inativo</option></select>
+    <label style="margin:0"><input type="checkbox"> Só com alertas</label>
+  </div>
+  <table>
+    <tr><th><input type="checkbox"></th><th>Nome</th><th>Ano nasc.</th><th>Grupo</th><th>Escalão FTP</th><th>Sócio</th><th>Escola</th><th>Estado</th><th>Licença</th><th>Exame médico</th></tr>
+    <tr><td><input type="checkbox"></td><td><a href="atleta.html">Atleta Exemplo 1</a></td><td>2018</td><td>Iniciação 1</td><td>Benjamins</td><td>—</td><td>✓</td><td><span class="chip ok">Ativo</span></td><td>31/12/2027</td><td>15/06/2027</td></tr>
+    <tr><td><input type="checkbox"></td><td><a href="atleta.html">Atleta Exemplo 2</a></td><td>2017</td><td>Iniciação 2</td><td>Benjamins</td><td>✓</td><td>✓</td><td><span class="chip ok">Ativo</span></td><td>31/12/2027</td><td>02/03/2027</td></tr>
+    <tr><td><input type="checkbox"></td><td><a href="atleta.html">Atleta Exemplo 3</a></td><td>2013</td><td>Formação</td><td>Iniciados</td><td>—</td><td>✓</td><td><span class="chip ok">Ativo</span></td><td>31/12/2027</td><td><span class="chip err">Expirado</span></td></tr>
+    <tr><td><input type="checkbox"></td><td><a href="atleta.html">Atleta Exemplo 4</a></td><td>2012</td><td>Formação Avançada</td><td>Juvenis</td><td>✓</td><td>✓</td><td><span class="chip">Lesionado</span></td><td>31/12/2027</td><td>10/09/2027</td></tr>
+    <tr><td><input type="checkbox"></td><td><a href="atleta.html">Atleta Exemplo 5</a></td><td>2015</td><td>Iniciação 2</td><td>Infantis</td><td>—</td><td>✓</td><td><span class="chip">Inativo</span></td><td>—</td><td>—</td></tr>
+    <tr><td><input type="checkbox"></td><td><a href="atleta.html">Sócio Exemplo 1</a></td><td>—</td><td>—</td><td>—</td><td>✓</td><td>—</td><td><span class="chip ok">Ativo</span></td><td>—</td><td>—</td></tr>
+  </table>
+  <p class="row"><span class="muted">6 de 80 · selecionados: 0</span><span class="spacer"></span><span class="btn small">Mudar de grupo…</span><span class="btn small">Desativar</span><span class="btn small">&lsaquo;</span><span class="btn small">&rsaquo;</span></p>
+  <div class="note">Mudar de grupo em massa: em modo aberto qualquer treinador também o pode fazer na app; em modo por grupo só o administrador.</div>
+</main>
+</div><script src="../wf.js"></script></body></html>

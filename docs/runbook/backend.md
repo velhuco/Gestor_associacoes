@@ -16,14 +16,16 @@ Commands run from the repository root. Never commit keys: pass them on the comma
    npx supabase link --project-ref <ref>
    npx supabase db push
    ```
-4. **Functions and secrets:**
+4. **Functions and Vault secrets:**
    ```bash
-   CRON_SECRET=$(openssl rand -hex 32)
-   npx supabase functions deploy admin-users export-xlsx
-   npx supabase secrets set CRON_SECRET=$CRON_SECRET
+   npx supabase functions deploy admin-users
+   npx supabase functions deploy export-xlsx --no-verify-jwt   # also pinned in config.jsonc
    psql "$DB_URL" -c "select vault.create_secret('https://<ref>.supabase.co', 'project_url');" \
-                  -c "select vault.create_secret('$CRON_SECRET', 'cron_secret');"
+                  -c "select vault.create_secret(encode(extensions.gen_random_bytes(32), 'hex'), 'cron_secret');"
    ```
+   The cron secret is generated inside the database and lives only in Vault: `run_weekly_dump()` sends it and
+   `export-xlsx` checks it with `check_cron_secret()`. Nobody needs to see or copy it. (`CRON_SECRET` as an
+   Edge Function env var is only a local-dev fallback.)
 5. **Provision the club:**
    ```bash
    deno run -A scripts/provision-club.ts clubs/<slug>.json \
@@ -33,8 +35,12 @@ Commands run from the repository root. Never commit keys: pass them on the comma
 6. **Backups:** in the club's GitHub repo or environment, set the secrets `SUPABASE_DB_URL`, `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY`, plus the variable `BACKUP_ENABLED=true`. Run `db-backup` once by hand and check that `backups/` has a dump.
 
 **Check:**
-- `curl -X POST -H "x-cron-secret: $CRON_SECRET" -H "authorization: Bearer <anon key>" -d '{"scope":"all"}' https://<ref>.supabase.co/functions/v1/export-xlsx` returns `{path}`.
-- The Supabase security advisors show no "RLS disabled" findings.
+- Weekly dump end to end: `select public.run_weekly_dump();`, then a moment later
+  `select status_code, content from net._http_response order by id desc limit 1;` shows `200` and `{"path":"weekly/<date>.xlsx"}`.
+- An anonymous call is refused: `POST /rest/v1/rpc/log_event` with only the publishable key returns 401.
+- Security advisors: no "RLS disabled" and no "anon can execute SECURITY DEFINER" findings.
+  Expected and accepted: "pg_net in public" (cannot be moved) and "signed-in users can execute SECURITY DEFINER"
+  (each RPC checks `is_admin()`/`is_staff()` inside).
 
 ## Restore from backup
 
@@ -53,7 +59,13 @@ Commands run from the repository root. Never commit keys: pass them on the comma
 
 ## Handover to the club (go-live)
 
-Transfer the Supabase project to the club's organisation (Project settings → Transfer), along with the Vercel project and the Android keystore. Then rotate `CRON_SECRET` and the service-role key.
+Transfer the Supabase project to the club's organisation (Project settings → Transfer), along with the Vercel project and the Android keystore. Then rotate the service-role key and the cron secret (`select vault.update_secret((select id from vault.secrets where name = 'cron_secret'), encode(extensions.gen_random_bytes(32), 'hex'));`).
+
+## Installations
+
+| Club | Project | Region | Status |
+|---|---|---|---|
+| Triatlo Viseu (staging) | `kmbeiblxrlvuedkepndz` | eu-central-1 | Schema + functions + Vault + club config done 2026-12-11; first admin pending |
 
 ## Local development
 

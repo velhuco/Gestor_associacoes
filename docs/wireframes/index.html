@@ -1,0 +1,69 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Wireframes · Gestor de associações</title><link rel="stylesheet" href="wf.css"></head>
+<body>
+<!-- Landing page for the low-fidelity wireframes: links to every screen plus a legend. -->
+<div class="index">
+  <h1>Gestor de associações · wireframes</h1>
+  <p>Primeiro cliente: <b>Triatlo Viseu</b> (modo de grupos <b>aberto</b>). Wireframes de baixa fidelidade, clicáveis; dados fictícios.
+     Baseados no desenho (<code>docs/superpowers/specs/</code>) e no plano de sprints (planos 2 e 3).</p>
+
+  <div class="card">
+    <h2 style="margin-top:0">Legenda</h2>
+    <div class="row" style="gap:16px">
+      <span><span class="btn primary small">Ação principal</span></span>
+      <span><span class="btn small">Ação secundária</span></span>
+      <span><span class="chip ok">Ativo / OK / novo</span></span>
+      <span><span class="chip warn">A expirar ≤30 dias</span></span>
+      <span><span class="chip err">Expirado / erro</span></span>
+      <span class="box" style="width:90px;height:28px">imagem / QR</span>
+      <span><svg class="chart" style="width:90px;height:28px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,25 30,18 60,14 100,6"/></svg> gráfico</span>
+    </div>
+    <div class="note">Caixas tracejadas como esta explicam comportamentos ou pressupostos; não fazem parte da interface.</div>
+    <p class="muted">Cinzentos + uma cor de destaque (verde do clube #98c43b). Interface em português (pt-PT). Os separadores funcionam com um pouco de JavaScript.</p>
+  </div>
+
+  <div class="grid g2">
+    <div class="card">
+      <h2 style="margin-top:0">Painel web (administrador, desktop)</h2>
+      <p class="muted">Fluxo: Entrar → TOTP → Painel → …</p>
+      <ul style="columns:1">
+        <li><a href="web/login.html">Entrar</a> (F3)</li>
+        <li><a href="web/login-totp.html">Verificação em dois passos (TOTP)</a> (F3)</li>
+        <li><a href="web/dashboard.html">Painel: contagens por grupo, alertas de validade</a> (F7)</li>
+        <li><a href="web/atletas.html">Atletas: lista com filtros</a> (F5)</li>
+        <li><a href="web/atleta.html">Ficha do atleta (separadores)</a> (F5 F6)</li>
+        <li><a href="web/treinadores.html">Treinadores e grupos (palavra-passe temporária)</a> (F1)</li>
+        <li>Importar (F10):
+          <a href="web/importar-1-ficheiro.html">1 ficheiro</a> ·
+          <a href="web/importar-2-colunas.html">2 colunas</a> ·
+          <a href="web/importar-3-previsao.html">3 simulação</a> ·
+          <a href="web/importar-4-concluido.html">4 concluído</a></li>
+        <li><a href="web/exportar.html">Exportar e cópias semanais</a> (F11 F13)</li>
+        <li><a href="web/registo.html">Registo de alterações</a> (F6)</li>
+        <li><a href="web/definicoes.html">Definições do clube (modo, Alavanca, idades)</a> (F4 F14)</li>
+        <li><a href="web/mudancas-grupo.html">Mudanças de grupo</a> (F12, desativado no modo aberto) ·
+            <a href="web/mudancas-grupo.html?mode=by_group">pré-visualizar por grupo</a></li>
+      </ul>
+    </div>
+    <div class="card">
+      <h2 style="margin-top:0">App móvel (treinador, iPhone e Android)</h2>
+      <p class="muted">Fluxo: Configurar → Entrar → Nova palavra-passe → Bloqueio → Atletas → …</p>
+      <ul style="columns:1">
+        <li><a href="app/setup.html">Configurar: código / QR do clube</a> (F14)</li>
+        <li><a href="app/login.html">Entrar</a> (F1)</li>
+        <li><a href="app/mudar-password.html">Mudança obrigatória de palavra-passe + biometria</a> (F1 F2)</li>
+        <li><a href="app/bloqueio.html">Ecrã de bloqueio biométrico</a> (F2)</li>
+        <li><a href="app/atletas.html">Lista de atletas</a> (F5 F7)</li>
+        <li><a href="app/atleta.html">Ficha: Assiduidade, Dados biométricos, Cronometragem, Testes</a> (F5 F8 F9)</li>
+        <li><a href="app/testes-lote.html">Registo de testes em lote</a> (F8)</li>
+        <li><a href="app/presencas.html">Presenças do treino de hoje</a> (F9)</li>
+        <li><a href="app/alertas.html">Alertas</a> (F7)</li>
+        <li><a href="app/relatorio.html">Relatório PDF (pré-visualização)</a></li>
+        <li><a href="app/exportar.html">Exportar</a> (F11)</li>
+      </ul>
+    </div>
+  </div>
+  <p class="muted">Todos os nomes, contactos e números são fictícios ("Atleta Exemplo N", nascidos 2012–2018).</p>
+</div>
+</body></html>

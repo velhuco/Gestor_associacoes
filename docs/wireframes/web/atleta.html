@@ -1,0 +1,51 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Ficha do atleta · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html" class="on">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Athlete detail with tabs. Tab set mirrors the app (club draft) plus admin-only tabs. -->
+  <p class="muted"><a href="atletas.html">Atletas</a> › Atleta Exemplo 3</p>
+  <div class="row">
+    <div class="avatar" style="width:56px;height:56px"></div>
+    <div><h1 style="margin:0">Atleta Exemplo 3</h1><span class="muted">2013 · M · Formação · Iniciados · Licença FTP 00000</span></div>
+    <span class="chip ok">Ativo</span><span class="chip">Escola</span><span class="chip err">Exame médico expirado</span>
+    <span class="spacer"></span><a class="btn" href="#">Editar</a><a class="btn" href="../app/relatorio.html">Relatório PDF</a><a class="btn" href="#">Anonimizar…</a>
+  </div>
+  <div>
+    <div class="tabs">
+      <button data-tab="t1" class="on">Dados pessoais</button><button data-tab="t2">Assiduidade</button><button data-tab="t3">Dados biométricos</button>
+      <button data-tab="t4">Cronometragem</button><button data-tab="t5">Testes</button><button data-tab="t6">Histórico</button>
+    </div>
+    <div class="tab-panel on" id="t1"><div class="grid g3">
+      <div class="card"><h3>Identificação</h3><div class="kv"><span>Data nasc.</span><span>14/05/2013</span><span>Sexo</span><span>M</span><span>N.º sócio</span><span>—</span><span>Data de entrada</span><span>09/2021</span><span>Sócio / Escola</span><span>Não / Sim</span></div></div>
+      <div class="card"><h3>Federação e saúde</h3><div class="kv"><span>Licença FTP</span><span>00000</span><span>Validade licença</span><span>31/12/2027</span><span>Exame médico</span><span><b>30/11/2026</b></span><span>Notas médicas</span><span>Asma ligeira (ex.)</span></div></div>
+      <div class="card"><h3>Contactos</h3><div class="kv"><span>Contacto principal</span><span>9XX XXX XXX</span><span>Encarregado</span><span>Encarregado Exemplo 3</span><span>Emergência</span><span>9XX XXX XXX</span></div></div>
+      <div class="card"><h3>Dados privados <span class="muted">(athlete_private)</span></h3><div class="kv"><span>NIF</span><span>XXXXXXXXX</span><span>Morada</span><span>Rua Exemplo, 1</span><span>Código postal</span><span>0000-000</span><span>Email</span><span>atleta3@example.invalid</span></div></div>
+      <div class="card"><h3>Consentimentos</h3><div class="kv"><span>Data</span><span>01/09/2026</span><span>Imagem</span><span>Sim</span><span>Dado por</span><span>Encarregado</span></div></div>
+      <div class="card"><h3>Grupo</h3><div class="kv"><span>Grupo</span><span>Formação</span><span>Exceção</span><span>—</span></div><span class="btn small" style="margin-top:8px">Mudar de grupo…</span></div>
+    </div></div>
+    <div class="tab-panel" id="t2"><p>Época 2026: <b>86%</b> presente · 4 faltas · 3 justificadas · 5 provas</p>
+      <table><tr><th>Data</th><th>Segmento</th><th>Estado</th></tr><tr><td>10/12/2026</td><td>Natação</td><td>Presente</td></tr><tr><td>07/12/2026</td><td>Corrida</td><td>Justificada</td></tr><tr><td>06/12/2026</td><td>—</td><td>Prova</td></tr></table></div>
+    <div class="tab-panel" id="t3"><p class="muted">Igual ao separador da app; ver <a href="../app/atleta.html">ficha na app</a>.</p>
+      <table><tr><th>Data</th><th>Peso</th><th>Altura</th><th>Alt. sentado 90º</th><th>Perna</th><th>IMC</th><th>Categoria OMS</th><th>Í. córmico</th><th>Í. esquélico</th><th>Alavanca</th><th>Idade PHV</th></tr>
+      <tr><td>01/12/2026</td><td>42,0</td><td>152,0</td><td>78,5</td><td>73,5</td><td>18,2</td><td>Normal</td><td>51,6</td><td>93,6</td><td>93,6</td><td>14,1</td></tr></table></div>
+    <div class="tab-panel" id="t4"><table><tr><th>Data</th><th>Prova</th><th>Distância</th><th>Tempo</th><th>Natação</th><th>T1</th><th>Ciclismo</th><th>T2</th><th>Corrida</th><th>Class.</th></tr>
+      <tr><td>06/12/2026</td><td>Prova Exemplo</td><td>Supersprint</td><td>32:10</td><td>5:02</td><td>0:48</td><td>15:30</td><td>0:31</td><td>10:19</td><td>7.º / 3.º esc.</td></tr></table></div>
+    <div class="tab-panel" id="t5"><table><tr><th>Teste</th><th>Segmento</th><th>Último</th><th>Melhor</th><th>Data</th></tr><tr><td>50 m livres</td><td>Natação</td><td>0:41.2</td><td>0:40.8</td><td>20/11/2026</td></tr><tr><td>1000 m</td><td>Corrida</td><td>4:02</td><td>4:02</td><td>27/11/2026</td></tr></table></div>
+    <div class="tab-panel" id="t6"><p class="muted">Alterações a esta ficha (do <a href="registo.html">registo de alterações</a>).</p></div>
+  </div>
+</main>
+</div><script src="../wf.js"></script></body></html>

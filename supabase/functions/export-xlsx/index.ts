@@ -40,10 +40,13 @@ const KEEP = 12;
 
 /** Weekly dump: whole club with the service client, stored in exports/weekly/, keeping the newest 12. */
 async function cronDump(secret: string, scope: Scope): Promise<Response> {
-  const expected = Deno.env.get("CRON_SECRET") ?? "";
-  if (!expected || secret !== expected) return json({ error: "Não autorizado" }, 401);
-  if (scope !== "all") return json({ error: "Âmbito inválido" }, 400);
+  // Vault ('cron_secret') is the source of truth; CRON_SECRET env is a fallback for local dev.
   const svc = serviceClient();
+  const env = Deno.env.get("CRON_SECRET") ?? "";
+  const ok = (env !== "" && secret === env) ||
+    (secret.length > 0 && (await svc.rpc("check_cron_secret", { p_secret: secret })).data === true);
+  if (!ok) return json({ error: "Não autorizado" }, 401);
+  if (scope !== "all") return json({ error: "Âmbito inválido" }, 400);
   const bytes = await buildWorkbook(await loadExportData(svc, "all", [], "automático (semanal)"));
   const path = `weekly/${new Date().toISOString().slice(0, 10)}.xlsx`;
   const up = await svc.storage.from("exports").upload(path, bytes, { contentType: XLSX, upsert: true });

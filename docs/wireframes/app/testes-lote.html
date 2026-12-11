@@ -1,0 +1,37 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Registo de testes em lote · App (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body>
+<p class="muted" style="text-align:center;margin:8px 0 0"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+<div class="phone-wrap"><div class="phone">
+  <div class="status"><span>9:41</span><span>Triatlo Viseu</span><span>▮▮▮ 100%</span></div>
+  <div class="bar"><a href="atletas.html">&larr;</a><b>Registo de testes em lote</b></div>
+  <div class="body">
+    <!-- Batch test entry: pick test + group, type one value per athlete. Coaches can create new tests. -->
+    <div class="grid g2"><div><label>Teste</label><select><option>50 m livres (Natação, tempo)</option><option>1000 m (Corrida, tempo)</option><option>+ Criar teste…</option></select></div>
+    <div><label>Grupo</label><select><option>Formação</option><option>Iniciação 1</option><option>Iniciação 2</option><option>Formação Avançada</option></select></div></div>
+    <label>Data</label><input value="11/12/2026">
+    <p class="muted">Formato mm:ss.d · menor é melhor · deixe em branco quem não fez.</p>
+    <div class="list-item"><div style="flex:1">Atleta Exemplo 3<br><span class="muted">melhor 0:40.8</span></div><input value="0:40.5" style="width:90px"><span class="chip on">MP</span></div>
+    <div class="list-item"><div style="flex:1">Atleta Exemplo 6<br><span class="muted">melhor 0:44.1</span></div><input value="0:45.0" style="width:90px"></div>
+    <div class="list-item"><div style="flex:1">Atleta Exemplo 12<br><span class="muted">melhor 0:39.9</span></div><input style="width:90px"></div>
+    <div class="list-item"><div style="flex:1">Atleta Exemplo 13<br><span class="muted">sem resultados</span></div><input style="width:90px"></div>
+    <div class="list-item"><div style="flex:1">Atleta Exemplo 14<br><span class="muted">melhor 0:42.0</span></div><input value="0:4" style="width:90px;border-color:var(--ink)"><span class="chip err">formato</span></div>
+    <p class="muted">MP = novo melhor resultado pessoal.</p>
+    <p><span class="btn primary" style="width:100%;text-align:center">Guardar 2 resultados</span></p>
+    <details class="card" style="padding:8px"><summary>Criar teste</summary>
+      <label>Nome</label><input placeholder="ex.: 400 m livres">
+      <div class="grid g2"><div><label>Segmento</label><select><option>Natação</option><option>Ciclismo</option><option>Corrida</option><option>Transições</option><option>Outro</option></select></div>
+      <div><label>Unidade</label><select><option>Tempo</option><option>Distância (m)</option><option>Repetições</option><option>Pontos</option></select></div></div>
+      <label>Melhor</label><select><option>Menor</option><option>Maior</option></select>
+      <label>Protocolo (opcional)</label><textarea rows="2"></textarea>
+      <p><span class="btn small primary">Criar</span></p></details>
+  </div>
+  <div class="tabbar">
+    <a href="atletas.html">Atletas</a>
+    <a href="presencas.html">Presenças</a>
+    <a href="testes-lote.html" class="on">Testes</a>
+    <a href="alertas.html">Alertas</a>
+    <a href="exportar.html">Exportar</a>
+  </div>
+</div></div><script src="../wf.js"></script></body></html>

@@ -32,7 +32,8 @@ update club_settings set alavanca_formula = 'esquelico';
 select is((select alavanca_formula from club_settings), 'manual', 'coach cannot change setting');
 reset role;
 select throws_ok($$ update club_settings set alavanca_formula = 'outra' $$, '23514', null, 'only known formulas');
-select is((select count(*)::int from audit_log where table_name = 'body_measurements'), 3, 'changes audited');
+select is((select count(*)::int from audit_log where table_name = 'body_measurements'
+             and row_id in (select id from body_measurements where athlete_id = test_helpers.fx('a1'))), 3, 'changes audited');
 -- attendance: "prova"
 select lives_ok($$ with s as (insert into sessions (group_id, starts_at, segment) values (test_helpers.fx('g1'), now(), 'corrida') returning id)
   insert into attendance (session_id, athlete_id, status) select s.id, test_helpers.fx('a1'), 'race' from s $$, 'attendance status race (prova)');

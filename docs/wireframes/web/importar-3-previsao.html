@@ -1,0 +1,45 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Importar · Pré-visualização · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html" class="on">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Import wizard step 3: dry-run preview, each row classified novo / atualizar / erro. -->
+  <h1>Importar dados</h1>
+  <div class="steps">
+    <span>1. Ficheiro</span>
+    <span>2. Colunas</span>
+    <span class="on">3. Pré-visualização</span>
+    <span>4. Concluído</span>
+  </div>
+  <div class="row"><span class="chip ok">Novo: 61</span><span class="chip">Atualizar: 18</span><span class="chip err">Erro: 3</span><span class="spacer"></span>
+    <select style="width:200px"><option>Mostrar todas</option><option>Só erros</option><option>Só novos</option><option>Só atualizações</option></select></div>
+  <table style="margin-top:10px">
+    <tr><th>Linha</th><th>Resultado</th><th>Nome</th><th>Data nasc.</th><th>Grupo</th><th>Detalhe</th></tr>
+    <tr><td>2</td><td><span class="chip ok">Novo</span></td><td>Atleta Exemplo 1</td><td>03/02/2018</td><td>Iniciação 1</td><td>—</td></tr>
+    <tr><td>3</td><td><span class="chip">Atualizar</span></td><td>Atleta Exemplo 2</td><td>11/07/2017</td><td>Iniciação 2</td><td>Corresponde por licença FTP · muda: telefone, validade da licença</td></tr>
+    <tr><td>4</td><td><span class="chip err">Erro</span></td><td>Atleta Exemplo 9</td><td>31/02/2014</td><td>—</td><td>Data inválida</td></tr>
+    <tr><td>5</td><td><span class="chip ok">Novo</span></td><td>Sócio Exemplo 1</td><td>—</td><td>— (sócio)</td><td>Não é da escola: sem grupo</td></tr>
+    <tr><td>6</td><td><span class="chip err">Erro</span></td><td>Atleta Exemplo 10</td><td>—</td><td>?</td><td>Escola sem grupo e sem data de nascimento</td></tr>
+    <tr><td>7</td><td><span class="chip err">Erro</span></td><td>Atleta Exemplo 1</td><td>03/02/2018</td><td>Iniciação 1</td><td>Duplicado no ficheiro (linha 2)</td></tr>
+    <tr><td>8</td><td><span class="chip ok">Novo</span></td><td>Atleta Exemplo 12</td><td>20/04/2014</td><td>Formação (pela idade)</td><td>Grupo pelas regras de idade</td></tr>
+  </table>
+  <div class="card" style="margin-top:12px">
+    <b>3 erros bloqueiam a gravação.</b> Corrija o ficheiro e volte a carregá-lo, ou exclua as linhas com erro.
+    <label style="margin-top:6px"><input type="checkbox"> Excluir linhas com erro e gravar as restantes</label>
+    <p class="row"><a class="btn" href="importar-2-colunas.html">Anterior</a><span class="btn">Descarregar relatório de erros</span><a class="btn primary" href="importar-4-concluido.html">Gravar 79 linhas</a></p>
+  </div>
+</main>
+</div><script src="../wf.js"></script></body></html>

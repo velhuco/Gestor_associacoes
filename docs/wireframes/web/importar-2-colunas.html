@@ -1,0 +1,46 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Importar · Colunas · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html" class="on">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Import wizard step 2: map file headers to import_columns() keys; auto-matched via import_header_aliases(). -->
+  <h1>Importar dados</h1>
+  <div class="steps">
+    <span>1. Ficheiro</span>
+    <span class="on">2. Colunas</span>
+    <span>3. Pré-visualização</span>
+    <span>4. Concluído</span>
+  </div>
+  <div class="card">
+    <p>Correspondência automática pelos cabeçalhos (e sinónimos conhecidos). Confirme ou corrija.</p>
+    <table>
+      <tr><th>Coluna no ficheiro</th><th>Exemplo</th><th>Campo</th><th>Como foi associado</th></tr>
+      <tr><td>NOME</td><td>Atleta Exemplo 1</td><td><select><option>Nome completo (dividido em nome + apelido)</option></select></td><td><span class="chip ok">sinónimo "nome"</span></td></tr>
+      <tr><td>Data_Nascimento</td><td>03/02/2018</td><td><select><option>Data de nascimento</option></select></td><td><span class="chip ok">sinónimo</span></td></tr>
+      <tr><td>Sexo</td><td>F</td><td><select><option>Sexo</option></select></td><td><span class="chip ok">exato</span></td></tr>
+      <tr><td>Telemovel</td><td>9XX XXX XXX</td><td><select><option>Contacto principal</option></select></td><td><span class="chip ok">sinónimo</span></td></tr>
+      <tr><td>Socio</td><td>S</td><td><select><option>Sócio</option></select></td><td><span class="chip ok">sinónimo</span></td></tr>
+      <tr><td>Escola</td><td>S</td><td><select><option>Escola</option></select></td><td><span class="chip ok">exato</span></td></tr>
+      <tr><td>CTT_Freguesia</td><td>Freguesia Exemplo</td><td><select><option>Freguesia</option></select></td><td><span class="chip ok">sinónimo</span></td></tr>
+      <tr><td>Grupo</td><td>Iniciação 1</td><td><select><option>Grupo</option></select></td><td><span class="chip ok">exato</span></td></tr>
+      <tr><td>Lic</td><td>00000</td><td><select><option>— escolher —</option><option>Licença FTP</option></select></td><td><span class="chip warn">por associar</span></td></tr>
+      <tr><td>Obs. internas</td><td>…</td><td><select><option>Ignorar esta coluna</option></select></td><td><span class="chip">ignorada</span></td></tr>
+    </table>
+    <p class="muted">Sem coluna "Grupo": usa a lista atleta → grupo ou as regras de idade; em modo aberto, o grupo predefinido.</p>
+    <p class="row"><a class="btn" href="importar-1-ficheiro.html">Anterior</a><a class="btn primary" href="importar-3-previsao.html">Simular importação</a></p>
+  </div>
+</main>
+</div><script src="../wf.js"></script></body></html>
