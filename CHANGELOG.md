@@ -2,6 +2,17 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprints A6–A9: athletes, record, biometrics and tests in the phone app
+
+- Atletas tab: the whole club list with search that ignores accents, filters by group, members and status, and alert chips for licences and medical exams. Long names wrap to two lines on a 360-wide phone.
+- Athlete record with five tabs:
+  - Ficha: details, guardians and a tap-to-call phone number. NIF, address and emails are shown only where the database allows it (hidden in "by group" mode for other groups).
+  - Assiduidade: presence rate, totals and the full history.
+  - Biométricos: height, weight and other measures, with an evolution chart. Values outside the database's ranges are refused with a message ("Altura fora do intervalo").
+  - Cronometragem and Testes: times entered as m:ss,d, the best mark shown as "Recorde pessoal", and a group comparison with places.
+- Coaches can edit a record and add a new athlete (with the proposed group for their age). Saving over someone else's newer change is refused with "Esta ficha foi alterada por outra pessoa. Recarregue."
+- Tests: 126 app tests, 6 tests against the local database, 210 database tests, OSV scan clean.
+
 ## 2026-12-11 · Sprint A5: attendance in the phone app
 
 - Tapping a session in Semana opens Presenças: one row per athlete with P · F · J · Pr (present, absent, excused, at a race), and "Todos presentes".
