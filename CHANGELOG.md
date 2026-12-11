@@ -2,6 +2,12 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Security checks: licence scan for web and app
+
+- The dependency licence check now also covers the web panel and the phone app.
+- Package licences that the scanner could not read were checked by hand and recorded in `web/osv-scanner.toml` and `app/osv-scanner.toml`, each with its reason.
+- Vitest upgraded to 5.1.2 and the PDF screenshot script hardened, so no known vulnerabilities remain.
+
 ## 2026-12-11 · Sprint A1: phone app setup
 
 - New `app/` Flutter project (Flutter 3.50.3 stable, Android and iOS), package `pt.gestoratletas.gestor_atletas`.

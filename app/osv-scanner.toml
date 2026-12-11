@@ -1,0 +1,363 @@
+# OSV-Scanner licence overrides for app/pubspec.lock.
+# deps.dev has no licence data for Pub packages, so they report UNKNOWN.
+# Each licence below was read from the package LICENSE file (pub cache / Flutter SDK) on 2026-12-11.
+
+[[PackageOverrides]]
+name = "args"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "async"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "boolean_selector"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "characters"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "clock"
+ecosystem = "Pub"
+license.override = ["Apache-2.0"]
+reason = "Verified from the package LICENSE file (Apache-2.0)"
+
+[[PackageOverrides]]
+name = "code_assets"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "collection"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "crypto"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "cupertino_ui"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "fake_async"
+ecosystem = "Pub"
+license.override = ["Apache-2.0"]
+reason = "Verified from the package LICENSE file (Apache-2.0)"
+
+[[PackageOverrides]]
+name = "ffi"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "file"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "flutter"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "flutter_lints"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "flutter_localizations"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "flutter_test"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "flutter_web_plugins"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "hooks"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "intl"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "jni"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "jni_util"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "leak_tracker"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "leak_tracker_flutter_testing"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "leak_tracker_testing"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "lints"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "listen"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "logging"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "matcher"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "material_color_utilities"
+ecosystem = "Pub"
+license.override = ["Apache-2.0"]
+reason = "Verified from the package LICENSE file (Apache-2.0)"
+
+[[PackageOverrides]]
+name = "material_ui"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "meta"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "objective_c"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "package_config"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "path"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "path_provider_linux"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "path_provider_platform_interface"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "path_provider_windows"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "platform"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "plugin_platform_interface"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "pub_semver"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "record_use"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "shared_preferences"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "shared_preferences_android"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "shared_preferences_foundation"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "shared_preferences_linux"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "shared_preferences_platform_interface"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "shared_preferences_web"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "shared_preferences_windows"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "sky_engine"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
+
+[[PackageOverrides]]
+name = "source_span"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "stack_trace"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "stream_channel"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "string_scanner"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "term_glyph"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "test_api"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "vector_math"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "vm_service"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "web"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "xdg_directories"
+ecosystem = "Pub"
+license.override = ["BSD-3-Clause"]
+reason = "Verified from the package LICENSE file (BSD-3-Clause)"
+
+[[PackageOverrides]]
+name = "yaml"
+ecosystem = "Pub"
+license.override = ["MIT"]
+reason = "Verified from the package LICENSE file (MIT)"
