@@ -2,6 +2,20 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 15: body measurements (Dados biométricos) and "prova"
+- New `body_measurements`: weight (kg), height, leg length, **sitting height at 90º** (cm) and a manual alavanca, one row per athlete per day.
+  - Range checks; sitting height and leg length must be below height.
+  - Same access rules as test results; every change is audited.
+- `v_body_measurements` calculates the indices, so nobody types them:
+  - IMC;
+  - índice córmico;
+  - índice esquélico (Manouvrier);
+  - leg ÷ height (leg length is derived as height − sitting height when not measured).
+- **"Alavanca" is a club setting** (`club_settings.alavanca_formula`): `esquelico` (default), `perna_altura` or `manual`. Only an admin can change it.
+- IMC is shown **without a category**: adult cut-offs ("Excesso de peso", "Obesidade") don't apply to children. Age- and sex-specific references (WHO) are to be decided with the club.
+- Attendance status **`race` ("prova")**: the athlete was at a race instead of training. The history import accepts "Prova".
+- Tests: 14 new pgTAP tests (160 in total); lint is clean.
+
 ## 2026-12-11 · Club data: season and age ranges (Triatlo Viseu)
 - The season is the **calendar year (January–December)** (club, 2026-12-11), so the season is `2027` and the change date is 1 January. Ages are the age reached on 31 December, as in the FTP.
 - Group age ranges: Iniciação 1 = 6–8, **Iniciação 2 = 9–11** (inferred, to be confirmed), **Formação = 12–13**, **Formação Avançada = 14–19**. These follow from the club's moves of André (2015) to Formação and Inês C. (2013) to Formação Avançada for 2027.
