@@ -1,6 +1,6 @@
 # Triatlo Viseu (Associação Os Infantes de Viseu) — Athlete Management App: Design
 
-Date: 2026-12-10 · Status: **approved by the club 2026-12-10** (timetable removed from scope)
+Date: 2026-12-10 · Status: **approved 2026-12-10; revised 2026-12-11 after club feedback** (configurable group mode, attendance in phase 1, profile to follow the club's draft)
 
 ## 1. Intent and why
 
@@ -72,6 +72,23 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 
 ## 6. Roles and permissions
 
+### 6.0 Group mode (configurable at backend level, revised 2026-12-11)
+Club feedback: groups would cause confusion at season transitions, and with only 3 coaches there is no problem in every coach creating and changing all data. The developer wants the group features kept for other clubs. So the backend has a per-installation setting, `club_settings.group_mode`:
+
+| | **`open`** (Triatlo Viseu) | **`by_group`** (other clubs) |
+|---|---|---|
+| Coaches view | all athletes, all fields | all athletes; NIF/address/emails only for own groups |
+| Coaches create/edit | all athletes, all data | own groups only |
+| Change an athlete's group | any coach | admin only |
+| Groups | optional labels to filter lists; a default group is used when none is given | mandatory, age rules, exceptions |
+| Season change screen and exceptions | off | on (rest of §6) |
+| Logging cross-group medical-note reads | off (no "other group") | on |
+
+- Admin-only actions are the same in both modes: coach accounts, import, full export, delete/anonymise, audit log, settings.
+- Each club runs its **own installation** (own Supabase project, app build and web deployment) with its own settings *(Claude's call: complete data separation between clubs, €0 per club; a shared multi-club system can come later)*.
+- The rest of §6 describes `by_group` mode.
+
+
 | Role | Where | Can |
 |---|---|---|
 | **Admin** *(proposal: club direction, 1–2 people)* | Web panel (and app) | Everything: all groups, coach accounts, move athletes between groups, import, full export, delete/anonymise athletes, see audit log |
@@ -119,7 +136,8 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 - `seasons` — name (e.g. 2026/27), change date
 - `profiles` — user id, name, email, role (`admin` | `coach`), active
 - `coach_groups` — user id ↔ group id (many-to-many)
-- `athletes`
+- `club_settings` — single row: club name, `group_mode` (`open` | `by_group`), default group
+- `athletes` *(profile fields provisional: they will be adjusted to the club's own draft with tabs, 2026-12-11)*
   - identity: first/last name, date of birth, sex, NIF *(optional)*, photo *(optional)*
   - contact: phone, email, address, postal code, locality
   - club: group_id, status (active / inactive / injured), join date, membership number
@@ -140,7 +158,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 
 ## 9. Features
 
-**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, **performance history (tests, assessments, charts)**, and **import of all existing data, including historical attendance and race results** (club decision). The attendance and results tables therefore exist from phase 1 and appear in the export. **Phase 2** = the app screens for recording new attendance  and race results.
+**Phasing** *(Claude's call)*: **Phase 1** = auth, athlete profiles, groups/coaches, alerts, export, weekly dump, **performance history (tests, assessments, charts)**, **attendance recording** (moved from phase 2: the club liked it, 2026-12-11), and **import of all existing data, including historical attendance and race results**. **Phase 2** = the app screen for recording new race results.
 
 ### Mobile app (coach) *(screens in Portuguese, pt-PT)*
 1. **Lock screen**: biometric prompt.
@@ -148,7 +166,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 3. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
 4. **Performance**: record test results (single or batch for a group), record assessments, create tests; Performance tab on each profile; group comparison.
 5. **Add athlete** to an own group (group proposed from age, coach can choose another own group).
-6. **Attendance** *(phase 2)*: create today's session in two taps (group, segment; date/time prefilled), tick athletes present.
+6. **Attendance** *(phase 1)*: create today's session in two taps (group, segment; date/time prefilled), tick athletes present.
 7. **Race results** *(phase 2)*: add a result to an athlete.
 8. **Alerts**: list of expiring licences/medicals in my group.
 9. **Export my group(s)** to Excel (opens/shares the .xlsx).
@@ -271,6 +289,9 @@ Club idea for a later phase, **not designed or built now**. It gets its own desi
 12. **Performance history** per athlete; tests defined by coaches (§9).
 13. **Phase 3 training planning** added to the roadmap only (§13a).
 14. **No training timetable for now** (§3 non-goals).
+15. **Group mode configurable at backend level** (2026-12-11): Triatlo Viseu runs `open` mode; `by_group` stays available for other clubs (§6.0).
+16. **Attendance recording moves to phase 1** (2026-12-11).
+17. **Simple athlete profile**: the club sends its draft with tabs; fields are adjusted then (2026-12-11).
 
 ## 16. Documents
 - This document (English) is for the developer.

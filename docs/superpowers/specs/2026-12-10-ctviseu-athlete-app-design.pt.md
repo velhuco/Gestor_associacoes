@@ -34,26 +34,13 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 
 | Perfil | Onde | Pode |
 |---|---|---|
-| **Administrador** (direção, 1–2 pessoas) | Painel web e aplicação | Tudo: todos os grupos, contas dos treinadores, mudar atletas de grupo, importar, exportar tudo, apagar ou anonimizar atletas, ver o registo de alterações |
-| **Treinador** (3) | Aplicação | **Seus grupos:** ver, criar e editar atletas. **Outros grupos:** apenas consultar, sem alterar. Exportar o seu grupo |
+| **Administrador** (direção, 1–2 pessoas) | Painel web e aplicação | Tudo: contas dos treinadores, importar, exportar tudo, apagar ou anonimizar atletas, ver o registo de alterações |
+| **Treinador** (3) | Aplicação | Ver, criar e editar todos os atletas, testes, avaliações e presenças. Exportar |
 
-- Um treinador **pode ver** os atletas dos outros grupos, **mas não os pode alterar**.
-- Como os treinos podem mudar e um treinador pode ficar com atletas de outro grupo, **todos os treinadores veem as notas médicas, o contacto de emergência e o nome e telefone do encarregado de educação** de qualquer atleta, com ligação direta para telefonar.
-- O **NIF, a morada e os emails** só são vistos pelo treinador do próprio grupo e pela direção, porque não são precisos para dar um treino.
-- Quando um treinador abre as notas médicas de um atleta de outro grupo, isso fica registado (sem o impedir), como boa prática de proteção de dados de saúde.
-- **Todos os atletas pertencem a um grupo.** Os atletas inativos mantêm o grupo, com o estado "inativo".
-- **4 grupos de treino:** **Iniciação 1** (Benjamins nascidos em 2018–2020), **Iniciação 2** (Benjamins nascidos em 2017 e restantes atletas da Iniciação), **Formação** e **Formação Avançada**.
-- **3 treinadores:** a Iniciação 1 e a Iniciação 2 têm o mesmo treinador. A Formação e a Formação Avançada têm um treinador cada.
-- **Os grupos são definidos pela idade**, incluindo a passagem da Formação para a Formação Avançada. Cada grupo tem uma faixa de idades (idade feita no ano da época), por isso as regras avançam sozinhas de época para época, sem alterar anos de nascimento. O escalão FTP também aparece na ficha, a título informativo.
-- **Exceções:** há crianças que ainda não estão preparadas para o grupo da sua idade. A direção pode marcar uma exceção ("mantém no grupo atual" ou "coloca no grupo X"), com um motivo curto. A exceção fica ativa até ser retirada.
-- **Mudança de grupo semi-automática, no fim da época competitiva** (data configurável, por defeito 1 de setembro):
-  1. A partir dessa data, o painel avisa: "N atletas mudam de grupo".
-  2. O ecrã **"Mudanças de grupo"** mostra cada atleta que deve mudar: grupo atual → grupo proposto, e porquê.
-  3. Os atletas com exceção aparecem à parte, assinalados como "exceção da época anterior", com o motivo, e **não vêm marcados**: cada exceção é revista todas as épocas, mas nunca é aplicada sem a direção ver.
-  4. As restantes mudanças vêm marcadas. A direção pode desmarcar qualquer uma, e isso cria uma exceção.
-  5. Ao confirmar, as mudanças são feitas todas de uma vez, ficam registadas e os treinadores veem-nas logo. É possível descarregar um resumo em Excel.
-  - A mudança totalmente automática pode ser ativada mais tarde. Fica desligada nesta versão.
-- Fora disso, só a direção muda atletas de grupo.
+- **Todos os treinadores veem e alteram todos os atletas.** Com 3 treinadores, não faz sentido restringir.
+- Os **grupos** (Iniciação 1, Iniciação 2, Formação, Formação Avançada) servem apenas para **organizar e filtrar as listas**. Qualquer treinador pode mudar um atleta de grupo. Não há mudanças automáticas de grupo no fim da época.
+- Ficam só para a direção: criar contas de treinadores, importar, exportar tudo, apagar ou anonimizar atletas e ver o registo de alterações.
+- *Nota técnica:* o sistema também tem um modo "por grupos" (cada treinador só altera os seus grupos, com mudanças de grupo por idade), pensado para outros clubes. Na Triatlo Viseu fica desligado.
 
 ## 5. Segurança e acesso
 
@@ -99,16 +86,17 @@ Cada atleta tem um histórico da sua evolução, com três fontes:
 
 - Na ficha do atleta, separador **"Performance"**: gráfico e lista de cada teste ao longo do tempo, com o melhor resultado assinalado, a evolução das avaliações e as provas.
 - **Comparação do grupo** num teste: últimos e melhores resultados de todos os atletas.
-- **No ecrã "Mudanças de grupo"**: cada atleta mostra os últimos testes e avaliações, para que as exceções sejam decididas com dados.
-- Os treinadores consultam os outros grupos, mas não alteram.
+
+### Registo de assiduidade (Fase 1)
+- O treinador cria o treino de hoje em dois toques (grupo e segmento; data e hora já preenchidas) e marca quem esteve presente, faltou ou justificou.
+- A assiduidade de cada atleta fica na sua ficha e na exportação para Excel.
 
 ### Fase 2
-- Registo de presenças nos treinos pela aplicação: o treinador cria o treino de hoje em dois toques e marca as presenças.
-- Registo de resultados de provas pela aplicação.
-
-O histórico de presenças e resultados é **importado e exportado já na Fase 1**. A Fase 2 só acrescenta o registo de dados novos na aplicação.
+- Registo de resultados de provas pela aplicação. O histórico de provas já é importado e exportado na Fase 1.
 
 ## 7. Ficha do atleta
+
+**Ficha simples, a ajustar ao rascunho com separadores que o clube vai enviar.** A lista abaixo é provisória.
 
 - **Identificação**: nome, data de nascimento, sexo, NIF (opcional), fotografia (opcional)
 - **Contactos**: telefone, email, morada
@@ -121,7 +109,7 @@ O histórico de presenças e resultados é **importado e exportado já na Fase 1
 
 ## 8. Importação dos dados existentes
 
-O clube entrega **um ficheiro com todos os atletas e o histórico de presenças e resultados**, e ainda **a distribuição dos atletas pelos 4 grupos**, incluindo as exceções. Os atletas que não estejam na distribuição são colocados no grupo da sua idade. Todos os atletas ficam obrigatoriamente com grupo.
+O clube entrega **um ficheiro com todos os atletas e o histórico de presenças e resultados**, e, se o clube quiser, o grupo de cada atleta. Os atletas sem grupo indicado ficam no grupo por defeito, e podem ser mudados depois por qualquer treinador.
 
 1. Fica disponível um **modelo Excel** com as mesmas colunas da exportação. Exportar, editar no Excel e voltar a importar funciona sempre.
 2. Se o ficheiro do clube tiver outros nomes de colunas, o sistema faz a correspondência e a direção confirma.
@@ -150,7 +138,7 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 
 ## 11. Testes e aceitação
 
-1. Testes automáticos, sobretudo a garantir que **nenhum treinador altera atletas de outro grupo nem vê o NIF, a morada e os emails de outros grupos**.
+1. Testes automáticos, sobretudo a garantir que **só os treinadores e a direção do clube têm acesso aos dados** e que as ações reservadas à direção estão protegidas.
 2. Testes da importação e da exportação com o ficheiro real do clube.
 3. Testes em pelo menos dois telemóveis Android reais (um com impressão digital, outro com reconhecimento facial).
 4. **Semana de teste com os 3 treinadores e a direção**, num ambiente de testes, com uma lista de tarefas (procurar um atleta, editar, exportar, etc.). Depois recolhem-se as opiniões e fazem-se os ajustes.
