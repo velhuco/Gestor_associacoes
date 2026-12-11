@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint A5: attendance in the phone app
+
+- Tapping a session in Semana opens Presenças: one row per athlete with P · F · J · Pr (present, absent, excused, at a race), and "Todos presentes".
+- A running summary ("4 presentes · 1 falta · 1 justificada · 1 em prova") and the number of athletes in the group.
+- Without signal, the marks are kept on the phone and shown as "Por enviar (sem rede)" on the screen and in Semana. They are sent when the app returns or the week reloads, oldest first; saving the same session again replaces the waiting copy.
+- Coaches can cancel a session with a reason ("piscina fechada") and add an extra session outside the timetable. Times are entered in Lisbon time.
+- The Excel export now writes attendance in Portuguese (Presente, Falta, Justificada, Prova), which the import also reads back.
+- Tests: 50 app tests and 2 tests against the local database (sign-in; attendance, cancel and extra session as a coach).
+
 ## 2026-12-11 · Sprint A4: Semana in the phone app
 
 - After unlocking, the app opens on Semana: the club timetable for the week, today first ("Hoje · quinta-feira"), then the rest of the week.

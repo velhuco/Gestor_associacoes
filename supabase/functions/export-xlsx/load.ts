@@ -34,6 +34,11 @@ export function fmtSeconds(s: number | null | undefined): string | null {
   return h ? `${neg}${h}:${String(m).padStart(2, "0")}:${ss}` : `${neg}${m}:${ss}`;
 }
 
+const ATT: Record<string, string> = { present: "Presente", absent: "Falta", excused: "Justificada", race: "Prova" };
+export function attendanceLabel(status: string): string {
+  return ATT[status] ?? status;
+}
+
 const SEG: Record<string, string> = { natacao: "Natação", ciclismo: "Ciclismo", corrida: "Corrida", transicoes: "Transições", outro: "Outro" };
 const ageRange = (r: string | null) => {
   const m = r?.match(/^\[(\d+),(\d+)\)$/);
@@ -103,7 +108,7 @@ export async function loadExportData(c: SupabaseClient, scope: Scope, ownGroupId
       name: "Presenças", columns: attCols,
       rows: attendance.filter(inScope).map((r) => {
         const s = S.get(r.session_id)!;
-        return { ...ref(r.athlete_id), session_date: s.starts_at, group_name: G.get(s.group_id)?.name, segment: SEG[s.segment] ?? s.segment, status: r.status };
+        return { ...ref(r.athlete_id), session_date: s.starts_at, group_name: G.get(s.group_id)?.name, segment: SEG[s.segment] ?? s.segment, status: attendanceLabel(r.status) };
       }),
     },
     {

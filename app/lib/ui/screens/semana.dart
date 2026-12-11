@@ -6,11 +6,25 @@ import '../theme.dart';
 
 /// Start screen after unlock: the club timetable for one week, today's sessions first.
 class SemanaScreen extends StatefulWidget {
-  const SemanaScreen({super.key, required this.repo, this.now = _utcNow, this.onSignOut, this.onOpenSession});
+  const SemanaScreen({
+    super.key,
+    required this.repo,
+    this.now = _utcNow,
+    this.onSignOut,
+    this.onOpenSession,
+    this.onAddExtra,
+    this.pendingIds,
+    this.beforeLoad,
+  });
   final SessionsRepository repo;
   final DateTime Function() now;
   final VoidCallback? onSignOut;
-  final void Function(SessionView session)? onOpenSession;
+  final Future<void> Function(SessionView session)? onOpenSession;
+  final Future<void> Function(DateTime day)? onAddExtra;
+  /// Sessions whose attendance is still on the phone, waiting for signal.
+  final Set<String> Function()? pendingIds;
+  /// Runs before each load, e.g. to send queued attendance.
+  final Future<void> Function()? beforeLoad;
 
   static DateTime _utcNow() => DateTime.now().toUtc();
 
@@ -36,6 +50,7 @@ class _SemanaScreenState extends State<SemanaScreen> {
   Future<void> _load({bool first = false}) async {
     setState(() => _failed = false);
     try {
+      await widget.beforeLoad?.call();
       if (first) {
         _mine = await widget.repo.defaultGroups();
         _all = _mine == null;
@@ -108,8 +123,30 @@ class _SemanaScreenState extends State<SemanaScreen> {
                 ),
                 if (sec.sessions.isEmpty) const _Message('Sem treinos neste dia.'),
                 for (final s in sec.sessions)
-                  _SessionCard(s, now: widget.now(), onTap: widget.onOpenSession == null || s.cancelled ? null : () => widget.onOpenSession!(s)),
+                  _SessionCard(
+                    s,
+                    now: widget.now(),
+                    pending: widget.pendingIds?.call().contains(s.id) ?? false,
+                    onTap: widget.onOpenSession == null || s.cancelled
+                        ? null
+                        : () async {
+                            await widget.onOpenSession!(s);
+                            _load();
+                          },
+                  ),
               ],
+            if (widget.onAddExtra != null && week != null)
+              Padding(
+                padding: const EdgeInsets.only(top: 12),
+                child: OutlinedButton.icon(
+                  icon: const Icon(Icons.add),
+                  label: const Text('Treino extra'),
+                  onPressed: () async {
+                    await widget.onAddExtra!(_selected);
+                    _load();
+                  },
+                ),
+              ),
           ]),
         ),
       ),
@@ -164,9 +201,10 @@ class _DayStrip extends StatelessWidget {
     };
 
 class _SessionCard extends StatelessWidget {
-  const _SessionCard(this.s, {required this.now, this.onTap});
+  const _SessionCard(this.s, {required this.now, this.pending = false, this.onTap});
   final SessionView s;
   final DateTime now;
+  final bool pending;
   final VoidCallback? onTap;
 
   @override
@@ -193,12 +231,13 @@ class _SessionCard extends StatelessWidget {
                 ]),
               ),
             ),
-            if (s.cancelled || s.isNow(now)) ...[
+            if (s.cancelled || s.isNow(now) || pending) ...[
               const SizedBox(height: 8),
               Wrap(spacing: 8, crossAxisAlignment: WrapCrossAlignment.center, children: [
                 if (s.cancelled) const _Chip('Cancelado', Brand.errLight, Color(0xFFA52A2A)),
                 if (s.cancelled && s.notes != null) Text(s.notes!, style: const TextStyle(color: Brand.mid)),
                 if (s.isNow(now)) const _Chip('Agora', Brand.warnLight, Color(0xFF8A5A00)),
+                if (pending) const _Chip('Por enviar (sem rede)', Brand.warnLight, Color(0xFF8A5A00)),
               ]),
             ],
           ]),

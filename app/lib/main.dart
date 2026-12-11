@@ -2,9 +2,8 @@ import 'package:material_ui/material_ui.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import 'auth_gate.dart';
-import 'data/sessions_repository.dart';
-import 'ui/screens/semana.dart';
 import 'config/club_store.dart';
+import 'ui/home.dart';
 import 'ui/screens/setup.dart';
 import 'ui/theme.dart';
 
@@ -35,10 +34,7 @@ class _GestorAtletasAppState extends State<GestorAtletasApp> {
           : AuthGate(
               club: _club!,
               // Semana is the start screen after unlock; the tab bar arrives with the second tab (A6).
-              home: (context, signOut) => SemanaScreen(
-                repo: SessionsRepository(SupabaseSessionsSource(Supabase.instance.client)),
-                onSignOut: signOut,
-              ),
+              home: (context, signOut) => HomeShell(client: Supabase.instance.client, onSignOut: signOut),
             ),
     );
   }
