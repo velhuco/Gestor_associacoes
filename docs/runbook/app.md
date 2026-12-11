@@ -27,6 +27,25 @@ flutter run              # on a connected phone or emulator
 For a local backend, make a club code with the local URL and anon key:
 `python3 -c "import base64,json;print('GA1.'+base64.urlsafe_b64encode(json.dumps({'u':'http://10.0.2.2:54321','k':'<anon key>','n':'Local'}).encode()).decode().rstrip('='))"`.
 
+Sign-in integration test against the local stack (skipped when the variables are missing, as in app CI):
+
+```bash
+eval "$(npx supabase status -o env | sed 's/^/export /')"
+SUPABASE_URL=$API_URL SUPABASE_ANON_KEY=$ANON_KEY SUPABASE_SERVICE_KEY=$SERVICE_ROLE_KEY flutter test test/integration
+```
+
+## Sign-in and the biometric lock
+
+- First sign-in uses email and the temporary password from the admin, then forces a new one (10 characters or more).
+- The refresh token is the only thing kept on the phone, in `flutter_secure_storage`; Supabase's own session storage is switched off.
+  - **Strong** phones (Android Class 3, Face ID / Touch ID): the token is encrypted with a key that only a strong biometric opens, once per app process. The device PIN is refused.
+  - **Weak** phones (Android Class 2): encrypted storage, with the biometric prompt as the gate.
+  - No biometric enrolled: the app will not keep a session ("Ative a impressão digital ou o rosto no telemóvel…").
+- The app locks on every cold start and after 5 minutes in the background. 5 failed attempts send the coach back to email and password.
+- A session revoked from the panel sends the app to sign-in with "A sua sessão terminou. Entre de novo."
+- Android needs version 9 (API 28) or later; backups of app data are off.
+- To reset a phone: sign out from the app, or clear the app's data in Android settings.
+
 ## Time
 
 All dates and times are shown in Europe/Lisbon (`lib/util/lisbon_time.dart`, EU summer-time rule), so "Hoje" is the

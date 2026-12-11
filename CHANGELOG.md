@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint A2/A3: app sign-in and biometric lock
+
+- Coaches sign in on the phone with email and password. The first time, the app asks for a new password of at least 10 characters.
+- The app locks every time it opens and after 5 minutes in the background, and unlocks only with a fingerprint or face. The phone PIN never unlocks it.
+- After 5 failed attempts, or if the phone has no fingerprint or face set up, the coach signs in again with email and password.
+- When the admin ends a coach's sessions, the app goes back to sign-in with "A sua sessão terminou. Entre de novo."
+- The session key is kept only in the phone's protected storage, tied to the fingerprint or face on phones that support it.
+- Tests: 32 unit and widget tests, and a sign-in test against the local database.
+
 ## 2026-12-11 · Sprint W2: web dashboard
 
 - The Painel page now shows athletes per group (school athletes, each card links to the list) and the number of members outside the school.

@@ -1,4 +1,5 @@
 import 'package:material_ui/material_ui.dart';
+import 'auth_gate.dart';
 import 'config/club_store.dart';
 import 'ui/screens/setup.dart';
 import 'ui/theme.dart';
@@ -27,8 +28,14 @@ class _GestorAtletasAppState extends State<GestorAtletasApp> {
       debugShowCheckedModeBanner: false,
       home: _club == null
           ? SetupScreen(onConfigured: (c) => setState(() => _club = c))
-          // Sign-in (A2) replaces this placeholder.
-          : Scaffold(appBar: AppBar(title: Text(_club!.name)), body: const Center(child: Text('Entrar: sprint A2'))),
+          : AuthGate(
+              club: _club!,
+              // Semana (A4) replaces this placeholder.
+              home: (context, signOut) => Scaffold(
+                appBar: AppBar(title: Text(_club!.name), actions: [TextButton(onPressed: signOut, child: const Text('Sair'))]),
+                body: const Center(child: Text('Semana: sprint A4')),
+              ),
+            ),
     );
   }
 }
