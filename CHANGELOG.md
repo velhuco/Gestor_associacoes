@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint W2: web dashboard
+
+- The Painel page now shows athletes per group (school athletes, each card links to the list) and the number of members outside the school.
+- Shows the last manual export and the latest weekly backup copy.
+- Lists licences and medical exams that have expired or expire within 30 days, newest first, each linking to the athlete's record.
+- Dates in dd/mm/aaaa and Lisbon time (summer and winter), checked by 12 unit tests and a browser test.
+
 ## 2026-12-11 · Security checks: licence scan for web and app
 
 - The dependency licence check now also covers the web panel and the phone app.
