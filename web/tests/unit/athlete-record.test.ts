@@ -1,6 +1,7 @@
 import { describe, expect, it } from 'vitest';
 import { currentSeason, fmtRate, summariseAttendance } from '../../lib/athlete-attendance';
 import { athleteName, fmtDecimal, fmtPositions, fmtSeconds, fmtTestValue, isAnonymised } from '../../lib/athlete-format';
+import { describeAudit, type AuditEntry } from '../../lib/athlete-history';
 import { buildPatch, splitPatch, validatePatch } from '../../lib/athlete-patch';
 
 describe('buildPatch', () => {
@@ -78,5 +79,42 @@ describe('formatting', () => {
     expect(isAnonymised({ id, first_name: 'Anonimizado', last_name: '1234abcd' })).toBe(true);
     expect(athleteName({ id, first_name: 'Anonimizado', last_name: '1234abcd' })).toBe('Anónimo');
     expect(athleteName({ id, first_name: 'Ana', last_name: 'Um' })).toBe('Ana Um');
+  });
+});
+
+describe('describeAudit', () => {
+  const ctx = { groupName: (id: string) => ({ g1: 'Formação', g2: 'Iniciação 1' } as Record<string, string>)[id] };
+  const entry = (p: Partial<AuditEntry>): AuditEntry =>
+    ({ id: 1, at: '2026-12-11T10:00:00Z', actor: null, action: 'update', table_name: 'athletes', row_id: 'a', details: null, ...p });
+
+  it('lists changed athlete fields with labels and pt-PT values', () => {
+    const item = describeAudit(entry({
+      details: {
+        old: { phone: '912', licence_expiry: '2026-12-31', status: 'active', updated_at: 'x', is_member: false },
+        new: { phone: '913', licence_expiry: '2027-12-31', status: 'injured', updated_at: 'y', is_member: true },
+      },
+    }), ctx);
+    expect(item).toEqual({
+      title: 'Dados alterados',
+      lines: ['Estado: Ativo → Lesionado', 'Sócio: Não → Sim', 'Validade da licença: 31/12/2026 → 31/12/2027', 'Contacto principal: 912 → 913'],
+    });
+  });
+
+  it('skips updates that change nothing visible and hides values after anonymisation', () => {
+    expect(describeAudit(entry({ details: { old: { updated_at: 'x' }, new: { updated_at: 'y' } } }), ctx)).toBeNull();
+    expect(describeAudit(entry({ details: { old: { phone: '912' }, new: { phone: null } } }), { ...ctx, hideValues: true }))
+      .toEqual({ title: 'Dados alterados', lines: ['Contacto principal'] });
+  });
+
+  it('describes events', () => {
+    expect(describeAudit(entry({ action: 'move', table_name: null, details: { group_id: 'g2', reason: 'Idade' } }), ctx))
+      .toEqual({ title: 'Mudança de grupo para Iniciação 1', lines: ['Motivo: Idade'] });
+    expect(describeAudit(entry({ action: 'medical_read', table_name: null }), ctx)?.title).toBe('Notas médicas consultadas');
+    expect(describeAudit(entry({ action: 'anonymise', table_name: null }), ctx)?.title).toBe('Ficha anonimizada');
+    expect(describeAudit(entry({ action: 'insert' }), ctx)?.title).toBe('Ficha criada');
+    expect(describeAudit(entry({ table_name: 'athlete_medical' }), ctx)?.title).toBe('Notas médicas alteradas');
+    expect(describeAudit(entry({ action: 'insert', table_name: 'attendance' }), ctx)).toBeNull();
+    expect(describeAudit(entry({ table_name: 'athlete_private', details: { old: { nif: '1' }, new: { nif: '2' } } }), ctx))
+      .toEqual({ title: 'Dados privados alterados', lines: ['NIF: 1 → 2'] });
   });
 });

@@ -1,6 +1,7 @@
 'use server';
 
 import { revalidatePath } from 'next/cache';
+import { redirect } from 'next/navigation';
 import { getAdminContext } from '@/lib/auth';
 import { type AthletePatch, splitPatch, validatePatch } from '@/lib/athlete-patch';
 import { createServerClient } from '@/lib/supabase/server';
@@ -63,4 +64,78 @@ export async function revealMedicalNotes(id: string): Promise<{ ok: true; notes:
   const { error: le } = await sb.rpc('log_event', { p_action: 'medical_read', p_details: { athlete_id: id, via: 'web' } });
   if (le) return { ok: false, error: 'Não foi possível registar a consulta; as notas não foram mostradas.' };
   return { ok: true, notes: (data as string | null) ?? null };
+}
+
+export async function moveAthlete(id: string, groupId: string, reason: string): Promise<Result> {
+  await getAdminContext();
+  if (!UUID.test(id) || !UUID.test(groupId)) return { ok: false, error: 'Escolha o novo grupo.' };
+  if (!reason.trim()) return { ok: false, error: 'Indique o motivo.' };
+  const sb = await createServerClient();
+  const { error } = await sb.rpc('move_athlete', { p_athlete: id, p_group: groupId, p_reason: reason.trim() });
+  if (error) return { ok: false, error: dbError(error, 'Não foi possível mudar de grupo.') };
+  touched(id);
+  return { ok: true };
+}
+
+export async function anonymiseAthlete(id: string): Promise<Result> {
+  await getAdminContext();
+  if (!UUID.test(id)) return { ok: false, error: 'Atleta desconhecido.' };
+  const sb = await createServerClient();
+  const { error } = await sb.rpc('anonymise_athlete', { p_athlete: id });
+  if (error) return { ok: false, error: 'Não foi possível anonimizar.' };
+  touched(id);
+  return { ok: true };
+}
+
+/** Bulk "Mudar de grupo…" from the list: one move_athlete per athlete (each one logged with the reason). */
+export async function bulkMove(ids: string[], groupId: string, reason: string): Promise<Result> {
+  await getAdminContext();
+  if (!ids.length || !ids.every((i) => UUID.test(i))) return { ok: false, error: 'Selecione pelo menos um atleta.' };
+  if (!UUID.test(groupId)) return { ok: false, error: 'Escolha o novo grupo.' };
+  if (!reason.trim()) return { ok: false, error: 'Indique o motivo.' };
+  const sb = await createServerClient();
+  let failed = 0;
+  for (const id of ids) {
+    const { error } = await sb.rpc('move_athlete', { p_athlete: id, p_group: groupId, p_reason: reason.trim() });
+    if (error) failed += 1;
+  }
+  touched();
+  return failed ? { ok: false, error: `${failed} de ${ids.length} atletas não foram mudados.` } : { ok: true };
+}
+
+export async function bulkDeactivate(ids: string[]): Promise<Result> {
+  await getAdminContext();
+  if (!ids.length || !ids.every((i) => UUID.test(i))) return { ok: false, error: 'Selecione pelo menos um atleta.' };
+  const sb = await createServerClient();
+  const { error } = await sb.from('athletes').update({ status: 'inactive' }).in('id', ids);
+  if (error) return { ok: false, error: dbError(error, 'Não foi possível desativar.') };
+  touched();
+  return { ok: true };
+}
+
+export type CreateState = { error: string | null };
+
+export async function createAthlete(_prev: CreateState, form: FormData): Promise<CreateState> {
+  await getAdminContext();
+  const text = (k: string) => String(form.get(k) ?? '').trim() || null;
+  const inSchool = form.get('in_school') === 'on';
+  const row = {
+    first_name: text('first_name'),
+    last_name: text('last_name'),
+    date_of_birth: text('date_of_birth'),
+    sex: text('sex'),
+    phone: text('phone'),
+    in_school: inSchool,
+    is_member: form.get('is_member') === 'on',
+    group_id: inSchool ? text('group_id') : null,
+  };
+  if (!row.first_name || !row.last_name) return { error: 'Indique o nome e o apelido.' };
+  const invalid = validatePatch({ date_of_birth: row.date_of_birth, sex: row.sex });
+  if (invalid) return { error: invalid };
+  if (row.group_id && !UUID.test(row.group_id)) return { error: 'Grupo desconhecido.' };
+  const sb = await createServerClient();
+  const { data, error } = await sb.from('athletes').insert(row).select('id').single();
+  if (error || !data) return { error: dbError(error, 'Não foi possível criar a ficha.') };
+  touched();
+  redirect(`/atletas/${data.id}`);
 }

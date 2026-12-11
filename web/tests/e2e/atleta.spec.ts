@@ -104,7 +104,7 @@ test('personal data, attendance and biometrics tabs', async () => {
   await expect(row).toContainText('18,2');
 });
 
-test('edit and save: the new phone survives a reload', async () => {
+test('edit and save: the new phone survives a reload and shows in Histórico', async () => {
   await page.goto(`/atletas/${athleteId}`);
   await page.getByRole('link', { name: 'Editar' }).click();
   await page.getByLabel('Contacto principal').fill('919876543');
@@ -112,6 +112,9 @@ test('edit and save: the new phone survives a reload', async () => {
   await expect(page.getByText('Alterações guardadas.')).toBeVisible();
   await page.reload();
   await expect(page.getByText('919876543')).toBeVisible();
+
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await expect(page.getByText('Contacto principal: 912000111 → 919876543')).toBeVisible();
 });
 
 test('concurrent edit is refused', async () => {
@@ -134,4 +137,78 @@ test('medical notes are shown on demand and the read is logged', async () => {
   await page.getByRole('button', { name: 'Ver notas médicas' }).click();
   await expect(page.getByText(`Asma ligeira ${tag}`)).toBeVisible();
   await expect.poll(() => auditCount('medical_read', athleteId)).toBe(before + 1);
+});
+
+test('timing and tests tabs', async () => {
+  await page.goto(`/atletas/${athleteId}`);
+  await page.getByRole('tab', { name: 'Cronometragem' }).click();
+  const race = page.getByRole('row').filter({ hasText: `Prova ${tag}` });
+  await expect(race).toContainText('06/12/2026');
+  await expect(race).toContainText('32:10');
+  await expect(race).toContainText('15:30');
+  await expect(race).toContainText('7.º / 3.º esc.');
+
+  await page.getByRole('tab', { name: 'Testes' }).click();
+  const best = page.getByTestId('test-bests').getByRole('row').filter({ hasText: `50 m livres ${tag}` });
+  await expect(best).toContainText('0:41.2'); // latest
+  await expect(best).toContainText('0:40.8'); // best
+  await expect(best).toContainText('20/11/2026');
+  await expect(page.getByText(`Boa passada ${tag}`)).toBeVisible();
+});
+
+test('move to another group needs a reason and is in the history', async () => {
+  await page.goto(`/atletas/${athleteId}`);
+  await page.getByRole('button', { name: 'Mudar de grupo…' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Novo grupo').selectOption(groups[1].id);
+  await expect(dialog.getByRole('button', { name: 'Mudar' })).toBeDisabled();
+  await dialog.getByLabel('Motivo').fill(`Pedido do treinador ${tag}`);
+  await dialog.getByRole('button', { name: 'Mudar' }).click();
+  await expect(page.getByTestId('athlete-group')).toHaveText(groups[1].name);
+  const { data } = await svc.from('athletes').select('group_id').eq('id', athleteId).single();
+  expect(data!.group_id).toBe(groups[1].id);
+
+  await page.getByRole('tab', { name: 'Histórico' }).click();
+  await expect(page.getByText(`Mudança de grupo para ${groups[1].name}`)).toBeVisible();
+  await expect(page.getByText(`Motivo: Pedido do treinador ${tag}`)).toBeVisible();
+});
+
+test('the list selects athletes for bulk deactivation and creates a new one', async () => {
+  const a = await newAthlete({ first_name: 'Bulk', last_name: `Um${tag}`, group_id: groups[0].id });
+  const b = await newAthlete({ first_name: 'Bulk', last_name: `Dois${tag}`, group_id: groups[0].id });
+  await page.goto(`/atletas?q=bulk ${tag}`);
+  await page.getByRole('checkbox', { name: `Selecionar Bulk Um${tag}` }).check();
+  await page.getByRole('checkbox', { name: `Selecionar Bulk Dois${tag}` }).check();
+  await expect(page.getByText('selecionados: 2')).toBeVisible();
+  await page.getByRole('button', { name: 'Desativar' }).click();
+  await expect(page.getByRole('row').filter({ hasText: `Bulk Um${tag}` })).toContainText('Inativo');
+  const { data } = await svc.from('athletes').select('status').in('id', [a, b]);
+  expect(data!.map((r) => r.status)).toEqual(['inactive', 'inactive']);
+
+  await page.getByRole('link', { name: '+ Novo atleta' }).click();
+  await page.getByLabel('Nome', { exact: true }).fill('Novo');
+  await page.getByLabel('Apelido').fill(`Criado${tag}`);
+  await page.getByLabel('Grupo').selectOption(groups[0].id);
+  await page.getByRole('button', { name: 'Criar ficha' }).click();
+  await expect(page.getByRole('heading', { name: `Novo Criado${tag}` })).toBeVisible();
+  athleteIds.push(page.url().split('/atletas/')[1].split('?')[0]);
+});
+
+test('anonymise asks for the full name, then the list shows "Anónimo"', async () => {
+  await page.goto(`/atletas/${athleteId}`);
+  await page.getByRole('button', { name: 'Anonimizar…' }).click();
+  const dialog = page.getByRole('dialog');
+  const confirm = dialog.getByRole('button', { name: 'Anonimizar' });
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel('Nome completo do atleta').fill('Marta');
+  await expect(confirm).toBeDisabled();
+  await dialog.getByLabel('Nome completo do atleta').fill(`Marta Ficha${tag}`);
+  await expect(confirm).toBeEnabled();
+  await confirm.click();
+  await expect(page).toHaveURL(/\/atletas(\?|$)/);
+
+  await page.goto(`/atletas?q=${athleteId.slice(0, 8)}`);
+  await expect(page.getByRole('link', { name: 'Anónimo' })).toHaveAttribute('href', `/atletas/${athleteId}`);
+  const { data } = await svc.from('athlete_medical').select('athlete_id').eq('athlete_id', athleteId);
+  expect(data).toEqual([]);
 });

@@ -4,15 +4,22 @@ import { escalaoFor, type Escalao } from '@/lib/escalao';
 import { athleteName, isAnonymised } from '@/lib/athlete-format';
 import { daysUntil, lisbonToday } from '@/lib/format';
 import { createServerClient } from '@/lib/supabase/server';
+import { AnonymiseButton } from './AnonymiseButton';
 import s from './page.module.css';
 import { AssiduidadeTab } from './tabs/assiduidade';
 import { BiometricosTab } from './tabs/biometricos';
+import { CronometragemTab } from './tabs/cronometragem';
 import { DadosTab, type AthleteRecord, type GroupException } from './tabs/dados';
+import { HistoricoTab } from './tabs/historico';
+import { TestesTab } from './tabs/testes';
 
 const TABS = [
   { key: 'dados', label: 'Dados pessoais' },
   { key: 'assiduidade', label: 'Assiduidade' },
   { key: 'biometricos', label: 'Dados biométricos' },
+  { key: 'cronometragem', label: 'Cronometragem' },
+  { key: 'testes', label: 'Testes' },
+  { key: 'historico', label: 'Histórico' },
 ] as const;
 type TabKey = (typeof TABS)[number]['key'];
 
@@ -77,6 +84,7 @@ export default async function AtletaPage({ params, searchParams }: { params: Pro
         {expiryChip('Exame médico', a.medical_exam_expiry, today)}
         <span className="spacer" />
         {!anon && <Link className="btn" href={`/atletas/${id}?tab=dados&editar=1`}>Editar</Link>}
+        {!anon && <AnonymiseButton id={id} fullName={`${a.first_name} ${a.last_name}`} />}
       </div>
 
       <div className={s.tabs} role="tablist" aria-label="Separadores da ficha">
@@ -93,6 +101,9 @@ export default async function AtletaPage({ params, searchParams }: { params: Pro
         )}
         {tab === 'assiduidade' && <AssiduidadeTab id={id} all={one(sp.epoca) === 'todas'} groupName={groupName} />}
         {tab === 'biometricos' && <BiometricosTab id={id} />}
+        {tab === 'cronometragem' && <CronometragemTab id={id} />}
+        {tab === 'testes' && <TestesTab id={id} />}
+        {tab === 'historico' && <HistoricoTab id={id} groupName={groupName} hideValues={anon} />}
       </section>
     </>
   );
