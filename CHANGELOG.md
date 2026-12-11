@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 4: age rules, exceptions, season change
+- Seasons with a reference year for ages (seeded: 2026/27, reference year 2026, change date 1 September).
+- Group age rules (overlaps rejected by the database); seeded: Iniciação 1 = ages 6–8 (the other groups' ranges are still waiting on the club). FTP escalões table (informational, empty until the club fills it in).
+- Exceptions ("keep in group" / "place in group X") with a mandatory reason; one active exception per athlete.
+- `season_change_preview()` lists `move`, `exception` (for review, with reason) and `no_rule` (never moved).
+- `apply_season_change()` (admin only) applies moves and new exceptions in one transaction, or nothing at all; logged.
+- In `open` mode (Triatlo Viseu) the season change is switched off.
+- 14 new pgTAP tests (59 in total).
+
 ## 2026-12-11 · Sprint 3: change log, medical notes, anonymisation
 - Change log (`audit_log`): every insert/update/delete on athletes, private data, medical notes and coach ↔ group links, with who and when. Only the admin (with two-factor) can read it; nobody can write it directly.
 - Medical note text is never copied into the change log.

@@ -60,3 +60,8 @@ begin
   insert into public.athlete_medical (athlete_id, medical_notes) values (a1, 'asma'), (a2, 'diabetes');
   insert into test_helpers.fixture values ('g1', g1), ('g2', g2), ('admin', adm), ('c1', c1), ('c2', c2), ('a1', a1), ('a2', a2);
 end $$;
+
+-- season + Iniciação 1 age rule (club letter: born 2018–2020 → ages 6–8 in 2026)
+insert into public.seasons (name, reference_year, change_date) values ('2026/27', 2026, '2026-09-01');
+insert into public.group_age_rules (group_id, ages)
+  select id, int4range(6, 9) from public.groups where name = 'Iniciação 1';
