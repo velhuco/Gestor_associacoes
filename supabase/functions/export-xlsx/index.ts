@@ -4,7 +4,7 @@ import { buildWorkbook } from "../_shared/workbook.ts";
 import { loadExportData, type Scope } from "./load.ts";
 
 const XLSX = "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet";
-const slug = (s: string) => s.normalize("NFD").replace(/[̀-ͯ]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
+const slug = (s: string) => s.normalize("NFD").replace(/[\u0300-\u036f]/g, "").toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
 
 export async function handler(req: Request): Promise<Response> {
   if (req.method !== "POST") return json({ error: "Método não suportado" }, 405);
