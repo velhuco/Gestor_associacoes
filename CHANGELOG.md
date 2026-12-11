@@ -2,6 +2,14 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint W3: athletes list in the web panel
+
+- New Atletas page listing every person: name, birth year, group, FTP escalão, member, school, status, licence and medical exam.
+- Filters: search by name, FTP licence or membership number that ignores accents ("joao" finds "João"); group (including "sem grupo" for members only); member / school; status; and "Só com alertas".
+- Filters are kept in the page address, so the dashboard's group cards open the list already filtered.
+- Licences and exams that have expired show in red, those expiring within 30 days in amber.
+- Tests: 20 unit tests and 8 browser tests pass.
+
 ## 2026-12-11 · Sprint A2/A3: app sign-in and biometric lock
 
 - Coaches sign in on the phone with email and password. The first time, the app asks for a new password of at least 10 characters.
