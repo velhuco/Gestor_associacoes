@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 12: club provisioning and runbook
+- `scripts/provision-club.ts` sets up a club installation from `clubs/<slug>.json`: settings, mode, edition, colour, groups, age rules, season and the first admin (temporary password, change forced at first login). It is idempotent.
+- Validation in Portuguese: group_mode/edition/slug/colour, overlapping age ranges, unknown default group. On an error nothing is written.
+- `clubs/triatlo-viseu.json` (open mode, 4 groups, Iniciação 1 ages 6–8, season 2026/27) and `clubs/example.json` (by_group mode).
+- `docs/runbook/backend.md`: new club in 6 steps, restore, admin rotation, handover, local development.
+- 4 Deno tests (18 in total); CI runs `scripts/` tests too.
+
 ## 2026-12-11 · Sprint 10b+11: weekly dump, storage and backups
 - Every Sunday at 22:00 the server saves a full Excel export to the private `exports` bucket (`weekly/YYYY-MM-DD.xlsx`) and keeps the last 12.
   - pg_cron job `weekly-dump` calls `export-xlsx` in cron mode with a secret; the URL and secret live in Supabase Vault, so the job does nothing until an installation sets them.

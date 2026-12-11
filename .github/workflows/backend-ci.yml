@@ -25,5 +25,5 @@ jobs:
             for i in $(seq 1 30); do grep -q "Serving functions" /tmp/functions.log && break; sleep 2; done
             eval "$(supabase status -o env)"
             export API_URL ANON_KEY SERVICE_ROLE_KEY
-            deno test -A supabase/functions || { cat /tmp/functions.log; exit 1; }
+            deno test -A supabase/functions scripts || { cat /tmp/functions.log; exit 1; }
           fi
