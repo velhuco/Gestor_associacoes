@@ -1,5 +1,8 @@
 version: 2
 updates:
+  # Actions are pinned to commit SHAs; Dependabot bumps the SHA and the version comment.
   - package-ecosystem: github-actions
     directory: "/"
     schedule: { interval: weekly }
+    cooldown:
+      default-days: 7   # don't adopt a release in its first week (supply-chain safety)

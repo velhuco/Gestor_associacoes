@@ -11,3 +11,7 @@ node_modules/
 # Secrets: never commit
 *.keystore
 *.jks
+
+# local-only: sandbox proxy CA and function env
+supabase/functions/.local-ca.crt
+supabase/functions/.env*
