@@ -16,18 +16,21 @@ void main() {
 
   test('first sign-in forces a new password, then a revoked session ends', () async {
     final svc = SupabaseClient(url!, service!, authOptions: const AuthClientOptions(autoRefreshToken: false));
-    final email = 'coach-${DateTime.now().microsecondsSinceEpoch}@test.local';
+    final stamp = DateTime.now().microsecondsSinceEpoch;
+    final email = 'coach-$stamp@test.local';
+    // Throwaway credentials for a user that exists only for this test.
+    final temporary = 'T$stamp-a', chosen = 'N$stamp-b', wrong = 'W$stamp-c';
     final created = await svc.auth.admin.createUser(AdminUserAttributes(
-      email: email, password: 'Temporaria-123', emailConfirm: true, appMetadata: {'role': 'coach'},
+      email: email, password: temporary, emailConfirm: true, appMetadata: {'role': 'coach'},
     ));
     final id = created.user!.id;
 
     final repo = AuthRepository(SupabaseClient(url, anon!, authOptions: const AuthClientOptions(autoRefreshToken: false)));
-    await expectLater(repo.signIn(email, 'errada-123'), throwsA(isA<WrongCredentials>()));
-    final first = await repo.signIn(email, 'Temporaria-123');
+    await expectLater(repo.signIn(email, wrong), throwsA(isA<WrongCredentials>()));
+    final first = await repo.signIn(email, temporary);
     expect(first.mustChangePassword, isTrue);
 
-    await repo.changePassword('NovaPalavra-2026');
+    await repo.changePassword(chosen);
     final prof = await svc.from('profiles').select('must_change_password').eq('id', id).single();
     expect(prof['must_change_password'], isFalse);
     await repo.reportDevice('strong', '0.1.0');
@@ -39,7 +42,7 @@ void main() {
     final fresh = AuthRepository(SupabaseClient(url, anon, authOptions: const AuthClientOptions(autoRefreshToken: false)));
     await expectLater(fresh.restore(token), throwsA(isA<SessionEnded>()));
 
-    final second = await fresh.signIn(email, 'NovaPalavra-2026');
+    final second = await fresh.signIn(email, chosen);
     expect(second.mustChangePassword, isFalse);
     await svc.auth.admin.deleteUser(id);
   }, skip: skip);

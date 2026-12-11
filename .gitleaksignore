@@ -1,0 +1,3 @@
+# Reviewed false positives. One line per finding: <commit>:<file>:<rule>:<line>.
+# afcff11: literal password of a throwaway user created and deleted by a local-stack test; replaced by generated values in the next commit.
+afcff11774326036647bfee13e544c1322dab19c:app/test/integration/auth_flow_test.dart:generic-api-key:21
