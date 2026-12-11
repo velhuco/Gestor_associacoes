@@ -12,8 +12,11 @@ export async function handler(req: Request): Promise<Response> {
   const scope = body.scope as Scope;
   if (!["all", "own", "template"].includes(scope)) return json({ error: "Âmbito inválido" }, 400);
 
-  const token = bearer(req);
   const svc = serviceClient();
+  const cronHeader = req.headers.get("x-cron-secret");
+  if (cronHeader !== null) return cronDump(cronHeader, scope);
+
+  const token = bearer(req);
   const { data: u } = token ? await svc.auth.getUser(token) : { data: { user: null } };
   if (!u.user) return json({ error: "Sessão inválida" }, 401);
   const [{ data: prof }, { data: settings }] = await Promise.all([
@@ -31,6 +34,25 @@ export async function handler(req: Request): Promise<Response> {
   await clientForRequest(req).rpc("log_event", { p_action: "export", p_details: { scope } });
   const file = `${slug(settings?.club_name ?? "clube")}-${scope}-${new Date().toISOString().slice(0, 10)}.xlsx`;
   return new Response(bytes, { headers: { "content-type": XLSX, "content-disposition": `attachment; filename="${file}"` } });
+}
+
+const KEEP = 12;
+
+/** Weekly dump: whole club with the service client, stored in exports/weekly/, keeping the newest 12. */
+async function cronDump(secret: string, scope: Scope): Promise<Response> {
+  const expected = Deno.env.get("CRON_SECRET") ?? "";
+  if (!expected || secret !== expected) return json({ error: "Não autorizado" }, 401);
+  if (scope !== "all") return json({ error: "Âmbito inválido" }, 400);
+  const svc = serviceClient();
+  const bytes = await buildWorkbook(await loadExportData(svc, "all", [], "automático (semanal)"));
+  const path = `weekly/${new Date().toISOString().slice(0, 10)}.xlsx`;
+  const up = await svc.storage.from("exports").upload(path, bytes, { contentType: XLSX, upsert: true });
+  if (up.error) return json({ error: up.error.message }, 500);
+  const { data: files } = await svc.storage.from("exports").list("weekly", { limit: 1000, sortBy: { column: "name", order: "desc" } });
+  const old = (files ?? []).map((f) => f.name).filter((n) => n.endsWith(".xlsx")).sort().reverse().slice(KEEP);
+  if (old.length) await svc.storage.from("exports").remove(old.map((n) => `weekly/${n}`));
+  await svc.rpc("log_event", { p_action: "export", p_details: { scope: "all", mode: "cron", path, removed: old.length } });
+  return json({ path });
 }
 
 Deno.serve(handler);

@@ -1,0 +1,43 @@
+name: db-backup
+# Weekly logical backup of the club database to the private `backups` bucket (keeps the newest 12).
+# Secrets (per installation repo/environment): SUPABASE_DB_URL, SUPABASE_URL, SUPABASE_SERVICE_ROLE_KEY.
+on:
+  schedule:
+    - cron: "0 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  backup:
+    runs-on: ubuntu-latest
+    if: ${{ vars.BACKUP_ENABLED == 'true' || github.event_name == 'workflow_dispatch' }}
+    env:
+      SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+      SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+      SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+    steps:
+      - name: Install PostgreSQL 17 client
+        run: |
+          sudo install -d /usr/share/postgresql-common/pgdg
+          sudo curl -fsSo /usr/share/postgresql-common/pgdg/apt.postgresql.org.asc https://www.postgresql.org/media/keys/ACCC4CF8.asc
+          echo "deb [signed-by=/usr/share/postgresql-common/pgdg/apt.postgresql.org.asc] https://apt.postgresql.org/pub/repos/apt $(lsb_release -cs)-pgdg main" | sudo tee /etc/apt/sources.list.d/pgdg.list
+          sudo apt-get update -qq && sudo apt-get install -y -qq postgresql-client-17
+      - name: Dump
+        run: |
+          FILE="db-$(date -u +%F).dump"
+          echo "FILE=$FILE" >> "$GITHUB_ENV"
+          /usr/lib/postgresql/17/bin/pg_dump "$SUPABASE_DB_URL" -Fc --no-owner -f "$FILE"
+      - name: Upload and keep the newest 12
+        run: |
+          set -euo pipefail
+          auth=(-H "Authorization: Bearer $SUPABASE_SERVICE_ROLE_KEY" -H "apikey: $SUPABASE_SERVICE_ROLE_KEY")
+          curl -fsS "${auth[@]}" -H "x-upsert: true" -H "content-type: application/octet-stream" \
+            --data-binary "@$FILE" "$SUPABASE_URL/storage/v1/object/backups/$FILE"
+          curl -fsS "${auth[@]}" -H "content-type: application/json" \
+            -d '{"prefix":"","limit":1000,"sortBy":{"column":"name","order":"desc"}}' \
+            "$SUPABASE_URL/storage/v1/object/list/backups" > list.json
+          old=$(jq -c '[.[].name | select(startswith("db-"))] | sort | reverse | .[12:]' list.json)
+          if [ "$old" != "[]" ]; then
+            curl -fsS "${auth[@]}" -X DELETE -H "content-type: application/json" \
+              -d "{\"prefixes\":$old}" "$SUPABASE_URL/storage/v1/object/backups"
+          fi

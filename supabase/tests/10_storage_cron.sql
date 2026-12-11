@@ -1,0 +1,14 @@
+begin;
+select plan(6);
+select test_helpers.make_fixture();
+select is((select count(*)::int from cron.job where jobname = 'weekly-dump'), 1, 'weekly-dump job exists');
+select is((select schedule from cron.job where jobname = 'weekly-dump'), '0 22 * * 0', 'Sundays 22:00');
+select is((select public from storage.buckets where id = 'exports'), false, 'exports bucket private');
+select is((select public from storage.buckets where id = 'backups'), false, 'backups bucket private');
+insert into storage.objects (bucket_id, name) values ('exports', 'weekly/2026-01-04.xlsx');
+select test_helpers.login_as(test_helpers.fx('c1'));
+select is((select count(*)::int from storage.objects where bucket_id = 'exports'), 0, 'coach cannot list exports');
+select test_helpers.login_as(test_helpers.fx('admin'));
+select is((select count(*)::int from storage.objects where bucket_id = 'exports' and name = 'weekly/2026-01-04.xlsx'), 1, 'aal2 admin can list exports');
+select * from finish();
+rollback;

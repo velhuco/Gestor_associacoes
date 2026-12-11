@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 10b+11: weekly dump, storage and backups
+- Every Sunday at 22:00 the server saves a full Excel export to the private `exports` bucket (`weekly/YYYY-MM-DD.xlsx`) and keeps the last 12.
+  - pg_cron job `weekly-dump` calls `export-xlsx` in cron mode with a secret; the URL and secret live in Supabase Vault, so the job does nothing until an installation sets them.
+- Private buckets `exports` and `backups`: only an admin with 2FA can read them, and no app or browser can upload to them.
+- `db-backup` GitHub Action: weekly `pg_dump` uploaded to `backups/`, keeps 12. It is off until `BACKUP_ENABLED=true` and the secrets are set, and it can also be run by hand.
+- Tests: 6 pgTAP (132 in total) and 1 Deno integration test for cron mode (14 in total). actionlint is clean.
+
 ## 2026-12-11 · Sprint 10a: Excel export (`export-xlsx`)
 - One click exports the whole club to Excel: Atletas, Grupos, Treinadores, Exceções, Presenças, Resultados, Testes, Resultados de testes, Avaliações + Info.
 - Same columns and Portuguese headers as the import, so an export can be edited and re-imported; dates as real dates (dd/mm/yyyy), times as `m:ss,d`.

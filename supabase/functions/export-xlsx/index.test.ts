@@ -87,3 +87,29 @@ Deno.test("no token → 401", opts, async () => {
   await r.body?.cancel();
   assert(r.status === 401 || r.status === 400);
 });
+
+Deno.test("cron mode: wrong secret 401; right secret stores today's file and keeps 12", opts, async () => {
+  const call = (secret: string) => fetch(`${API_URL}/functions/v1/export-xlsx`, {
+    method: "POST", headers: { "x-cron-secret": secret, apikey: ANON_KEY, authorization: `Bearer ${ANON_KEY}` },
+    body: JSON.stringify({ scope: "all" }),
+  });
+  const bad = await call("errado");
+  await bad.body?.cancel();
+  assertEquals(bad.status, 401);
+  const st = svc.storage.from("exports");
+  const { data: existing } = await st.list("weekly", { limit: 1000 });
+  if (existing?.length) await st.remove(existing.map((f) => `weekly/${f.name}`));
+  for (let i = 1; i <= 13; i++) {
+    await st.upload(`weekly/2020-01-${String(i).padStart(2, "0")}.xlsx`, new Uint8Array([1]), { upsert: true });
+  }
+  const r = await call(Deno.env.get("CRON_SECRET") ?? "local-cron-secret");
+  const body = await r.json();
+  assertEquals(r.status, 200, JSON.stringify(body));
+  const today = `weekly/${new Date().toISOString().slice(0, 10)}.xlsx`;
+  assertEquals(body.path, today);
+  const { data: after } = await st.list("weekly", { limit: 1000 });
+  const names = after!.map((f) => f.name).sort();
+  assertEquals(names.length, 12);
+  assert(names.includes(today.slice(7)));
+  assert(!names.includes("2020-01-02.xlsx"), "oldest removed");
+});

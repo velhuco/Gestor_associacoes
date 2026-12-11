@@ -20,7 +20,8 @@ jobs:
       - name: Edge Function tests
         run: |
           if ls supabase/functions/*/ >/dev/null 2>&1; then
-            supabase functions serve > /tmp/functions.log 2>&1 &
+            echo "CRON_SECRET=local-cron-secret" > /tmp/functions.env
+            supabase functions serve --env-file /tmp/functions.env > /tmp/functions.log 2>&1 &
             for i in $(seq 1 30); do grep -q "Serving functions" /tmp/functions.log && break; sleep 2; done
             eval "$(supabase status -o env)"
             export API_URL ANON_KEY SERVICE_ROLE_KEY
