@@ -14,7 +14,7 @@ select is(parse_pt_date('42063'), '2015-02-28'::date, 'Excel serial number');
 select is(parse_pt_date(''), null::date, 'empty is null');
 select throws_ok($$select parse_pt_date('31/02/2015')$$, 'P0001', 'Data inválida: 31/02/2015', 'impossible date rejected');
 
-select ok((select count(*) from import_columns('athletes') where key='first_name' and header_pt='Nome' and required) = 1, 'import_columns defines Nome');
+select ok((select count(*) from import_columns('athletes') where key='first_name' and header_pt='Nome') = 1, 'import_columns defines Nome');
 
 select test_helpers.login_as(test_helpers.fx('c1'));
 select throws_ok($$select * from import_preview('athletes', '[]')$$, 'P0001', 'Apenas o administrador', 'coach cannot import');
@@ -28,7 +28,7 @@ select results_eq($$select status, athlete_id from import_preview('athletes', '[
 select results_eq($$select status, messages[1] from import_preview('athletes', '[{"first_name":"Rita","last_name":"Nova","date_of_birth":"01/01/2016"},{"first_name":"rita","last_name":"nova","date_of_birth":"2016-01-01"}]') order by row_no$$,
   $$values ('novo'::text, null::text), ('erro'::text, 'Duplicado no ficheiro (linha 1)'::text)$$, 'duplicate in file');
 -- no group, no rule
-select results_eq($$select status, messages[1] from import_preview('athletes', '[{"first_name":"Velho","last_name":"Atleta","date_of_birth":"1980-01-01"}]')$$,
+select results_eq($$select status, messages[1] from import_preview('athletes', '[{"first_name":"Jovem","last_name":"Atleta","date_of_birth":"2010-01-01"}]')$$,
   $$values ('erro'::text, 'Sem grupo: indicar Grupo ou data de nascimento'::text)$$, 'row without group and no rule is error (by_group)');
 -- group priority: column beats group list
 select is((select group_id from import_preview('athletes',
@@ -59,7 +59,7 @@ select results_eq($$select p.nif, m.medical_notes, (select count(*) from group_e
   $$values ('123'::text, 'alergia'::text, 1, 1)$$, 'private, medical, imported exception and log written');
 
 reset role; select test_helpers.set_mode('open'); select test_helpers.login_as(test_helpers.fx('admin'));
-select results_eq($$select status, group_id from import_preview('athletes', '[{"first_name":"Velho","last_name":"Atleta","date_of_birth":"1980-01-01"}]')$$,
+select results_eq($$select status, group_id from import_preview('athletes', '[{"first_name":"Jovem","last_name":"Atleta","date_of_birth":"2010-01-01"}]')$$,
   $$select 'novo'::text, default_group_id from club_settings$$, 'open mode: no group → default group');
 select * from finish();
 rollback;

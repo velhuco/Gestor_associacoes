@@ -2,6 +2,18 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 14: sócios and school athletes
+- One person record with two flags: **Sócio** (club member, often an adult) and **Escola** (school athlete). A group is required only for school athletes; leaving the school clears the group, and season changes only look at the school.
+- Import of a club's member list:
+  - "Nome completo" is split into first name and surname(s).
+  - "Escola" comes from the column; when blank it is worked out from age (under 18, or matching a group's age range). Adults become sócios without a group.
+  - Postcodes are normalised (`3500123` → `3500-123`); invalid ones are reported.
+  - New fields: freguesia, concelho, distrito.
+  - `import_header_aliases()` lets the web import recognise headers like `nome`, `data_nascimento`, `telemovel`, `codigo_postal`, `ctt_*`.
+- "Telefone" becomes **Contacto principal**: the number can be the athlete's, the guardian's or both.
+- Dry run on the club's list (nothing saved): 38 rows → 35 children, 2 adult sócios and 1 invalid postcode (`30510`) to fix. All the children currently fall into Iniciação 1 until the other groups' age ranges are known.
+- Tests: 5 new pgTAP tests in 11_members_school plus 3 updated import tests (146 in total); 18 Deno tests still pass.
+
 ## 2026-12-11 · Sprint 12: club provisioning and runbook
 - `scripts/provision-club.ts` sets up a club installation from `clubs/<slug>.json`: settings, mode, edition, colour, groups, age rules, season and the first admin (temporary password, change forced at first login). It is idempotent.
 - Validation in Portuguese: group_mode/edition/slug/colour, overlapping age ranges, unknown default group. On an error nothing is written.
