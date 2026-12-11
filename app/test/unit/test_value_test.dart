@@ -68,4 +68,13 @@ void main() {
     expect(TestUnit.time.db, 'time');
     expect(BetterDir.fromDb('higher'), BetterDir.higher);
   });
+
+  test('the import units cm and percent are read, parsed as numbers and labelled', () {
+    expect(TestUnit.fromDb('cm'), TestUnit.cm);
+    expect(TestUnit.fromDb('percent'), TestUnit.percent);
+    expect(parseTestValue('32,5', TestUnit.cm), 32.5);
+    expect(parseTestValue('1:05', TestUnit.percent), isNull);
+    expect('${formatTestValue(32.5, TestUnit.cm)}${unitSuffix(TestUnit.cm)}', '32,5 cm');
+    expect('${formatTestValue(18, TestUnit.percent)}${unitSuffix(TestUnit.percent)}', '18 %');
+  });
 }

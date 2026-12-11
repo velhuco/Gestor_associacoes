@@ -4,9 +4,11 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import '../data/attendance_repository.dart';
 import '../data/offline_queue.dart';
 import '../data/sessions_repository.dart';
+import '../data/tests_repository.dart';
 import 'screens/atletas.dart';
 import 'screens/presencas.dart';
 import 'screens/semana.dart';
+import 'screens/testes_lote.dart';
 import 'screens/treino_extra.dart';
 
 /// Signed-in part of the app: owns the repositories and sends queued attendance when the app returns.
@@ -21,6 +23,7 @@ class HomeShell extends StatefulWidget {
 
 class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
   late final _sessions = SessionsRepository(SupabaseSessionsSource(widget.client));
+  late final _tests = TestsRepository(SupabaseTestsSource(widget.client));
   AttendanceRepository? _attendance;
   int _tab = 0;
 
@@ -56,7 +59,7 @@ class _HomeShellState extends State<HomeShell> with WidgetsBindingObserver {
     final pages = <Widget>[
       _semana(att),
       AtletasScreen(client: widget.client),
-      const _Soon('Testes', 'A10'),
+      TestesLoteScreen(repo: _tests),
       const _Soon('Alertas', 'A11'),
       const _Soon('Exportar', 'A11'),
     ];

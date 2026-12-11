@@ -145,6 +145,12 @@ abstract class TestsSource {
   Future<String?> athleteGroupId(String athleteId);
   Future<String> insertTest(Map<String, dynamic> row);
   Future<void> insertAssessment(Map<String, dynamic> row);
+
+  /// The catalogue without archived tests.
+  Future<List<Map<String, dynamic>>> tests();
+
+  /// test_results rows, written together.
+  Future<void> insertResults(List<Map<String, dynamic>> rows);
 }
 
 class SupabaseTestsSource implements TestsSource {
@@ -211,7 +217,18 @@ class SupabaseTestsSource implements TestsSource {
 
   @override
   Future<void> insertAssessment(Map<String, dynamic> row) => _sb.from('assessments').insert(row);
+
+  @override
+  Future<List<Map<String, dynamic>>> tests() async =>
+      List<Map<String, dynamic>>.from(await _sb.from('tests').select(_testCols).eq('archived', false).order('name'));
+
+  @override
+  Future<void> insertResults(List<Map<String, dynamic>> rows) => _sb.from('test_results').insert(rows);
 }
+
+/// Whether [value] beats the athlete's [best] on a test; no previous result is no record to beat.
+bool isNewBest(double value, double? best, BetterDir better) =>
+    best != null && (better == BetterDir.lower ? value < best : value > best);
 
 /// Lower-is-better tests ascending by best, higher-is-better descending; athletes without a result last.
 /// Ties and the athletes without a result are ordered by name.
@@ -297,6 +314,27 @@ class TestsRepository {
       'description': (d == null || d.isEmpty) ? null : d,
       'target_group_ids': (t.targetGroupIds == null || t.targetGroupIds!.isEmpty) ? null : t.targetGroupIds,
     });
+  }
+
+  /// Today in Lisbon (the default date for new results).
+  DateTime today() => lisbonToday(_nowUtc());
+
+  /// Tests that can take new results, by name.
+  Future<List<TestDef>> activeTests() async => [for (final r in await _src.tests()) TestDef.fromRow(r)]
+    ..removeWhere((t) => t.archived)
+    ..sort((a, b) => a.name.toLowerCase().compareTo(b.name.toLowerCase()));
+
+  /// Writes one result per athlete for [testId] on [date] (not after today); returns how many were written.
+  Future<int> batchSave(String testId, DateTime date, Map<String, double> values) async {
+    if (DateTime(date.year, date.month, date.day).isAfter(today())) {
+      throw ArgumentError.value(date, 'date', 'A data não pode ser futura');
+    }
+    if (values.isEmpty) return 0;
+    final d = _isoDate(date);
+    await _src.insertResults([
+      for (final e in values.entries) {'test_id': testId, 'athlete_id': e.key, 'date': d, 'value': e.value},
+    ]);
+    return values.length;
   }
 
   Future<TestDef> test(String testId) async => TestDef.fromRow(await _src.test(testId));

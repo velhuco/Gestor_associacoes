@@ -25,6 +25,8 @@ class FakeTestsSource implements TestsSource {
   String? athleteGroup = 'g1';
 
   final assessmentsSaved = <Map<String, dynamic>>[];
+  final resultsSaved = <Map<String, dynamic>>[];
+  Exception? failInsertResults;
   final testsCreated = <Map<String, dynamic>>[];
   List<String>? bestsAskedFor;
 
@@ -51,6 +53,7 @@ class FakeTestsSource implements TestsSource {
   @override
   Future<String> insertTest(Map<String, dynamic> row) async {
     testsCreated.add(row);
+    testsById['new-test'] = {'id': 'new-test', 'archived': false, ...row};
     return 'new-test';
   }
 
@@ -58,5 +61,14 @@ class FakeTestsSource implements TestsSource {
   Future<void> insertAssessment(Map<String, dynamic> row) async {
     assessmentsSaved.add(row);
     assessmentRows = [{'id': 'as${assessmentsSaved.length}', ...row}, ...assessmentRows];
+  }
+
+  @override
+  Future<List<Map<String, dynamic>>> tests() async => [for (final t in testsById.values) if (t['archived'] != true) t];
+
+  @override
+  Future<void> insertResults(List<Map<String, dynamic>> rows) async {
+    if (failInsertResults != null) throw failInsertResults!;
+    resultsSaved.addAll(rows);
   }
 }

@@ -2,6 +2,16 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint A10: batch test entry in the phone app
+
+- The Testes tab opens "Registo de testes em lote": choose a test, a group and a date (today by default, never in the future), then type a value per athlete. Blank means the athlete did not do it.
+- Each athlete shows their best so far ("melhor 0:40,8" or "sem resultados"). A value that beats it shows "Recorde pessoal" before saving.
+- Times accept the same forms as the database (1:05,3 · 65.3 · 1:02:03). Anything else is flagged "Formato: m:ss,d" and "Guardar" stays off until it is fixed.
+- "Guardar N resultados" writes them together. Without signal the values stay on the screen to try again; they are not queued like attendance.
+- "Criar teste…" adds a test to the club catalogue (name, segment, unit, lower or higher is better, protocol).
+- Fixed: tests imported in centimetres or percent made the athlete's Testes tab fail to load; the app now reads both units.
+- Tests: 141 app tests, 7 tests against the local database, 210 database tests.
+
 ## 2026-12-11 · Sprints A6–A9: athletes, record, biometrics and tests in the phone app
 
 - Atletas tab: the whole club list with search that ignores accents, filters by group, members and status, and alert chips for licences and medical exams. Long names wrap to two lines on a 360-wide phone.

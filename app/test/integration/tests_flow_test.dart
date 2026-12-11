@@ -117,4 +117,23 @@ void main() {
       expect(parseTestValue(v, u), await sql(v, u), reason: '"$v" (${u.db})');
     }
   }, skip: skip);
+
+  test('batch entry saves a result per athlete and the bests follow', () async {
+    final repo = TestsRepository(SupabaseTestsSource(coach));
+    final run = await repo.createTest(NewTest(name: '1000 m $stamp', segment: 'corrida', unit: TestUnit.time, better: BetterDir.lower));
+    testIds.add(run);
+    expect((await repo.activeTests()).any((t) => t.id == run), isTrue);
+
+    expect(await repo.batchSave(run, DateTime(2026, 11, 2), {a1: parseTestValue('3:40', TestUnit.time)!, a2: 225.5}), 2);
+    expect(await repo.batchSave(run, DateTime(2026, 12, 1), {a1: parseTestValue('3:35,2', TestUnit.time)!}), 1);
+
+    final rows = await svc.from('test_results').select('athlete_id, date, value, recorded_by').eq('test_id', run).order('date');
+    expect(rows.length, 3);
+    expect(rows.every((r) => r['recorded_by'] == coachId), isTrue);
+    final cmp = {for (final r in await repo.groupComparison(run, group)) r.athlete.id: r};
+    expect((cmp[a1]!.best, cmp[a1]!.latest), (215.2, 215.2));
+    expect(cmp[a2]!.best, 225.5);
+    expect(cmp[a3]!.best, isNull);
+    expect(isNewBest(214, cmp[a1]!.best, BetterDir.lower), isTrue);
+  }, skip: skip);
 }

@@ -6,7 +6,9 @@ enum TestUnit {
   time('time'),
   distance('distance'),
   reps('reps'),
-  points('points');
+  points('points'),
+  cm('cm'), // added by the club import (20261211000300)
+  percent('percent');
 
   const TestUnit(this.db);
   final String db;
@@ -76,6 +78,8 @@ String unitSuffix(TestUnit unit) => switch (unit) {
       TestUnit.distance => ' m',
       TestUnit.reps => ' rep.',
       TestUnit.points => ' pts',
+      TestUnit.cm => ' cm',
+      TestUnit.percent => ' %',
     };
 
 /// The hint shown when a value does not parse.
