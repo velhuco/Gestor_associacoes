@@ -1,0 +1,18 @@
+.layout { align-items: start; }
+.cardTitle { margin: 0; }
+.subTitle { font-size: 13px; margin: 14px 0 8px; color: var(--mid); text-transform: uppercase; letter-spacing: .04em; }
+.form { display: flex; flex-direction: column; gap: 4px; }
+.form > label { font-size: 12px; font-weight: 600; color: var(--mid); margin-top: 10px; }
+.form input:not([type=checkbox]), .form select { padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fbfcf9; }
+.fieldset { border: 0; padding: 0; margin: 12px 0 0; }
+.fieldset legend { font-size: 12px; font-weight: 600; color: var(--mid); margin-bottom: 6px; padding: 0; }
+.checks { display: flex; flex-wrap: wrap; gap: 6px 16px; }
+.checks label { display: inline-flex; align-items: center; gap: 6px; }
+.backdrop { position: fixed; inset: 0; background: rgba(28, 36, 23, .35); display: grid; place-items: center; padding: 16px; z-index: 10; }
+.dialog { background: #fff; border-radius: var(--radius); box-shadow: var(--shadow); padding: 20px 22px; width: min(520px, 100%); max-height: calc(100vh - 32px); overflow: auto; }
+.password { font-size: 18px; letter-spacing: .06em; padding: 6px 10px; background: var(--soft); border-radius: 8px; user-select: all; }
+.ok { color: var(--accent-dd); background: var(--accent-l); border-radius: 8px; padding: 8px 11px; margin: 10px 0 0; }
+.ageInput { width: 64px; padding: 5px 8px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
+.inline { display: flex; gap: 8px; align-items: flex-end; flex-wrap: wrap; margin-top: 12px; }
+.inline label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--mid); }
+.inline input { padding: 7px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; }
