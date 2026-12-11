@@ -1,0 +1,29 @@
+/* Import wizard: steps bar, form fields, drop zone and summary (tokens from docs/wireframes/wf.css). */
+.steps { display: flex; gap: 6px; margin-bottom: 16px; padding: 0; list-style: none; counter-reset: st; }
+.steps li { flex: 1; padding: 9px 8px; text-align: center; background: #fff; border: 1px solid var(--line); border-radius: 999px; font-size: 12px; color: var(--mid); }
+.steps li[aria-current=step] { background: var(--accent-d); border-color: var(--accent-d); color: #fff; font-weight: 650; }
+
+.field { display: block; font-size: 12px; font-weight: 600; color: var(--mid); margin: 12px 0 4px; }
+.control { display: block; width: 100%; padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; color: var(--ink); background: #fbfcf9; }
+.cellSelect { padding: 6px 9px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fbfcf9; max-width: 320px; }
+
+.drop { display: grid; place-items: center; gap: 6px; min-height: 120px; padding: 14px; text-align: center; cursor: pointer;
+  background: linear-gradient(135deg, var(--accent-l), #f7faef); border: 1px dashed #c9dca0; border-radius: 10px; color: var(--accent-d); font-size: 12px; font-weight: 550; }
+.drop:focus-within, .dragging { outline: 2px solid var(--accent); }
+.drop input[type=file] { font-size: 12px; color: var(--ink); }
+
+.actions { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 14px; }
+.actions button:disabled { opacity: .5; cursor: default; }
+.rules { padding-left: 18px; margin: 6px 0 0; }
+.rules li { margin: 3px 0; }
+
+.kv { display: grid; grid-template-columns: 1fr auto; gap: 6px 12px; max-width: 360px; font-size: 13px; margin: 0; }
+.kv dt { color: var(--mid); }
+.kv dd { margin: 0; font-weight: 600; text-align: right; }
+
+.blocked { margin-top: 12px; }
+.check { display: flex; align-items: center; gap: 6px; margin-top: 8px; font-size: 13px; color: var(--ink); }
+.scroll { max-height: 60vh; overflow: auto; margin-top: 10px; border-radius: var(--radius); }
+.details { margin-top: 12px; }
+.details summary { cursor: pointer; font-weight: 600; color: var(--accent-d); }
+.details table { margin-top: 8px; }
