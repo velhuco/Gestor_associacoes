@@ -1,0 +1,26 @@
+name: backend-ci
+on:
+  push:
+  pull_request:
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: supabase/setup-cli@v1
+        with:
+          version: latest
+      - uses: denoland/setup-deno@v2
+        with:
+          deno-version: v2.x
+      - name: Start local Supabase
+        run: supabase start -x studio,imgproxy,logflare,vector,supavisor,mailpit
+      - name: Database tests (pgTAP)
+        run: supabase test db
+      - name: Edge Function tests
+        run: |
+          if ls supabase/functions/*/ >/dev/null 2>&1; then
+            supabase functions serve > /tmp/functions.log 2>&1 &
+            sleep 5
+            deno test -A supabase/functions
+          fi
