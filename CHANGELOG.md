@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Fix: security workflow was red on every run
+- OSV-Scanner referenced an action version that doesn't exist (`@v2`). It is now pinned to v2.7.1, and `--allow-no-lockfiles` is added because the Deno code has no lockfile yet.
+- Semgrep blocked on 11 findings in our own CI setup:
+  - every GitHub Action was referenced by a mutable tag; all are now **pinned to full commit SHAs**, with the version in a comment;
+  - Dependabot had no cooldown; it now waits **7 days** before proposing a new release (supply-chain safety).
+- Checked locally: Semgrep with the CI rule set gives 0 findings, and actionlint is clean. `backend-ci` was already green.
+
 ## 2026-12-11 · Sprint 16: club tests and the "Medições" sheet
 - Test units **cm** and **percent** (for CMJ, SJ and asymmetry). The import recognises "cm" and "%".
 - `provision-club.ts` creates the club's standard tests from the config (only missing ones; existing tests are never changed) and sets the Alavanca formula.
