@@ -2,8 +2,10 @@ import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { type AthleteRow, filterAthletes, parseFilters } from '@/lib/athletes-filter';
 import { escalaoFor, type Escalao } from '@/lib/escalao';
+import { athleteName } from '@/lib/athlete-format';
 import { daysUntil, lisbonToday, ptDate } from '@/lib/format';
 import { createServerClient } from '@/lib/supabase/server';
+import { BulkBar, SelectAll } from './_components/BulkBar';
 
 const STATUS: Record<AthleteRow['status'], { label: string; cls: string }> = {
   active: { label: 'Ativo', cls: 'chip ok' },
@@ -45,6 +47,7 @@ export default async function AtletasPage({ searchParams }: { searchParams: Prom
         <span className="spacer" />
         <Link className="btn" href="/importar">Importar</Link>
         <Link className="btn" href="/exportar">Exportar</Link>
+        <Link className="btn primary" href="/atletas/novo">+ Novo atleta</Link>
       </div>
       {athRes.error && <p className="error">Não foi possível carregar os atletas. Recarregue a página.</p>}
 
@@ -87,12 +90,13 @@ export default async function AtletasPage({ searchParams }: { searchParams: Prom
       ) : (
         <table>
           <thead>
-            <tr><th>Nome</th><th>Ano nasc.</th><th>Grupo</th><th>Escalão FTP</th><th>Sócio</th><th>Escola</th><th>Estado</th><th>Licença</th><th>Exame médico</th></tr>
+            <tr><th><SelectAll /></th><th>Nome</th><th>Ano nasc.</th><th>Grupo</th><th>Escalão FTP</th><th>Sócio</th><th>Escola</th><th>Estado</th><th>Licença</th><th>Exame médico</th></tr>
           </thead>
           <tbody>
             {rows.map((a) => (
               <tr key={a.id}>
-                <td><Link href={`/atletas/${a.id}`}>{a.first_name} {a.last_name}</Link></td>
+                <td><input type="checkbox" name="ids" value={a.id} form="bulk" aria-label={`Selecionar ${athleteName(a)}`} /></td>
+                <td><Link href={`/atletas/${a.id}`}>{athleteName(a)}</Link></td>
                 <td>{a.date_of_birth?.slice(0, 4) ?? '—'}</td>
                 <td>{a.group_id ? groupName.get(a.group_id) ?? '—' : '—'}</td>
                 <td>{escalaoFor(a.date_of_birth, season, escaloes) ?? '—'}</td>
@@ -106,7 +110,7 @@ export default async function AtletasPage({ searchParams }: { searchParams: Prom
           </tbody>
         </table>
       )}
-      <p className="muted">{rows.length} de {all.length} pessoas</p>
+      <BulkBar shown={rows.length} total={all.length} groups={groups} />
     </>
   );
 }
