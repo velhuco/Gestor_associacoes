@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { safeReturnPath } from '@/lib/return-path';
+import { returnTarget, safeReturnPath } from '@/lib/return-path';
 
 describe('safeReturnPath', () => {
   it('keeps a panel path', () => expect(safeReturnPath('/atletas')).toBe('/atletas'));
@@ -8,4 +8,11 @@ describe('safeReturnPath', () => {
   it('refuses a protocol-relative URL', () => expect(safeReturnPath('//evil.example')).toBe('/painel'));
   it('refuses a backslash trick', () => expect(safeReturnPath('/\\evil.example')).toBe('/painel'));
   it('refuses looping back to sign-in', () => expect(safeReturnPath('/entrar/totp')).toBe('/painel'));
+});
+
+describe('returnTarget', () => {
+  it('keeps the query string', () => expect(returnTarget('/atletas', '?grupo=g1&q=jo')).toBe('/atletas?grupo=g1&q=jo'));
+  it('works without a query', () => expect(returnTarget('/horario', '')).toBe('/horario'));
+  it('keeps a query that survives safeReturnPath', () =>
+    expect(safeReturnPath(returnTarget('/atletas', '?alertas=1'))).toBe('/atletas?alertas=1'));
 });

@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { returnTarget } from '@/lib/return-path';
 
 const PUBLIC = ['/entrar', '/sem-acesso'];
 
@@ -19,10 +20,11 @@ export async function proxy(req: NextRequest) {
   const { data: { user } } = await sb.auth.getUser(); // also refreshes the session cookie
 
   const go = (to: string, keepPath = true) => {
+    const back = returnTarget(path, req.nextUrl.search);
     const url = req.nextUrl.clone();
     url.pathname = to;
     url.search = '';
-    if (keepPath && path !== '/' && !path.startsWith('/entrar')) url.searchParams.set('voltar', path);
+    if (keepPath && path !== '/' && !path.startsWith('/entrar')) url.searchParams.set('voltar', back);
     const r = NextResponse.redirect(url);
     res.cookies.getAll().forEach((c) => r.cookies.set(c));
     return r;

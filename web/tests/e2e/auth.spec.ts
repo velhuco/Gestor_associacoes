@@ -45,11 +45,11 @@ test('expired session returns to the page', async ({ page, context }) => {
   const secret = await enrolTotp(page);
   await expect(page).toHaveURL(/\/painel$/);
   await context.clearCookies();
-  await page.goto('/atletas');
-  await expect(page).toHaveURL(/\/entrar\?voltar=%2Fatletas$/);
+  await page.goto('/atletas?alertas=1');
+  await expect(page).toHaveURL(/\/entrar\?voltar=%2Fatletas%3Falertas%3D1$/);
   await signIn(page, u);
   await expect(page).toHaveURL(/\/entrar\/totp/);
   await page.getByLabel('Código de 6 dígitos').fill(await totpCode(secret));
   await page.getByRole('button', { name: 'Confirmar' }).click();
-  await expect(page).toHaveURL(/\/atletas$/);
+  await expect(page).toHaveURL(/\/atletas\?alertas=1$/);
 });
