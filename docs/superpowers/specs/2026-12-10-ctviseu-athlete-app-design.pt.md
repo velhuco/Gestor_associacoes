@@ -39,6 +39,8 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 
 - **Todos os treinadores veem e alteram todos os atletas.** Com 3 treinadores, não faz sentido restringir.
 - Os **grupos** (Iniciação 1, Iniciação 2, Formação, Formação Avançada) servem apenas para **organizar e filtrar as listas**. Qualquer treinador pode mudar um atleta de grupo. Não há mudanças automáticas de grupo no fim da época.
+- **Época = ano civil (janeiro a dezembro).** A idade de cada atleta é a que completa nesse ano, como na FTP. Na importação, cada atleta da escola é colocado no grupo pela idade: **Iniciação 1 = 6–8 anos, Iniciação 2 = 9–11, Formação = 12–13, Formação Avançada = 14–19** (Iniciação 2 por confirmar). Depois, qualquer treinador pode mudar um atleta de grupo.
+- A lista do clube junta **sócios** (muitos adultos) e **atletas da escola**: cada pessoa pode ser sócio, atleta da escola, ou ambos. Só os atletas da escola têm grupo.
 - Ficam só para a direção: criar contas de treinadores, importar, exportar tudo, apagar ou anonimizar atletas e ver o registo de alterações.
 - *Nota técnica:* o sistema também tem um modo "por grupos" (cada treinador só altera os seus grupos, com mudanças de grupo por idade), pensado para outros clubes. Na Triatlo Viseu fica desligado.
 

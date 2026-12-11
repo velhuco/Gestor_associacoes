@@ -16,7 +16,7 @@ const names = ["Iniciação 1", "Iniciação 2", "Formação", "Formação Avan�
 async function counts() {
   const { data: g } = await db.from("groups").select("id, name").in("name", names);
   const { count: r } = await db.from("group_age_rules").select("*", { count: "exact", head: true });
-  const { count: s } = await db.from("seasons").select("*", { count: "exact", head: true }).eq("name", "2026/27");
+  const { count: s } = await db.from("seasons").select("*", { count: "exact", head: true }).eq("name", "2027");
   const { count: a } = await db.from("profiles").select("*", { count: "exact", head: true }).eq("email", "admin@triatlo-viseu.invalid");
   return { groups: g!.length, rules: r, seasons: s, admins: a };
 }
@@ -27,7 +27,7 @@ Deno.test("provisions Triatlo Viseu and the first admin", opts, async () => {
   const { data: cs } = await db.from("club_settings").select("club_name, group_mode, primary_color, default_group_id").single();
   assertEquals([cs!.club_name, cs!.group_mode, cs!.primary_color], ["Triatlo Viseu", "open", "#4a9b2f"]);
   const c = await counts();
-  assertEquals(c, { groups: 4, rules: 1, seasons: 1, admins: 1 });
+  assertEquals(c, { groups: 4, rules: 4, seasons: 1, admins: 1 });
   const anon = createClient(URL, ANON, { auth: { persistSession: false } });
   const s = await anon.auth.signInWithPassword({ email: "admin@triatlo-viseu.invalid", password: PW });
   assert(!s.error, s.error?.message);

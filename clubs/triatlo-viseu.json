@@ -5,12 +5,47 @@
   "edition": "free",
   "primary_color": "#4a9b2f",
   "groups": [
-    { "name": "Iniciação 1", "sort_order": 1, "ages": [6, 8] },
-    { "name": "Iniciação 2", "sort_order": 2 },
-    { "name": "Formação", "sort_order": 3 },
-    { "name": "Formação Avançada", "sort_order": 4 }
+    {
+      "name": "Iniciação 1",
+      "sort_order": 1,
+      "ages": [
+        6,
+        8
+      ]
+    },
+    {
+      "name": "Iniciação 2",
+      "sort_order": 2,
+      "ages": [
+        9,
+        11
+      ]
+    },
+    {
+      "name": "Formação",
+      "sort_order": 3,
+      "ages": [
+        12,
+        13
+      ]
+    },
+    {
+      "name": "Formação Avançada",
+      "sort_order": 4,
+      "ages": [
+        14,
+        19
+      ]
+    }
   ],
   "default_group": "Iniciação 1",
-  "season": { "name": "2026/27", "reference_year": 2026, "change_date": "2026-09-01" },
-  "first_admin": { "email": "admin@triatlo-viseu.invalid", "full_name": "Administrador" }
+  "season": {
+    "name": "2027",
+    "reference_year": 2027,
+    "change_date": "2027-01-01"
+  },
+  "first_admin": {
+    "email": "admin@triatlo-viseu.invalid",
+    "full_name": "Administrador"
+  }
 }

@@ -2,6 +2,12 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Club data: season and age ranges (Triatlo Viseu)
+- The season is the **calendar year (January–December)** (club, 2026-12-11), so the season is `2027` and the change date is 1 January. Ages are the age reached on 31 December, as in the FTP.
+- Group age ranges: Iniciação 1 = 6–8, **Iniciação 2 = 9–11** (inferred, to be confirmed), **Formação = 12–13**, **Formação Avançada = 14–19**. These follow from the club's moves of André (2015) to Formação and Inês C. (2013) to Formação Avançada for 2027.
+- `clubs/triatlo-viseu.json` updated; provisioning test now expects 4 age rules. Specs (EN and PT) updated, including sócios versus school athletes.
+- Dry run on the member list (nothing saved): Iniciação 1 3, Iniciação 2 10, Formação 6, Formação Avançada 17, 1 adult sócio, 1 invalid postcode.
+
 ## 2026-12-11 · Sprint 14: sócios and school athletes
 - One person record with two flags: **Sócio** (club member, often an adult) and **Escola** (school athlete). A group is required only for school athletes; leaving the school clears the group, and season changes only look at the school.
 - Import of a club's member list:
