@@ -2,6 +2,14 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 8: history import
+- Import of past **test results**, **race results**, **attendance** and **assessments**, each with a dry run and an all-or-nothing commit.
+- Rows find their athlete by FTP licence or name + date of birth (same accent-proof matching); unknown athletes are errors.
+- Portuguese values understood: "Natação", "tempo", "menor", "presente"/"falta"/"justificada", times like `0:45,2` or `1:05:00`.
+- Tests named in the file are created once (unit required for a new test); attendance creates one session per group, date and segment.
+- `import_columns()` now also defines the columns of these four sheets (used by the export next).
+- 12 new pgTAP tests (122 in total).
+
 ## 2026-12-11 · Sprint 7: athlete import
 - `import_columns('athletes')`: the single list of columns with Portuguese headers, shared by the import template and the Excel export, so export → edit → re-import works.
 - `parse_pt_date()`: `05/03/2015` is 5 March; also ISO dates and Excel serial numbers; impossible dates rejected.
