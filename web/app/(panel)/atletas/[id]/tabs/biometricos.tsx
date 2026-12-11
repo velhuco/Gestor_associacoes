@@ -1,0 +1,53 @@
+import { Card } from '@/components/ui/Card';
+import { fmtDecimal } from '@/lib/athlete-format';
+import { ptDate } from '@/lib/format';
+import { createServerClient } from '@/lib/supabase/server';
+import s from '../page.module.css';
+
+type M = {
+  id: string; date: string; weight_kg: number | null; height_cm: number | null; sitting_height_cm: number | null;
+  leg_length_effective: number | null; imc: number | null; imc_categoria: string | null; indice_cormico: number | null;
+  indice_esquelico: number | null; alavanca: number | null; age_at_phv: number | null; notes: string | null;
+};
+
+// perna/altura is a ratio (0,48); the other formulas are percentages (93,6).
+const alavanca = (v: number | null) => fmtDecimal(v, v !== null && Math.abs(Number(v)) < 2 ? 2 : 1);
+
+export async function BiometricosTab({ id }: { id: string }) {
+  const sb = await createServerClient();
+  const { data, error } = await sb.from('v_body_measurements')
+    .select('id, date, weight_kg, height_cm, sitting_height_cm, leg_length_effective, imc, imc_categoria, indice_cormico, indice_esquelico, alavanca, age_at_phv, notes')
+    .eq('athlete_id', id).order('date', { ascending: false });
+  if (error) return <p className="error">Não foi possível carregar os dados biométricos.</p>;
+  const rows = (data ?? []) as M[];
+  if (!rows.length) return <p className="muted">Sem medições. Os treinadores registam-nas na aplicação.</p>;
+  const last = rows[0];
+  return (
+    <>
+      <div className="grid g4">
+        <Card className="statcard"><div className="muted">Peso ({ptDate(last.date)})</div><div className="stat">{fmtDecimal(last.weight_kg)} kg</div></Card>
+        <Card className="statcard"><div className="muted">Altura</div><div className="stat">{fmtDecimal(last.height_cm)} cm</div></Card>
+        <Card className="statcard"><div className="muted">IMC</div><div className="stat">{fmtDecimal(last.imc)}</div><div className="muted">{last.imc_categoria ?? '—'}</div></Card>
+        <Card className="statcard"><div className="muted">Idade no PHV</div><div className="stat">{fmtDecimal(last.age_at_phv)}</div></Card>
+      </div>
+      <div className={s.tableWrap}>
+        <table>
+          <thead>
+            <tr><th>Data</th><th>Peso</th><th>Altura</th><th>Alt. sentado 90º</th><th>Perna</th><th>IMC</th><th>Categoria OMS</th><th>Í. córmico</th><th>Í. esquélico</th><th>Alavanca</th><th>Idade PHV</th></tr>
+          </thead>
+          <tbody>
+            {rows.map((m) => (
+              <tr key={m.id} title={m.notes ?? undefined}>
+                <td>{ptDate(m.date)}</td><td>{fmtDecimal(m.weight_kg)}</td><td>{fmtDecimal(m.height_cm)}</td>
+                <td>{fmtDecimal(m.sitting_height_cm)}</td><td>{fmtDecimal(m.leg_length_effective)}</td><td>{fmtDecimal(m.imc)}</td>
+                <td>{m.imc_categoria ?? '—'}</td><td>{fmtDecimal(m.indice_cormico)}</td><td>{fmtDecimal(m.indice_esquelico)}</td>
+                <td>{alavanca(m.alavanca)}</td><td>{fmtDecimal(m.age_at_phv)}</td>
+              </tr>
+            ))}
+          </tbody>
+        </table>
+      </div>
+      <p className="muted">Peso em kg, medidas em cm. Igual ao separador da aplicação.</p>
+    </>
+  );
+}
