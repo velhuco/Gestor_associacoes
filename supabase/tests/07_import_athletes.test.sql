@@ -1,6 +1,7 @@
 begin;
 select plan(18);
 select test_helpers.make_fixture();
+delete from audit_log; -- counts below are of this test's own events (the local log may hold earlier imports)
 select test_helpers.set_mode('by_group');
 delete from group_age_rules;
 insert into group_age_rules values (test_helpers.fx('g1'), int4range(6, 12));

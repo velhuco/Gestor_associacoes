@@ -51,18 +51,13 @@ export async function saveAthlete(id: string, patch: AthletePatch, expectedUpdat
   return { ok: true };
 }
 
-/**
- * Medical notes go through get_medical_notes(), which logs only cross-group reads; an admin is never
- * "cross-group", so the panel logs every read itself (medical data is special-category under GDPR).
- */
+/** Medical notes go through get_medical_notes(), which logs every admin read in audit_log (migration 20261212000600). */
 export async function revealMedicalNotes(id: string): Promise<{ ok: true; notes: string | null } | { ok: false; error: string }> {
   await getAdminContext();
   if (!UUID.test(id)) return { ok: false, error: 'Atleta desconhecido.' };
   const sb = await createServerClient();
   const { data, error } = await sb.rpc('get_medical_notes', { p_athlete: id });
   if (error) return { ok: false, error: 'Não foi possível abrir as notas médicas.' };
-  const { error: le } = await sb.rpc('log_event', { p_action: 'medical_read', p_details: { athlete_id: id, via: 'web' } });
-  if (le) return { ok: false, error: 'Não foi possível registar a consulta; as notas não foram mostradas.' };
   return { ok: true, notes: (data as string | null) ?? null };
 }
 
