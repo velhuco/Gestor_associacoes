@@ -10,3 +10,10 @@ String ptTime(DateTime instant) {
   final l = toLisbon(instant);
   return '${_pad2(l.hour)}:${_pad2(l.minute)}';
 }
+
+/// Decimal number with a comma and [digits] fixed places ("42,5"); negatives use the minus sign "−".
+String ptDecimal(num v, [int digits = 1]) {
+  final s = v.abs().toStringAsFixed(digits).replaceAll('.', ',');
+  final zero = !s.contains(RegExp('[1-9]'));
+  return v < 0 && !zero ? '−$s' : s;
+}
