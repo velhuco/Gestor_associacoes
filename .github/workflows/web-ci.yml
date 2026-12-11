@@ -1,0 +1,35 @@
+name: web-ci
+on:
+  push:
+    paths: ['web/**', 'supabase/**', '.github/workflows/web-ci.yml']
+  pull_request:
+    paths: ['web/**', 'supabase/**', '.github/workflows/web-ci.yml']
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
+        with:
+          version: latest
+      - name: pnpm via corepack (no extra action)
+        run: corepack enable && corepack install
+      - run: pnpm install --frozen-lockfile
+      - name: Dependency audit (production)
+        run: pnpm audit --prod --audit-level high
+      - name: Typecheck
+        run: pnpm lint
+      - name: Unit tests
+        run: pnpm test
+      - name: Start local Supabase
+        working-directory: .
+        run: supabase start -x studio,imgproxy,logflare,vector,supavisor,mailpit
+      - name: End-to-end tests
+        run: |
+          pnpm exec playwright install --with-deps chromium
+          eval "$(supabase status -o env)"
+          export API_URL ANON_KEY SERVICE_ROLE_KEY CI=1
+          pnpm exec playwright test --trace off

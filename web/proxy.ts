@@ -1,0 +1,42 @@
+import { createServerClient } from '@supabase/ssr';
+import { NextResponse, type NextRequest } from 'next/server';
+
+const PUBLIC = ['/entrar', '/sem-acesso'];
+
+export async function proxy(req: NextRequest) {
+  let res = NextResponse.next({ request: req });
+  const sb = createServerClient(process.env.NEXT_PUBLIC_SUPABASE_URL!, process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!, {
+    cookies: {
+      getAll: () => req.cookies.getAll(),
+      setAll: (list) => {
+        list.forEach(({ name, value }) => req.cookies.set(name, value));
+        res = NextResponse.next({ request: req });
+        list.forEach(({ name, value, options }) => res.cookies.set(name, value, options));
+      },
+    },
+  });
+  const path = req.nextUrl.pathname;
+  const { data: { user } } = await sb.auth.getUser(); // also refreshes the session cookie
+
+  const go = (to: string, keepPath = true) => {
+    const url = req.nextUrl.clone();
+    url.pathname = to;
+    url.search = '';
+    if (keepPath && path !== '/' && !path.startsWith('/entrar')) url.searchParams.set('voltar', path);
+    const r = NextResponse.redirect(url);
+    res.cookies.getAll().forEach((c) => r.cookies.set(c));
+    return r;
+  };
+
+  if (path === '/entrar/totp') return user ? res : go('/entrar', false);
+  if (PUBLIC.includes(path)) return res;
+
+  if (!user) return go('/entrar');
+  if (user.app_metadata?.role !== 'admin') return go('/sem-acesso', false);
+  const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
+  if (aal?.currentLevel !== 'aal2') return go('/entrar/totp');
+  if (path === '/') return go('/painel', false);
+  return res;
+}
+
+export const config = { matcher: ['/((?!_next/|favicon.ico).*)'] };

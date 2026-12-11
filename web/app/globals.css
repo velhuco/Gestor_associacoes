@@ -1,0 +1,24 @@
+/* Tokens and base styles from docs/wireframes/wf.css (club green, dark-green sidebar, cards, pill buttons). */
+:root {
+  --accent: #98c43b; --accent-d: #6f9a1f; --accent-dd: #2f4a12; --accent-l: #eef6dc;
+  --ink: #1c2417; --mid: #6b7466; --line: #e1e5dc; --soft: #f3f5ef; --bg: #f5f7f2;
+  --warn: #e8a317; --warn-l: #fdf3dc; --err: #d64545; --err-l: #fbe5e5;
+  --radius: 12px; --shadow: 0 1px 2px rgba(28,36,23,.06), 0 4px 14px rgba(28,36,23,.06);
+}
+* { box-sizing: border-box; }
+html, body { margin: 0; }
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--ink); background: var(--bg); -webkit-font-smoothing: antialiased; }
+a { color: var(--accent-d); }
+h1 { font-size: 22px; font-weight: 700; letter-spacing: -.01em; margin: 0 0 14px; }
+h2 { font-size: 16px; font-weight: 650; margin: 18px 0 10px; }
+.muted { color: var(--mid); font-size: 12px; }
+.error { color: #a52a2a; background: var(--err-l); border-radius: 8px; padding: 8px 11px; margin: 10px 0 0; }
+.center { min-height: 100vh; display: grid; place-items: center; padding: 16px; background: radial-gradient(circle at 20% 10%, #e3f0c8, transparent 50%), var(--bg); }
+.web { display: grid; grid-template-columns: 220px 1fr; min-height: 100vh; }
+.web nav { background: linear-gradient(180deg, #2f4a12, #233a0c); color: #dfe9cf; padding: 18px 10px; }
+.web nav .brand { padding: 4px 10px 16px; font-weight: 750; font-size: 15px; color: #fff; border-bottom: 1px solid rgba(255,255,255,.12); margin-bottom: 10px; }
+.web nav .brand small { display: block; font-weight: 400; font-size: 12px; color: #a9b99a; }
+.web nav a, .web nav button { display: block; width: 100%; text-align: left; padding: 8px 12px; margin: 2px 0; border-radius: 8px; color: #dfe9cf; text-decoration: none; background: none; border: 0; font: inherit; cursor: pointer; }
+.web nav a:hover, .web nav button:hover { background: rgba(255,255,255,.07); }
+.web nav a[aria-current=page] { background: var(--accent); color: var(--accent-dd); font-weight: 700; }
+.web main { padding: 26px 34px; min-width: 0; }

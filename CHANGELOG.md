@@ -2,6 +2,16 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint W1: web panel setup and sign-in
+
+- New `web/` project: Next.js 16.5.1 (App Router), `@supabase/ssr`, pinned dependencies; `pnpm audit --prod` clean.
+- Sign-in with password then TOTP: QR enrolment on first sign-in, 6-digit code after; "Código inválido" on a wrong code.
+- `proxy.ts` (Next 16's middleware) gates every panel page: no session → `/entrar?voltar=<page>`, coach → `/sem-acesso`, admin without TOTP → `/entrar/totp`. Return paths accept only internal pages (no open redirect).
+- Panel shell: dark-green sidebar in the wireframe order, club colour from `club_settings`; Painel and Atletas are placeholders until W2/W3.
+- Security headers: CSP (`connect-src` = Supabase only, `frame-ancestors 'none'`), nosniff, referrer and permissions policies. No service-role key in the web project.
+- CI workflow `web-ci` (audit, typecheck, Vitest, Playwright against local Supabase); `web/vercel.json` (Frankfurt); runbook `docs/runbook/web.md`.
+- Tests: 6 unit (return path), 5 end-to-end (enrolment, sign-in to dashboard, wrong code, coach refused, expired session returns to the page).
+
 ## 2026-12-11 · Sprint 15: plans for the web panel and the app, Strava note
 
 - **Plan 2, web panel** (`docs/superpowers/plans/2026-12-11-02-web.md`): 7 tasks over sprints W1–W9 (sign-in with TOTP and admin gate, dashboard, athletes, coaches, timetable, import wizard, export/log/settings/season change). Defines the app setup code `GA1.<base64url {u,k,n}>`.

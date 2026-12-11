@@ -1,0 +1,4 @@
+.box { width: min(400px, 100%); padding: 26px 28px; border-top: 5px solid var(--accent); }
+.go { width: 100%; margin-top: 16px; }
+.qr { display: block; width: 180px; height: 180px; margin: 12px auto; }
+.secret { font-family: ui-monospace, monospace; font-size: 13px; letter-spacing: .08em; background: var(--soft); border-radius: 8px; padding: 6px 10px; overflow-wrap: anywhere; }
