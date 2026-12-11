@@ -1,0 +1,12 @@
+begin;
+select plan(4);
+select test_helpers.make_fixture();
+select is((select public from storage.buckets where id = 'releases'), true, 'releases bucket is public (the APK holds no club data)');
+select is((select allowed_mime_types from storage.buckets where id = 'releases'), array['application/vnd.android.package-archive'], 'only APK files');
+select test_helpers.login_as(test_helpers.fx('admin'));
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('releases', 'x.apk')$$, '42501', null, 'even the admin cannot upload from the app or panel');
+reset role;
+select test_helpers.login_as(test_helpers.fx('c1'));
+select throws_ok($$insert into storage.objects (bucket_id, name) values ('releases', 'y.apk')$$, '42501', null, 'a coach cannot upload');
+select * from finish();
+rollback;

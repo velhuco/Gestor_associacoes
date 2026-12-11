@@ -37,18 +37,89 @@ SUPABASE_URL=$API_URL SUPABASE_ANON_KEY=$ANON_KEY SUPABASE_SERVICE_KEY=$SERVICE_
 The export part of `alerts_export_flow_test.dart` needs the Edge Functions served
 (`npx supabase functions serve`, see `backend.md`); without them it marks itself skipped.
 
-## New version banner (Android)
+## Releasing (Android)
 
-After sharing a new APK, set both rows of `app_config` (as admin, or in the SQL editor):
+A release is a git tag. CI (`.github/workflows/release-app.yml`) builds the signed APK, checks it was signed with
+the club's key, uploads it to the public Storage bucket `releases` and points `app_config` at it, which shows
+"Nova versão disponível" on older phones.
+
+**One-time set-up (the club's upload key)**
+
+1. On your own computer, create the keystore and keep two copies somewhere safe (password manager plus an offline
+   copy). If it is lost, installed phones cannot update and every coach must uninstall and reinstall.
+   ```bash
+   keytool -genkeypair -keystore gestor-atletas-upload.jks -storetype PKCS12 -alias upload \
+     -keyalg RSA -keysize 4096 -validity 10000 -dname "CN=Gestor de Atletas, O=<club>, C=PT"
+   keytool -list -v -keystore gestor-atletas-upload.jks | grep SHA256   # certificate fingerprint
+   base64 -w0 gestor-atletas-upload.jks > keystore.b64                   # macOS: base64 -i … -o keystore.b64
+   ```
+2. In GitHub → Settings → Environments, create the environment `release` (optionally with "Required reviewers"
+   so every release waits for your approval) and add:
+   - secrets `ANDROID_KEYSTORE_BASE64` (contents of `keystore.b64`), `ANDROID_KEYSTORE_PASSWORD`,
+     `ANDROID_KEY_ALIAS` (`upload`), `ANDROID_KEY_PASSWORD`;
+   - secrets `SUPABASE_URL` and `SUPABASE_SERVICE_ROLE_KEY` of the project the phones use. This is the only
+     place the service-role key is kept; it never goes into the app or the web panel;
+   - variable `ANDROID_CERT_SHA256` = the fingerprint from step 1 (the workflow refuses any other certificate).
+3. Delete `keystore.b64`. Never commit the keystore or `app/android/key.properties` (both are git-ignored).
+
+**Each release**
+
+1. Raise `version:` in `app/pubspec.yaml` (e.g. `0.2.0+2`: the number after `+` must go up every time).
+2. Commit, then tag and push: `git tag app-v0.2.0 && git push origin app-v0.2.0`. The tag must equal the version.
+3. The workflow summary shows the download link. Phones on an older version see the banner.
+   An existing version is never overwritten: to fix a bad build, release the next version.
+
+To build a signed APK locally, put `storeFile`, `storePassword`, `keyAlias` and `keyPassword` in
+`app/android/key.properties`. Without that file `flutter build apk --release` signs with the debug key (local use
+only); with `REQUIRE_RELEASE_SIGNING=true` it fails instead, which is what CI uses.
+
+`tool/publish_apk_test.sh` tests the publishing step against the local stack (from the repo root, after
+`eval "$(npx supabase status -o env | sed 's/^/export /')"`).
+
+**New version banner.** Phones running an older version (numeric comparison, so 1.10.0 > 1.9.0) show
+"Nova versão disponível" with a "Descarregar" link. The banner stays hidden while `latest_app_version` is `0.0.0`,
+when `apk_url` is not an http(s) link, when the read fails, and on iPhones (they update through TestFlight /
+App Store). To point phones at a build by hand, set both rows of `app_config` as admin:
 
 ```sql
 update app_config set value = '1.2.0' where key = 'latest_app_version';       -- pubspec version, without +build
 update app_config set value = 'https://…/gestor-atletas-1.2.0.apk' where key = 'apk_url';  -- http(s) link
 ```
 
-Phones running an older version (numeric comparison, so 1.10.0 > 1.9.0) show "Nova versão disponível" with a
-"Descarregar" link. The banner stays hidden while `latest_app_version` is `0.0.0`, when `apk_url` is not an http(s)
-link, when the read fails, and on iPhones (they update through TestFlight / App Store).
+## iPhone (TestFlight)
+
+Not automated yet: it needs a Mac with Xcode and the club's Apple Developer Program membership (99 USD/year).
+Bundle id `pt.gestoratletas.gestorAtletas`, display name "Gestor de Atletas", Face ID text
+"Para desbloquear a aplicação com o seu rosto.".
+
+1. On the Mac: `cd app && flutter build ipa --release` (Xcode signs with the team chosen in Runner → Signing).
+2. Upload the `.ipa` from `build/ios/ipa/` with Apple's Transporter app (or Xcode → Organizer → Distribute).
+3. In App Store Connect → TestFlight, add the coaches as testers; they install through the TestFlight app.
+
+Once the account exists, the same steps can move to a `macos` job in `release-app.yml` with an App Store Connect
+API key in the `release` environment.
+
+## Real-device check (before the coaches use it)
+
+Run on two Android phones (one fingerprint, one face) and one iPhone, with the release build. Write the date,
+phone model, OS version and result next to each line.
+
+| # | Check | Expected |
+|---|---|---|
+| 1 | Install from the release link / TestFlight, open, paste the setup code from Definições do clube | Club name shown, sign-in screen |
+| 2 | First sign-in with the temporary password | Forced new password (≥ 10 characters), then the biometric prompt |
+| 3 | Close the app fully and reopen | Biometric prompt before anything is shown; device PIN alone does not unlock |
+| 4 | Leave the app in the background for 4 minutes, return | Still unlocked |
+| 5 | Leave it for 6 minutes, return | Locked, biometric prompt |
+| 6 | Fail the biometric 5 times | Back to email + password |
+| 7 | Remove all enrolled fingerprints/faces on the phone, reopen | "Sign in again" path, no access |
+| 8 | Admin revokes the coach's sessions in the panel (Treinadores → Repor palavra-passe or Desativar) | "A sua sessão terminou. Entre de novo." at the next action |
+| 9 | Airplane mode at the pool: mark attendance, save | "Por enviar (sem rede)"; marks kept after closing the app |
+| 10 | Back online, open Semana | Marks sent; the panel shows them |
+| 11 | Incoming call while the biometric prompt is open, then return | Lock shown again; nothing visible behind it |
+| 12 | Phone set to another time zone | "Hoje" and the sessions still follow Lisbon |
+| 13 | Exportar → share the .xlsx; Relatório → share the PDF | Files open in Excel / a PDF viewer; the PDF has no NIF, address, email or medical notes |
+| 14 | A newer release published | "Nova versão disponível" with a working download link (Android) |
 
 ## Sign-in and the biometric lock
 
