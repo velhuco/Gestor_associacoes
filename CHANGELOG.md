@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 3: change log, medical notes, anonymisation
+- Change log (`audit_log`): every insert/update/delete on athletes, private data, medical notes and coach ↔ group links, with who and when. Only the admin (with two-factor) can read it; nobody can write it directly.
+- Medical note text is never copied into the change log.
+- `get_medical_notes()`: any coach can read them; in `by_group` mode a read from another group is logged. In `open` mode nothing is logged.
+- `anonymise_athlete()` (admin only, GDPR): replaces the name, keeps the birth year only, clears contacts, guardian, licence and notes, deletes private and medical data, keeps performance and attendance history; logged.
+- 15 new pgTAP tests (45 in total).
+
 ## 2026-12-11 · Sprint 2: core schema and access rules
 - Tables: groups, club settings (name, logo, colours, edition, group mode, default group), profiles, coach ↔ group links, athletes, athlete private data, athlete medical notes.
 - Access rules (RLS) in both group modes:
