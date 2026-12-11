@@ -72,7 +72,7 @@ Transfer the Supabase project to the club's organisation (Project settings → T
 
 | Club | Project | Region | Status |
 |---|---|---|---|
-| Triatlo Viseu (staging) | `kmbeiblxrlvuedkepndz` | eu-central-1 | Schema + functions + Vault + club config done 2026-12-11; migrations to `20261212000700` and export-xlsx v3 deployed 2026-12-11; test APK at `releases/gestor-atletas-0.1.0-teste.apk` (debug-signed); first admin pending |
+| Triatlo Viseu (staging) | `kmbeiblxrlvuedkepndz` | eu-central-1 | Schema + functions + Vault + club config done 2026-12-11; migrations to `20261212000700` and export-xlsx v3 deployed 2026-12-11; test APK at `releases/gestor-atletas-0.1.0-teste.apk` (debug-signed); panel on Vercel at https://gestorassociacoes.vercel.app (production branch `feat/members-and-profile`, root `web`); first admin pending |
 
 ## Local development
 
