@@ -2,7 +2,7 @@
 -- The web panel parses the file and sends rows keyed by import_columns() keys (string values).
 
 create or replace function public.parse_pt_date(p text) returns date
-language plpgsql immutable as $$
+language plpgsql stable as $$
 declare s text := trim(coalesce(p, '')); d date;
 begin
   if s = '' then return null; end if;
@@ -53,7 +53,7 @@ language sql immutable as $$
 $$;
 
 create or replace function public.import_value(p_value text, p_type text, p_key text) returns text
-language plpgsql immutable as $$
+language plpgsql stable as $$
 declare s text := trim(coalesce(p_value, ''));
 begin
   if s = '' then return null; end if;
@@ -85,7 +85,7 @@ create or replace function public.import_classify_athletes(p_rows jsonb, p_group
 returns table (row_no int, status text, athlete_id uuid, group_id uuid, messages text[], clean jsonb, exc jsonb)
 language plpgsql stable security definer set search_path = public as $$
 declare
-  r jsonb; i int := 0; c record; msgs text[]; cl jsonb; v text; dob date; k text; seen jsonb := '{}';
+  r jsonb; i int := 0; c record; msgs text[]; cl jsonb; v text; dob date; k text; seen jsonb := '{}'::jsonb;
   aid uuid; gid uuid; gname text; gl jsonb; ref_year int; ex jsonb;
 begin
   select reference_year into ref_year from seasons order by change_date desc limit 1;
@@ -169,14 +169,16 @@ end $$;
 
 create or replace function public.import_commit(p_kind text, p_rows jsonb, p_group_list jsonb default null) returns jsonb
 language plpgsql security definer set search_path = public as $$
-declare c record; errs int; ins int := 0; upd int := 0; aid uuid; d jsonb; tcols text[]; t text;
+declare c record; errs int; ins int := 0; upd int := 0; aid uuid; d jsonb; tcols text[]; rs jsonb;
 begin
   if not is_admin() then raise exception 'Apenas o administrador'; end if;
   if p_kind <> 'athletes' then return import_commit_history(p_kind, p_rows); end if;
-  create temp table _imp on commit drop as select * from import_classify_athletes(p_rows, p_group_list);
-  select count(*) into errs from _imp where status = 'erro';
+  select coalesce(jsonb_agg(to_jsonb(x) order by x.row_no), '[]'::jsonb) into rs from import_classify_athletes(p_rows, p_group_list) x;
+  select count(*) into errs from jsonb_array_elements(rs) e where e->>'status' = 'erro';
   if errs > 0 then raise exception 'Importação recusada: % linhas com erro', errs; end if;
-  for c in select * from _imp order by row_no loop
+  for c in select (e->>'row_no')::int as row_no, (e->>'athlete_id')::uuid as athlete_id, (e->>'group_id')::uuid as group_id,
+                  e->'clean' as clean, nullif(e->'exc', 'null'::jsonb) as exc
+           from jsonb_array_elements(rs) e loop
     d := c.clean || jsonb_build_object('group_id', c.group_id);
     tcols := array(select key from import_columns('athletes') where target = 'athletes' and d ? key) || 'group_id'::text;
     if c.athlete_id is null then
@@ -184,13 +186,16 @@ begin
     else
       aid := import_write('athletes', tcols, d, c.athlete_id, false); upd := upd + 1;
     end if;
-    foreach t in array array['athlete_private', 'athlete_medical'] loop
-      tcols := array(select key from import_columns('athletes') where target = t and d ? key);
-      if array_length(tcols, 1) is not null then
-        execute format('insert into %I (athlete_id) values ($1) on conflict do nothing', t) using aid;
-        perform import_write(t, tcols, d || jsonb_build_object('athlete_id', aid), aid, false);
-      end if;
-    end loop;
+    tcols := array(select key from import_columns('athletes') where target = 'athlete_private' and d ? key);
+    if array_length(tcols, 1) is not null then
+      insert into athlete_private (athlete_id) values (aid) on conflict do nothing;
+      perform import_write('athlete_private', tcols, d || jsonb_build_object('athlete_id', aid), aid, false);
+    end if;
+    tcols := array(select key from import_columns('athletes') where target = 'athlete_medical' and d ? key);
+    if array_length(tcols, 1) is not null then
+      insert into athlete_medical (athlete_id) values (aid) on conflict do nothing;
+      perform import_write('athlete_medical', tcols, d || jsonb_build_object('athlete_id', aid), aid, false);
+    end if;
     if c.exc is not null then
       update group_exceptions set active = false where athlete_id = aid and active;
       insert into group_exceptions (athlete_id, kind, target_group_id, reason)
