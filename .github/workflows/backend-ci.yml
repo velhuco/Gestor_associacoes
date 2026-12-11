@@ -21,6 +21,8 @@ jobs:
         run: |
           if ls supabase/functions/*/ >/dev/null 2>&1; then
             supabase functions serve > /tmp/functions.log 2>&1 &
-            sleep 5
-            deno test -A supabase/functions
+            for i in $(seq 1 30); do grep -q "Serving functions" /tmp/functions.log && break; sleep 2; done
+            eval "$(supabase status -o env)"
+            export API_URL ANON_KEY SERVICE_ROLE_KEY
+            deno test -A supabase/functions || { cat /tmp/functions.log; exit 1; }
           fi

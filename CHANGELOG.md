@@ -2,6 +2,14 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## Sprint 9 — 2026-12-11 — coach accounts (`admin-users` Edge Function)
+- `admin-users` function: create / disable / enable / reset_password; admin with TOTP (aal2) only; temp password ≥ 10 chars; no email sent.
+- Disable bans the account and revokes all sessions (refresh tokens stop working).
+- Fix: profile role now follows `app_metadata.role` set after sign-up (GoTrue writes it after insert) — before, an admin created through the API became a coach.
+- `log_event` records the acting admin for service-role calls.
+- Tests: 7 Deno integration tests (TOTP enrolment in-test) + 4 pgTAP (126 pgTAP total). CI waits for the functions server and exports keys.
+- Local note: in this sandbox the Edge runtime needs the proxy CA (`supabase/functions/.env.local`, gitignored).
+
 ## 2026-12-11 · Sprint 8: history import
 - Import of past **test results**, **race results**, **attendance** and **assessments**, each with a dry run and an all-or-nothing commit.
 - Rows find their athlete by FTP licence or name + date of birth (same accent-proof matching); unknown athletes are errors.
