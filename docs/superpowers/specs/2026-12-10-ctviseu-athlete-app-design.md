@@ -13,7 +13,7 @@ Success looks like: every athlete is in the system (bulk-imported, not retyped),
 1. **3 coaches, 4 groups.** Iniciação 1 and Iniciação 2 share one coach; Formação and Formação Avançada each have their own.
 2. **Biometric authentication** in the mobile app.
 3. **Backend dump to Excel.**
-4. **Android app delivered as an APK.**
+4. **Android app delivered as an APK.** *Revised 2026-12-11 (user): **iPhone and Android** from the same Flutter code. iOS needs an Apple Developer account (€99/year, in the club's name at go-live), builds on macOS cloud runners, and distribution through TestFlight / App Store (Apple doesn't allow APK-style sideloading).*
 5. **Web admin panel on Vercel**, alongside the app.
 6. **Import of existing athletes** (bulk).
 7. **History of each athlete's capability and performance**, with tests defined by the coaches.
@@ -66,7 +66,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 ```
 
 - **Supabase** is the single source of truth. All access rules live in the database (RLS), not in app code, so both clients get the same protection.
-- **Mobile app**: Flutter, Android target, `supabase_flutter`, `local_auth`, `flutter_secure_storage`.
+- **Mobile app**: Flutter, Android **and iOS** targets (Face ID / Touch ID via `local_auth` on iPhone), `supabase_flutter`, `local_auth`, `flutter_secure_storage`.
 - **Web admin**: Next.js (App Router) on Vercel, `@supabase/ssr`. Admin-only.
 - **Excel**: generated server-side in an Edge Function (SheetJS / `exceljs`), so the output is identical whether triggered from web, app or schedule.
 

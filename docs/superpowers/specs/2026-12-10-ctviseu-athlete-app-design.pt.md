@@ -13,7 +13,7 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 1. **3 treinadores, 4 grupos.** Cada treinador gere o seu grupo (ou grupos).
 2. **Acesso por biometria** (impressão digital ou rosto) na aplicação.
 3. **Exportação de todos os dados para Excel.**
-4. **Aplicação Android** (ficheiro APK).
+4. **Aplicação para Android e iPhone** (mesma aplicação). No Android é instalada por ficheiro APK. No iPhone é distribuída pela Apple (TestFlight e depois App Store), o que exige uma conta Apple Developer em nome do clube (cerca de 99 €/ano).
 5. **Painel web de administração.**
 6. **Importação dos atletas e do histórico existentes.**
 7. **Histórico de capacidade e performance de cada atleta**, com testes definidos pelos treinadores.
@@ -26,7 +26,7 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
  Painel web (direção do clube)   ─┘     (Supabase, alojada na UE)
 ```
 
-- **Aplicação Android**: para os treinadores, no dia a dia.
+- **Aplicação Android e iPhone**: para os treinadores, no dia a dia (desbloqueio por impressão digital, Face ID ou Touch ID).
 - **Painel web**: para a direção. Aberto no computador, é onde se importam e exportam dados e se gerem treinadores e grupos.
 - **Base de dados**: uma só, alojada na UE. As regras de quem vê o quê estão na própria base de dados, não apenas na aplicação.
 

@@ -137,7 +137,9 @@ export async function loadExportData(c: SupabaseClient, scope: Scope, ownGroupId
       // import columns first (re-importable), then the calculated indices (ignored on import)
       name: "Medições",
       columns: [...bodyCols, ...cols(["imc", "IMC", "number"], ["indice_cormico", "Índice córmico", "number"],
-        ["indice_esquelico", "Índice esquélico", "number"], ["perna_altura", "Perna/Altura", "number"], ["alavanca", "Alavanca", "number"])],
+        ["indice_esquelico", "Índice esquélico", "number"], ["perna_altura", "Perna/Altura", "number"], ["alavanca", "Alavanca", "number"],
+        ["imc_z", "IMC z-score (OMS)", "number"], ["imc_categoria", "Categoria IMC (OMS)"],
+        ["maturity_offset", "Anos até/desde o PHV", "number"], ["age_at_phv", "Idade estimada no PHV", "number"])],
       rows: body.filter(inScope).map((r) => ({ ...ref(r.athlete_id), ...r, alavanca_manual: r.alavanca_manual })),
     },
   ];

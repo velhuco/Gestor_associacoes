@@ -2,6 +2,18 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 17: WHO IMC categories and PHV
+- **IMC for children uses the WHO Growth Reference 2007 (5–19 years).** The official L, M, S tables (168 months × 2 sexes) are stored in `who_bmi_lms`.
+  - `bmi_zscore()` calculates the z-score, using the WHO adjustment beyond ±3 SD. It reproduces the WHO table's own SD lines exactly.
+  - `bmi_category_who()`: Magreza acentuada (< −3), Magreza (< −2), Normal, Excesso de peso (> +1), Obesidade (> +2).
+  - Adults (over 19) get no category.
+- **PHV (growth spurt):** `maturity_offset()` uses Moore et al. (2015), as published in Koziel & Malina (2018).
+  - Boys use sitting height, girls use height. The result is how many years the athlete is from their growth spurt, and the estimated age at PHV.
+  - It is an estimate (about ±0.5 years, less reliable for early or late maturers). It is only calculated from 8 to 18 years (boys) and 8 to 16 (girls).
+- The measurements view and the Excel "Medições" sheet now include the IMC z-score, the WHO category, the years from PHV and the estimated age at PHV.
+- Docs: the app is now **iPhone and Android** (same Flutter code; Apple Developer account, TestFlight/App Store).
+- Tests: 14 new pgTAP tests (184 in total); 18 Deno tests pass; lint is clean.
+
 ## 2026-12-11 · Fix: security workflow was red on every run
 - OSV-Scanner referenced an action version that doesn't exist (`@v2`). It is now pinned to v2.7.1, and `--allow-no-lockfiles` is added because the Deno code has no lockfile yet.
 - Semgrep blocked on 11 findings in our own CI setup:
