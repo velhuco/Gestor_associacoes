@@ -261,6 +261,7 @@ Import runs in order: **athletes → attendance → race results → test result
 - Idle pause: a pg_cron job inside the database probably does not count as activity, so a **Vercel Cron job pings the Supabase API daily** *(Claude's call)*.
 - Backups: the free tier has no automatic database backups, so a **weekly GitHub Actions `pg_dump`** goes to private storage alongside the Excel dump *(Claude's call)*.
 - Email: no club domain, so the system sends no email in v1 (temporary passwords set by the admin, dumps downloaded from the panel). If the club gets a domain later, invites and dump emails can be added with a custom SMTP provider.
+- SMS: no phone-number sign-in and no SMS gateway (decided 2026-12-11). Sign-in stays email + password, with biometric unlock on the phone and TOTP for the admin; nothing is sent by SMS.
 - Coaches' Android versions: target Android 8.0+ (API 26).
 - Portuguese (pt-PT) UI; code and docs in English.
 
