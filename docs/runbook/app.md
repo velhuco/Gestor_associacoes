@@ -34,6 +34,22 @@ eval "$(npx supabase status -o env | sed 's/^/export /')"
 SUPABASE_URL=$API_URL SUPABASE_ANON_KEY=$ANON_KEY SUPABASE_SERVICE_KEY=$SERVICE_ROLE_KEY flutter test test/integration
 ```
 
+The export part of `alerts_export_flow_test.dart` needs the Edge Functions served
+(`npx supabase functions serve`, see `backend.md`); without them it marks itself skipped.
+
+## New version banner (Android)
+
+After sharing a new APK, set both rows of `app_config` (as admin, or in the SQL editor):
+
+```sql
+update app_config set value = '1.2.0' where key = 'latest_app_version';       -- pubspec version, without +build
+update app_config set value = 'https://…/gestor-atletas-1.2.0.apk' where key = 'apk_url';  -- http(s) link
+```
+
+Phones running an older version (numeric comparison, so 1.10.0 > 1.9.0) show "Nova versão disponível" with a
+"Descarregar" link. The banner stays hidden while `latest_app_version` is `0.0.0`, when `apk_url` is not an http(s)
+link, when the read fails, and on iPhones (they update through TestFlight / App Store).
+
 ## Sign-in and the biometric lock
 
 - First sign-in uses email and the temporary password from the admin, then forces a new one (10 characters or more).
