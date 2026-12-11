@@ -24,7 +24,10 @@ test('dashboard shows a card per active group and an expired licence linking to 
   await enrolTotp(page);
   await expect(page.getByRole('heading', { name: 'Painel' })).toBeVisible();
 
-  await expect(page.getByTestId('group-card')).toHaveCount(groups!.length);
+  // Each active group has its card (other tests may add groups meanwhile, so no exact total).
+  for (const grp of groups!) {
+    await expect(page.getByTestId('group-card').filter({ hasText: grp.name }).first()).toBeVisible();
+  }
   const row = page.getByRole('row').filter({ hasText: last });
   await expect(row.getByText('Expirado', { exact: true })).toBeVisible();
   await expect(row.getByText('Licença FTP')).toBeVisible();
