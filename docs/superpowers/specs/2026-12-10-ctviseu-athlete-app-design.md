@@ -31,7 +31,7 @@ Everything else below is proposed by Claude and marked *(proposal)*. The club ca
 
 **Non-goals (v1)**
 - Athletes logging in themselves (coach/admin only in v1).
-- **Training timetable** (club decision 2026-12-10: not for now; may return in a later phase).
+- ~~Training timetable~~ *Revised 2026-12-11: now in phase 1 (club request), see §Training timetable.*
 - Training plan authoring and Strava/Garmin sync (planned for phase 3, see §13a), payments/membership fees, chat.
 - Google Play Store publication (APK sideload in v1; Play internal testing can come later).
 - iOS build (Flutter keeps it possible later, but not built or tested in v1).
@@ -155,7 +155,8 @@ Club feedback: groups would cause confusion at season transitions, and with only
   - consent: data-processing consent date, photo/image consent (yes/no), consent given by (self/guardian)
   - sport: swim/bike/run level (1–5 or text), equipment notes, general notes
   - audit: created/updated at/by
-- `sessions` — group, date/time, segment, duration, location, notes; created by the coach (no timetable in this version)
+- `training_slots` — weekly timetable: group, ISO weekday, start time, duration, segment, location, active, valid from/to *(added 2026-12-11)*
+- `sessions` — group, date/time, segment, duration, location, notes, `slot_id` + `slot_date` when generated from the timetable, `cancelled`; extra sessions are still created by the coach
 - `attendance` — session × athlete, status (present / absent / excused)
 - `tests` — name, segment, unit, better (lower/higher), description, target groups, created by, archived
 - `test_results` — test, athlete, date, value, notes, recorded by
@@ -173,7 +174,8 @@ Club feedback: groups would cause confusion at season transitions, and with only
 3. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
 4. **Performance**: record test results (single or batch for a group), record assessments, create tests; Performance tab on each profile; group comparison.
 5. **Add athlete** to an own group (group proposed from age, coach can choose another own group).
-6. **Attendance** *(phase 1)*: create today's session in two taps (group, segment; date/time prefilled), tick athletes present.
+6. **Attendance** *(phase 1)*: the app opens on **Semana** (this week's sessions from the timetable, today's on top); one tap opens today's session with the group listed, then tick athletes present. An extra session outside the timetable can still be created in two taps.
+7. **Training timetable** *(phase 1, added 2026-12-11)*: the admin (or the group's coach) keeps a weekly timetable per group (day, start–end, segment, location), seeded from the club letter. Every night the system creates the sessions of the next 14 days (idempotent; a cancelled session is never recreated). Coaches cancel a session (pool closed, race) or add an extra one; changing the timetable never touches past sessions. Holidays: cancel session by session for now (TD-9).
 7. **Race results** *(phase 2)*: add a result to an athlete.
 8. **Alerts**: list of expiring licences/medicals in my group.
 9. **Export my group(s)** to Excel (opens/shares the .xlsx).
@@ -295,7 +297,7 @@ Club idea for a later phase, **not designed or built now**. It gets its own desi
 11. **Club identity**: Triatlo Viseu / Associação Os Infantes de Viseu, from the club letter *(Claude's call, confirm)*.
 12. **Performance history** per athlete; tests defined by coaches (§9).
 13. **Phase 3 training planning** added to the roadmap only (§13a).
-14. **No training timetable for now** (§3 non-goals).
+14. ~~No training timetable for now~~ **Revised 2026-12-11: weekly timetable per group, sessions generated two weeks ahead** (club request).
 15. **Group mode configurable at backend level** (2026-12-11): Triatlo Viseu runs `open` mode; `by_group` stays available for other clubs (§6.0).
 16. **Attendance recording moves to phase 1** (2026-12-11).
 17. **Simple athlete profile**: the club sends its draft with tabs; fields are adjusted then (2026-12-11).

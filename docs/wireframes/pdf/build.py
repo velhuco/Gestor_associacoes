@@ -23,6 +23,9 @@ WEB = [
   [], ['"Cronometragem" são os resultados das provas, ou tempos medidos nos treinos?']),
  ('web-atleta-t5', 'Ficha do atleta · Testes', 'Melhores marcas e evolução nos testes do clube (natação, corrida, CMJ, SJ, assimetria) e avaliações de 1 a 5 por segmento.', [], []),
  ('web-atleta-t6', 'Ficha do atleta · Histórico', 'Quem alterou o quê e quando, nesta ficha.', [], []),
+ ('web-horario', 'Horário dos treinos', 'O horário semanal de cada grupo, tal como na carta do clube: dia, hora, segmento e local.',
+  ['Os treinos de cada semana são criados automaticamente, com duas semanas de antecedência.', 'Cancelar um treino (piscina fechada, prova) ou acrescentar um treino extra.', 'Mudar o horário a meio da época não apaga os treinos passados.'],
+  ['Férias (Natal, Páscoa): marcar um período "sem treinos", ou cancelar treino a treino?']),
  ('web-treinadores', 'Treinadores e grupos', 'O administrador cria as contas dos treinadores com uma palavra-passe temporária, que entrega em mão.',
   ['Grupos de treino e as respetivas idades.', 'Mostra o modo de desbloqueio (impressão digital / Face ID) e a versão da aplicação de cada treinador.'], ['Confirmar idades da Iniciação 2 (por agora 9–11 anos).']),
  ('web-importar-1-ficheiro', 'Importar · 1. Ficheiro', 'Carregar o ficheiro Excel do clube (lista de sócios, resultados, presenças, testes ou medições).', [], []),
@@ -45,13 +48,15 @@ APP = [
  ('app-login', 'Entrada', 'Email e palavra-passe dados pelo administrador.', [], []),
  ('app-mudar-password', 'Nova palavra-passe', 'Na primeira entrada o treinador escolhe a sua palavra-passe e ativa o desbloqueio por impressão digital ou Face ID.', [], []),
  ('app-bloqueio', 'Bloqueio', 'A aplicação bloqueia ao fim de 5 minutos sem uso e desbloqueia com impressão digital ou Face ID.', ['Protege os dados dos atletas se o telemóvel ficar esquecido.'], []),
+ ('app-semana', 'Semana (ecrã inicial)', 'Ao abrir a aplicação, o treinador vê os treinos da semana a partir do horário do clube, com os de hoje no topo.',
+  ['Um toque no treino abre as presenças, já com o grupo certo.', 'Treinos cancelados aparecem riscados, com o motivo.'], []),
  ('app-atletas', 'Atletas', 'Lista com pesquisa e filtro por grupo; o sinal ⚠ indica licença ou exame médico a expirar.', [], []),
  ('app-atleta-a1', 'Ficha · Assiduidade', 'A ficha segue o rascunho do clube, com os separadores Assiduidade, Dados biométricos, Cronometragem e Testes. Os contactos ficam em "Ficha e contactos", no topo.', ['Toque no número para ligar ao encarregado de educação.'], []),
  ('app-atleta-a2', 'Ficha · Dados biométricos', 'Medidas, índices calculados e gráficos de evolução. Nova medição diretamente no telemóvel.', ['IMC com categoria da OMS; estimativa do pico de crescimento (PHV).'], ['Fórmula da Alavanca a confirmar.']),
  ('app-atleta-a3', 'Ficha · Cronometragem', 'Resultados em prova, com parciais.', ['A introdução de novos resultados de provas está prevista para a fase 2.'], ['Resultados de provas, ou tempos de treino?']),
  ('app-atleta-a4', 'Ficha · Testes', 'Melhores marcas, gráficos de evolução e avaliações de 1 a 5.', [], []),
  ('app-testes-lote', 'Registo de testes em grupo', 'Escolher o teste e o grupo, e escrever os tempos ou marcas de todos os atletas de seguida.', ['Assinala novos recordes pessoais e valores com formato errado.'], []),
- ('app-presencas', 'Presenças do treino', 'Criar o treino de hoje e marcar cada atleta: Presente, Falta, Justificada ou Prova.', [], []),
+ ('app-presencas', 'Presenças do treino', 'O treino vem do horário: o treinador só marca cada atleta como Presente, Falta, Justificada ou Prova.', ['"Todos presentes" num toque, depois corrigir as exceções.', 'Um treino extra, fora do horário, também se pode criar aqui.'], []),
  ('app-alertas', 'Alertas', 'Licenças FTP e exames médicos expirados ou a expirar nos próximos 30 dias.', [], ['Notificações no telemóvel (push): são precisas?']),
  ('app-relatorio', 'Relatório do atleta', 'Relatório em PDF para partilhar com o atleta ou a família: medições, testes e assiduidade.', ['Não inclui NIF, morada, emails nem notas médicas.'], ['Este relatório é útil para o clube?']),
  ('app-exportar', 'Exportar e conta', 'Exportar para Excel a partir do telemóvel; dados da conta e terminar sessão.', [], []),
@@ -93,7 +98,8 @@ pages.append(f'''<section class="page"><header><span class="sec">Introdução</s
 <li><b>Cronometragem</b>: resultados de provas, ou tempos de treino?</li>
 <li>Importação com erros: <b>tudo ou nada</b>, ou gravar só as linhas certas?</li>
 <li>O <b>relatório PDF</b> do atleta e as <b>notificações no telemóvel</b> são úteis?</li>
-<li><b>Cor oficial</b> da aplicação: o verde do logótipo?</li></ol></div></div></div>
+<li><b>Cor oficial</b> da aplicação: o verde do logótipo?</li>
+<li><b>Férias</b>: período sem treinos no horário, ou cancelar treino a treino?</li></ol></div></div></div>
 {footer()}</section>''')
 
 def divider(n, title, sub):

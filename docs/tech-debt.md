@@ -15,6 +15,8 @@ Status: **open** until confirmed, then move to "Closed" with the date and who co
 | TD-6 | Wireframe assumptions (see `docs/wireframes/index.html`) | PDF report generated on device; setup code format; bulk actions on athlete list; "Cronometragem" = race results | Club review of the wireframes | `docs/wireframes/` |
 | TD-7 | Wireframe import option "exclude rows with errors and save the rest" | Not in the spec (spec: any error blocks the commit). Shown only in the wireframe | Decide before plan 2 | `docs/wireframes/web/importar-3-previsao.html` |
 | TD-8 | Brand colour | Config `primary_color` is `#4a9b2f`; logo green is `#98c43b` (used in wireframes) | Club picks one | `clubs/triatlo-viseu.json` |
+| TD-9 | Holidays / closures in the timetable | Coaches cancel sessions one by one (generation runs 14 days ahead, so Natal sessions appear around 10 December) | Club decides: "no-training period" feature, or keep per-session cancel | `training_slots`, `generate_sessions` |
+| TD-10 | Timetable group assignment for TD-1 | Club letter gives birth years: Iniciação 1 = 2018–2020, Iniciação 2 = 2017 + rest of Iniciação. This suggests Iniciação 2 is narrower than 9–11 | Club confirms age ranges (with TD-1) | `group_age_rules` |
 
 ## Closed
 

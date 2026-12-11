@@ -155,7 +155,7 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 
 ## 13. Fora do âmbito desta versão
 
-- Horário dos treinos (fica para mais tarde).
+- ~~Horário dos treinos (fica para mais tarde).~~ *Revisto a 11/12/2026: entra na fase 1, a pedido do clube.* Cada grupo tem o seu horário semanal (dia, hora, segmento, local), igual ao da carta do clube. Os treinos são criados automaticamente com duas semanas de antecedência; a aplicação abre no ecrã **Semana** e o treinador marca as presenças num treino já pronto. Um treino pode ser cancelado (não volta a ser criado) ou acrescentado fora do horário.
 - Acesso dos próprios atletas.
 - Planos de treino e ligação ao Strava ou Garmin (previstos para a Fase 3, ver abaixo), quotas e pagamentos, chat.
 - Publicação na Google Play Store e versão iPhone (possíveis mais tarde).

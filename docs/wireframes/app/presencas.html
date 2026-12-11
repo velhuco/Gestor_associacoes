@@ -5,12 +5,13 @@
 <p class="muted" style="text-align:center;margin:8px 0 0"><a href="../index.html">&larr; Índice dos wireframes</a></p>
 <div class="phone-wrap"><div class="phone">
   <div class="status"><span>9:41</span><span>Triatlo Viseu</span><span>▮▮▮ 100%</span></div>
-  <div class="bar"><a href="atletas.html">&larr;</a><b>Treino de hoje</b></div>
+  <div class="bar"><a href="semana.html">&larr;</a><b>Presenças</b></div>
   <div class="body">
-    <!-- Today's session attendance: session created in two taps, then a status per athlete
-         (present / absent / excused / race). -->
-    <div class="card" style="padding:8px"><div class="row"><b>Qui 11/12/2026 · 18:30</b><span class="spacer"></span><span class="btn small">Alterar</span></div>
-      <div class="grid g2"><div><label>Grupo</label><select><option>Formação</option></select></div><div><label>Segmento</label><select><option>Natação</option><option>Ciclismo</option><option>Corrida</option><option>Transições</option><option>Outro</option></select></div></div></div>
+    <!-- Attendance for a session created from the timetable (opened from Semana). An extra session
+         outside the timetable can still be created by hand. Status per athlete: present / absent / excused / race. -->
+    <div class="card" style="padding:10px 12px">
+      <span class="sg cor" style="margin:0 0 6px"><b>Qui 10/12 · 19:15–20:15 · Corrida</b>Formação · Pista de Atletismo</span>
+      <div class="row"><span class="chip">Do horário</span><span class="spacer"></span><span class="btn small">Alterar</span><span class="btn small">Cancelar treino</span></div></div>
     <div class="row"><span class="muted">P = presente · F = falta · J = justificada · Pr = prova</span><span class="spacer"></span><span class="btn small">Todos presentes</span></div>
     <div class="list-item"><div class="avatar" style="width:28px;height:28px"></div><div style="flex:1">Atleta Exemplo 3</div>
       <div class="seg" style="width:170px"><label><input type="radio" name="s1" checked><span>P</span></label><label><input type="radio" name="s1"><span>F</span></label><label><input type="radio" name="s1"><span>J</span></label><label><input type="radio" name="s1"><span>Pr</span></label></div></div>
@@ -30,8 +31,8 @@
     <div class="kv"><span>10/12 · Formação · Natação</span><span>11/12</span><span>08/12 · Formação · Corrida</span><span>10/12</span></div>
   </div>
   <div class="tabbar">
+    <a href="semana.html" class="on">Semana</a>
     <a href="atletas.html">Atletas</a>
-    <a href="presencas.html" class="on">Presenças</a>
     <a href="testes-lote.html">Testes</a>
     <a href="alertas.html">Alertas</a>
     <a href="exportar.html">Exportar</a>

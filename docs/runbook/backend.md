@@ -42,6 +42,13 @@ Commands run from the repository root. Never commit keys: pass them on the comma
   Expected and accepted: "pg_net in public" (cannot be moved) and "signed-in users can execute SECURITY DEFINER"
   (each RPC checks `is_admin()`/`is_staff()` inside).
 
+## Training timetable
+
+Each club's weekly timetable is data, not a migration. For Triatlo Viseu run `supabase/club/triatlo-viseu-timetable.sql`
+once (SQL editor or `psql`): it replaces the four groups' slots and generates the next 14 days. After that the
+`generate-sessions` cron job (03:15 UTC daily) keeps two weeks ahead. Check: `select count(*) from training_slots;` (16)
+and `select jobname from cron.job;` (`weekly-dump`, `generate-sessions`). Staging: loaded 2026-12-11 (16 slots, 32 sessions).
+
 ## Restore from backup
 
 1. Download `backups/db-YYYY-MM-DD.dump` (Studio → Storage, as admin).

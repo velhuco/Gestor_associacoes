@@ -2,6 +2,16 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 14: weekly training timetable
+
+- **Timetable per group** (`training_slots`: ISO weekday, start, duration, segment, location, validity window) with RLS (staff read, own-group write) and audit.
+- **Sessions generated from the timetable**: `generate_sessions(from, to)` (idempotent, Europe/Lisbon local time, skips inactive groups/slots, never recreates a cancelled session); nightly cron `generate-sessions` keeps 14 days ahead. `sessions` gain `slot_id`, `slot_date`, `cancelled`.
+- Triatlo Viseu timetable from the club letter in `supabase/club/triatlo-viseu-timetable.sql`; loaded on staging (16 slots, 32 sessions).
+- Spec revised (EN + PT): timetable moves into phase 1; app opens on **Semana**.
+- Wireframes: new web **Horário dos treinos** and app **Semana** screens; attendance opens on a timetable session; tab bar now Semana · Atletas · Testes · Alertas · Exportar. Client PDF rebuilt (40 pages).
+- Tests: `17_training_schedule.sql` (16 checks). pgTAP 210/210.
+- Tech debt: TD-9 holidays/closures, TD-10 birth years in the club letter vs age ranges.
+
 ## 2026-12-11 · Sprint 13: Triatlo Viseu staging installation, hardening, wireframes
 
 - Wireframes restyled to mid-fidelity in the club colours (dark-green web sidebar and app header, cards with depth, pill buttons, coloured status chips); client PDF rebuilt.

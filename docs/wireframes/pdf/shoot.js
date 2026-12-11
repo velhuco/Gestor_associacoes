@@ -3,9 +3,9 @@ const { chromium } = require('playwright');
 const path = require('path');
 const ROOT = '/home/user/gestor_associacoes/docs/wireframes';
 const OUT = '/tmp/claude-0/s/606473803832/scratchpad/pdfwf/shots';
-const web = ['login','login-totp','dashboard','atletas','atleta','treinadores','importar-1-ficheiro','importar-2-colunas',
+const web = ['login','login-totp','dashboard','atletas','atleta','horario','treinadores','importar-1-ficheiro','importar-2-colunas',
   'importar-3-previsao','importar-4-concluido','exportar','registo','definicoes','mudancas-grupo'];
-const app = ['setup','login','mudar-password','bloqueio','atletas','atleta','testes-lote','presencas','alertas','relatorio','exportar'];
+const app = ['setup','login','mudar-password','bloqueio','semana','atletas','atleta','testes-lote','presencas','alertas','relatorio','exportar'];
 (async () => {
   const b = await chromium.launch();
   const errors = [];
