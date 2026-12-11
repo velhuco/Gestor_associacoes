@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-11 · Sprint 2: core schema and access rules
+- Tables: groups, club settings (name, logo, colours, edition, group mode, default group), profiles, coach ↔ group links, athletes, athlete private data, athlete medical notes.
+- Access rules (RLS) in both group modes:
+  - `open` (Triatlo Viseu): every active coach reads and edits all athletes, including another group's; group changes allowed; athletes without a group go to the default group.
+  - `by_group`: coaches read all groups but edit only their own; NIF/address/emails and medical table hidden from other groups; only the admin changes an athlete's group.
+- Admin rights need two-factor (TOTP): an admin signed in with a password only is treated as a coach.
+- Only the vendor can change the edition (free/pro). Deleting athletes is admin-only. Anonymous access is refused.
+- 30 pgTAP tests.
+
 ## 2026-12-11 · Sprint 1: tooling
 - Supabase project initialised: signups disabled, TOTP MFA enabled.
 - First migration: extensions `pg_cron`, `pg_net`, `unaccent`, `btree_gist`.
