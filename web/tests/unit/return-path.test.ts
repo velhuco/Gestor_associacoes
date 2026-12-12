@@ -7,6 +7,9 @@ describe('safeReturnPath', () => {
   it('refuses an absolute URL', () => expect(safeReturnPath('https://evil.example/x')).toBe('/painel'));
   it('refuses a protocol-relative URL', () => expect(safeReturnPath('//evil.example')).toBe('/painel'));
   it('refuses a backslash trick', () => expect(safeReturnPath('/\\evil.example')).toBe('/painel'));
+  it('refuses a tab hidden between the slashes', () => expect(safeReturnPath('/\t/evil.example')).toBe('/painel'));
+  it('refuses a newline hidden between the slashes', () => expect(safeReturnPath('/\n/evil.example')).toBe('/painel'));
+  it('refuses a backslash after a tab', () => expect(safeReturnPath('/\t\\evil.example')).toBe('/painel'));
   it('refuses looping back to sign-in', () => expect(safeReturnPath('/entrar/totp')).toBe('/painel'));
 });
 

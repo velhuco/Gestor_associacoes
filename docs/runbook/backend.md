@@ -11,6 +11,7 @@ Commands run from the repository root. Never commit keys: pass them on the comma
    - optional `tests`: the club's standard tests (`name`, `segment`, `unit` = time | distance | reps | points | cm | percent, `better` = lower | higher). Only missing ones are created, and existing tests and their results are never changed.
    - optional `alavanca_formula`: `esquelico` (default), `perna_altura` or `manual`.
 2. **Project:** create a Supabase project named `<slug>` (region `eu-central-1`, free plan). Note the project ref, DB password, URL and service-role key.
+   - **Turn off public sign-up straight away:** Authentication → Sign In / Providers → "Allow new users to sign up" off. Accounts are only made by the admin (panel → Treinadores) or in the dashboard. The database also keeps any account without a role in `app_metadata` inactive, so it sees no athlete data, but sign-up left on still lets strangers create accounts and trigger emails.
 3. **Link and push the schema:**
    ```bash
    npx supabase link --project-ref <ref>

@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-12 · Security re-test: children's data
+
+- Fixed (critical): anyone could create an account with the public sign-up and get an active coach profile, which could read every athlete's details, private and medical data. New accounts are now inactive unless the admin gave them a role. Nobody had used it: staging held only the three admin accounts. Public sign-up must also be off in each club's Supabase settings (runbook, step 2).
+- Removed table-wide rights the app never needed (empty a table, add triggers) from signed-in users, and every table right from anonymous visitors, including for tables added later.
+- Fixed: the sign-in return link could be bent to another website with a hidden tab or line break ("/\t/site"). It now only ever returns to a panel page.
+- Checked and fine: anonymous access to tables, functions and files is refused; the panel sends its security headers and needs sign-in on every page; no member's data is in the code history or the test app.
+
 ## 2026-12-11 · Sprints W4–W9 and A13: the rest of the web panel, privacy fixes, release builds and QR setup
 
 - Athlete record in the panel (W4–W5): Dados pessoais with edit (refused if someone else changed the record first), Assiduidade, Dados biométricos, Cronometragem, Testes, Histórico. "Mudar de grupo…" with a reason, "Anonimizar…" unlocked only by typing the full name, "+ Novo atleta", and bulk move or deactivate from the list.
