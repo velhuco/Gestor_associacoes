@@ -7,6 +7,7 @@ One entry per sprint (8-minute time box). Newest first.
 - Fixed (critical): anyone could create an account with the public sign-up and get an active coach profile, which could read every athlete's details, private and medical data. New accounts are now inactive unless the admin gave them a role. Nobody had used it: staging held only the three admin accounts. Public sign-up must also be off in each club's Supabase settings (runbook, step 2).
 - Removed table-wide rights the app never needed (empty a table, add triggers) from signed-in users, and every table right from anonymous visitors, including for tables added later.
 - Fixed: the sign-in return link could be bent to another website with a hidden tab or line break ("/\t/site"). It now only ever returns to a panel page.
+- Fixed: an account without access could still write entries into the change log. Only active staff and the server functions can now.
 - Checked and fine: anonymous access to tables, functions and files is refused; the panel sends its security headers and needs sign-in on every page; no member's data is in the code history or the test app.
 
 ## 2026-12-11 · Sprints W4–W9 and A13: the rest of the web panel, privacy fixes, release builds and QR setup
