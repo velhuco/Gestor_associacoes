@@ -4,6 +4,8 @@ on:
     paths: ['web/**', 'supabase/**', '.github/workflows/web-ci.yml']
   pull_request:
     paths: ['web/**', 'supabase/**', '.github/workflows/web-ci.yml']
+permissions:
+  contents: read
 jobs:
   web:
     runs-on: ubuntu-latest
@@ -14,7 +16,7 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
       - uses: supabase/setup-cli@1dedf2c611547ede7232d26866dd3c56ab903bbb # v1.7.3
         with:
-          version: latest
+          version: 3.5.0
       - name: pnpm via corepack (no extra action)
         run: corepack enable && corepack install
       - run: pnpm install --frozen-lockfile

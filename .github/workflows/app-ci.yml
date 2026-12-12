@@ -7,6 +7,8 @@ on:
 env:
   FLUTTER_VERSION: 3.50.3
   FLUTTER_SHA256: 2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce
+permissions:
+  contents: read
 jobs:
   app:
     runs-on: ubuntu-latest

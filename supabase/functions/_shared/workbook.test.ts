@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import ExcelJS from "npm:exceljs@4.4.0";
 import { buildWorkbook } from "./workbook.ts";
 

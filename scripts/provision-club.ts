@@ -1,7 +1,7 @@
 // Sets up (or re-applies) one club installation from clubs/<slug>.json. Idempotent; uses the service role.
 // deno run -A scripts/provision-club.ts clubs/<slug>.json --url <SUPABASE_URL> --service-key <KEY> --temp-password <PW>
-import { createClient } from "npm:@supabase/supabase-js@2";
-import { parseArgs } from "jsr:@std/cli@1/parse-args";
+import { createClient } from "npm:@supabase/supabase-js@2.88.0";
+import { parseArgs } from "jsr:@std/cli@1.0.32/parse-args";
 
 export type ClubConfig = {
   club_name: string; slug: string; group_mode: "open" | "by_group"; edition: "free" | "pro"; primary_color?: string;

@@ -1,5 +1,5 @@
 // Gathers every club table into sheet specs. Uses whatever client it is given, so RLS still applies in user mode.
-import type { SupabaseClient } from "npm:@supabase/supabase-js@2";
+import type { SupabaseClient } from "npm:@supabase/supabase-js@2.88.0";
 import type { ColType, ExportData, SheetSpec } from "../_shared/workbook.ts";
 
 type Row = Record<string, any>;

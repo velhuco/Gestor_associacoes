@@ -1,4 +1,4 @@
-import { assert, assertEquals } from "jsr:@std/assert@1";
+import { assert, assertEquals } from "jsr:@std/assert@1.0.19";
 import { anon, elevate, fn, newUser, service } from "../_shared/test_env.ts";
 
 const svc = service();

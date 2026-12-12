@@ -8,6 +8,7 @@ One entry per sprint (8-minute time box). Newest first.
 - Removed table-wide rights the app never needed (empty a table, add triggers) from signed-in users, and every table right from anonymous visitors, including for tables added later.
 - Fixed: the sign-in return link could be bent to another website with a hidden tab or line break ("/\t/site"). It now only ever returns to a panel page.
 - Fixed: an account without access could still write entries into the change log. Only active staff and the server functions can now.
+- Supply chain: the server functions now use exact library versions with a lockfile (before, each deploy took the newest version); CI tools (Supabase CLI, Deno, Semgrep, pnpm) are pinned and checked; CI jobs can only read the repository; npm versions less than 7 days old are never installed.
 - Checked and fine: anonymous access to tables, functions and files is refused; the panel sends its security headers and needs sign-in on every page; no member's data is in the code history or the test app.
 
 ## 2026-12-11 · Sprints W4–W9 and A13: the rest of the web panel, privacy fixes, release builds and QR setup

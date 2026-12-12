@@ -1,5 +1,5 @@
-import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1";
-import { createClient } from "npm:@supabase/supabase-js@2";
+import { assert, assertEquals, assertStringIncludes } from "jsr:@std/assert@1.0.19";
+import { createClient } from "npm:@supabase/supabase-js@2.88.0";
 import { validate } from "./provision-club.ts";
 
 const URL = Deno.env.get("API_URL") ?? "http://127.0.0.1:54321";

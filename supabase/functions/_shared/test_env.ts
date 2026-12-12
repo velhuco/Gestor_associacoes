@@ -1,5 +1,5 @@
 // Shared helpers for Edge Function integration tests against the local stack (`npx supabase start`).
-import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2";
+import { createClient, SupabaseClient } from "npm:@supabase/supabase-js@2.88.0";
 
 const env = (k: string, fallback?: string) => Deno.env.get(k) ?? fallback ?? (() => { throw new Error(`env ${k}`); })();
 export const API_URL = env("API_URL", "http://127.0.0.1:54321");
