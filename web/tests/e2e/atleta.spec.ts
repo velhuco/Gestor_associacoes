@@ -104,6 +104,35 @@ test('personal data, attendance and biometrics tabs', async () => {
   await expect(row).toContainText('18,2');
 });
 
+test('a measurement can be added in the panel, with the same checks as the app', async () => {
+  await page.goto(`/atletas/${athleteId}?tab=biometricos`);
+  await page.getByRole('button', { name: '+ Nova medição' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Data').fill('2026-12-05');
+  await dialog.getByLabel('Altura (cm)').fill('110');
+  await dialog.getByLabel('Altura sentado 90º (cm)').fill('120');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog.getByText('Tem de ser menor que a altura')).toBeVisible();
+
+  await dialog.getByLabel('Peso (kg)').fill('43,5');
+  await dialog.getByLabel('Altura (cm)').fill('153');
+  await dialog.getByLabel('Altura sentado 90º (cm)').fill('79');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  const row = page.getByRole('row').filter({ hasText: '05/12/2026' });
+  await expect(row).toContainText('43,5');
+  await expect(row).toContainText('153,0');
+  await expect(row).toContainText('74,0'); // leg = height - sitting height
+  const { data } = await svc.from('body_measurements').select('weight_kg, height_cm, sitting_height_cm').eq('athlete_id', athleteId).eq('date', '2026-12-05').single();
+  expect(data).toEqual({ weight_kg: 43.5, height_cm: 153, sitting_height_cm: 79 });
+
+  await page.getByRole('button', { name: '+ Nova medição' }).click();
+  await dialog.getByLabel('Data').fill('2026-12-05');
+  await dialog.getByLabel('Peso (kg)').fill('44');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog.getByText('Já há uma medição neste dia.')).toBeVisible();
+});
+
 test('edit and save: the new phone survives a reload and shows in Histórico', async () => {
   await page.goto(`/atletas/${athleteId}`);
   await page.getByRole('link', { name: 'Editar' }).click();

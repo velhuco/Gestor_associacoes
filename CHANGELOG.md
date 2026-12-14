@@ -2,6 +2,10 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-14 · Measurements in the web panel
+
+- "Dados biométricos" in the panel now has "+ Nova medição": date, weight, height, sitting height at 90º and optional leg length (plus the lever when the club enters it by hand). Same checks as the phone app: limits, sitting height and leg below height, no future dates, one measurement per day. The lever is still calculated with the club's formula. Asked for by a coach during testing.
+
 ## 2026-12-14 · Fix: a member could not be put into a group
 
 - A club member outside the school ("Sem grupo (só sócio)") had no way into a group: the edit form refused "escola" without a group, and "Mudar de grupo…" only showed for school athletes. Their card now has "Pôr num grupo…"; choosing a group (with a reason, kept in the history) puts them in the school and they stay a member. Reported by the club during testing.

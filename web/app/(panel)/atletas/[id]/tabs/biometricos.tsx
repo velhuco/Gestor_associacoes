@@ -3,6 +3,7 @@ import { fmtDecimal } from '@/lib/athlete-format';
 import { ptDate } from '@/lib/format';
 import { createServerClient } from '@/lib/supabase/server';
 import s from '../page.module.css';
+import { NovaMedicao } from '../NovaMedicao';
 
 type M = {
   id: string; date: string; weight_kg: number | null; height_cm: number | null; sitting_height_cm: number | null;
@@ -19,11 +20,18 @@ export async function BiometricosTab({ id }: { id: string }) {
     .select('id, date, weight_kg, height_cm, sitting_height_cm, leg_length_effective, imc, imc_categoria, indice_cormico, indice_esquelico, alavanca, age_at_phv, notes')
     .eq('athlete_id', id).order('date', { ascending: false });
   if (error) return <p className="error">Não foi possível carregar os dados biométricos.</p>;
+  const { data: club } = await sb.from('club_settings').select('alavanca_formula').single();
+  const add = (
+    <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
+      <NovaMedicao athleteId={id} manualLever={club?.alavanca_formula === 'manual'} />
+    </div>
+  );
   const rows = (data ?? []) as M[];
-  if (!rows.length) return <p className="muted">Sem medições. Os treinadores registam-nas na aplicação.</p>;
+  if (!rows.length) return <>{add}<p className="muted">Sem medições. Registe aqui ou na aplicação do telemóvel.</p></>;
   const last = rows[0];
   return (
     <>
+      {add}
       <div className="grid g4">
         <Card className="statcard"><div className="muted">Peso ({ptDate(last.date)})</div><div className="stat">{fmtDecimal(last.weight_kg)} kg</div></Card>
         <Card className="statcard"><div className="muted">Altura</div><div className="stat">{fmtDecimal(last.height_cm)} cm</div></Card>

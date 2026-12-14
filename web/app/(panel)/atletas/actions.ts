@@ -4,6 +4,7 @@ import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
 import { getAdminContext } from '@/lib/auth';
 import { type AthletePatch, splitPatch, validatePatch } from '@/lib/athlete-patch';
+import { type MeasurementInput, lisbonToday, validateMeasurement } from '@/lib/measurement';
 import { createServerClient } from '@/lib/supabase/server';
 
 export type Result = { ok: true } | { ok: false; error: string };
@@ -133,4 +134,26 @@ export async function createAthlete(_prev: CreateState, form: FormData): Promise
   if (error || !data) return { error: dbError(error, 'Não foi possível criar a ficha.') };
   touched();
   redirect(`/atletas/${data.id}`);
+}
+
+export type MeasurementResult = { ok: true } | { ok: false; errors: Record<string, string> };
+
+/** "+ Nova medição" in Dados biométricos: same checks as the phone app; one measurement per athlete per day. */
+export async function addMeasurement(athleteId: string, m: MeasurementInput, notes: string): Promise<MeasurementResult> {
+  await getAdminContext();
+  if (!UUID.test(athleteId)) return { ok: false, errors: { form: 'Atleta desconhecido.' } };
+  const errors = validateMeasurement(m, lisbonToday());
+  if (Object.keys(errors).length) return { ok: false, errors };
+  const sb = await createServerClient();
+  const { error } = await sb.from('body_measurements').insert({
+    athlete_id: athleteId, date: m.date, weight_kg: m.weightKg, height_cm: m.heightCm,
+    sitting_height_cm: m.sittingHeightCm, leg_length_cm: m.legLengthCm, alavanca_manual: m.alavancaManual,
+    notes: notes.trim() || null,
+  });
+  if (error) {
+    if (error.code === '23505') return { ok: false, errors: { date: 'Já há uma medição neste dia.' } };
+    return { ok: false, errors: { form: dbError(error, 'Não foi possível guardar a medição.') } };
+  }
+  touched(athleteId);
+  return { ok: true };
 }
