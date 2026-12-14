@@ -173,6 +173,20 @@ test('move to another group needs a reason and is in the history', async () => {
   await expect(page.getByText(`Motivo: Pedido do treinador ${tag}`)).toBeVisible();
 });
 
+test('a member-only athlete can be put into a group (and so into the school)', async () => {
+  const id = await newAthlete({ first_name: 'Socio', last_name: `So${tag}`, date_of_birth: '1980-01-01', in_school: false, is_member: true });
+  await page.goto(`/atletas/${id}`);
+  await expect(page.getByTestId('athlete-group')).toHaveText('Sem grupo (só sócio)');
+  await page.getByRole('button', { name: 'Pôr num grupo…' }).click();
+  const dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Novo grupo').selectOption(groups[0].id);
+  await dialog.getByLabel('Motivo').fill(`Passa a treinar ${tag}`);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(page.getByTestId('athlete-group')).toHaveText(groups[0].name);
+  const { data } = await svc.from('athletes').select('group_id, in_school, is_member').eq('id', id).single();
+  expect(data).toEqual({ group_id: groups[0].id, in_school: true, is_member: true });
+});
+
 test('the list selects athletes for bulk deactivation and creates a new one', async () => {
   const a = await newAthlete({ first_name: 'Bulk', last_name: `Um${tag}`, group_id: groups[0].id });
   const b = await newAthlete({ first_name: 'Bulk', last_name: `Dois${tag}`, group_id: groups[0].id });

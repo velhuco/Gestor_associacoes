@@ -2,6 +2,10 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-14 · Fix: a member could not be put into a group
+
+- A club member outside the school ("Sem grupo (só sócio)") had no way into a group: the edit form refused "escola" without a group, and "Mudar de grupo…" only showed for school athletes. Their card now has "Pôr num grupo…"; choosing a group (with a reason, kept in the history) puts them in the school and they stay a member. Reported by the club during testing.
+
 ## 2026-12-12 · Security re-test: children's data
 
 - Fixed (critical): anyone could create an account with the public sign-up and get an active coach profile, which could read every athlete's details, private and medical data. New accounts are now inactive unless the admin gave them a role. Nobody had used it: staging held only the three admin accounts. Public sign-up must also be off in each club's Supabase settings (runbook, step 2).

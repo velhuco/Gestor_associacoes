@@ -82,7 +82,7 @@ export function DadosForm({ athlete, priv }: { athlete: Record<string, unknown> 
           ...sec.keys.map((k) => input(BY_KEY.get(k)!)),
         ])}
       </div>
-      <p className="muted">O grupo muda-se com “Mudar de grupo…” (fica registado o motivo). As notas médicas não se editam aqui.</p>
+      <p className="muted">O grupo muda-se com “Mudar de grupo…” ou, para um sócio sem grupo, “Pôr num grupo…” (fica registado o motivo). As notas médicas não se editam aqui.</p>
       {error && <p className="error" role="alert">{error}</p>}
       <div className={ui.actions} style={{ justifyContent: 'flex-start' }}>
         <button className={`${ui.btn} ${ui.primary}`} type="submit" disabled={pending}>{pending ? 'A guardar…' : 'Guardar'}</button>

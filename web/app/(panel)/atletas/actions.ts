@@ -13,7 +13,7 @@ const UUID = /^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/i;
 
 function dbError(e: { code?: string; message?: string } | null, fallback: string): string {
   if (!e) return fallback;
-  if (e.code === '23514' && e.message?.includes('athletes_school_needs_group')) return 'Um atleta da escola precisa de um grupo.';
+  if (e.code === '23514' && e.message?.includes('athletes_school_needs_group')) return 'Um atleta da escola precisa de um grupo. Para pôr um sócio na escola use “Pôr num grupo…”, no cartão Grupo.';
   if (e.code === '23505' && e.message?.includes('ftp_licence')) return 'Esta licença FTP já pertence a outro atleta.';
   if (e.code === '42501') return 'Sem permissão para esta alteração.';
   return fallback;

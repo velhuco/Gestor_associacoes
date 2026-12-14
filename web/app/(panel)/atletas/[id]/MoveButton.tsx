@@ -6,7 +6,10 @@ import { moveAthlete } from '../actions';
 import { Dialog } from '../_components/Dialog';
 import ui from '../_components/atletas.module.css';
 
+/** Moves an athlete to another group. For a member-only athlete (no group) it puts them in a group, and so in the school. */
 export function MoveButton({ id, currentGroupId, groups }: { id: string; currentGroupId: string | null; groups: { id: string; name: string }[] }) {
+  const joining = currentGroupId === null;
+  const label = joining ? 'Pôr num grupo…' : 'Mudar de grupo…';
   const [open, setOpen] = useState(false);
   const [group, setGroup] = useState('');
   const [reason, setReason] = useState('');
@@ -17,8 +20,9 @@ export function MoveButton({ id, currentGroupId, groups }: { id: string; current
 
   return (
     <>
-      <button type="button" className={`${ui.btn} ${ui.small}`} onClick={() => setOpen(true)}>Mudar de grupo…</button>
-      <Dialog open={open} title="Mudar de grupo" onClose={close}>
+      <button type="button" className={`${ui.btn} ${ui.small}`} onClick={() => setOpen(true)}>{label}</button>
+      <Dialog open={open} title={joining ? 'Pôr num grupo' : 'Mudar de grupo'} onClose={close}>
+        {joining && <p className="muted">Ao entrar num grupo passa a atleta da escola. Continua sócio.</p>}
         <form className={ui.form} onSubmit={(e) => {
           e.preventDefault();
           start(async () => {
@@ -38,7 +42,7 @@ export function MoveButton({ id, currentGroupId, groups }: { id: string; current
           {error && <p className="error" role="alert">{error}</p>}
           <div className={ui.actions}>
             <button type="button" className={ui.btn} onClick={close}>Cancelar</button>
-            <button type="submit" className={`${ui.btn} ${ui.primary}`} disabled={pending || !group || !reason.trim()}>Mudar</button>
+            <button type="submit" className={`${ui.btn} ${ui.primary}`} disabled={pending || !group || !reason.trim()}>{joining ? 'Guardar' : 'Mudar'}</button>
           </div>
         </form>
       </Dialog>

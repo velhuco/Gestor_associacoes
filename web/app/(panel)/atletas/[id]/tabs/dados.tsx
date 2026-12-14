@@ -84,9 +84,9 @@ export function DadosTab({ athlete: a, priv, groups, exception, editing, saved, 
         <Card>
           <h3>Grupo</h3>
           <KV rows={[['Grupo', <span key="g" data-testid="athlete-group">{a.in_school ? groupName(a.group_id) : 'Sem grupo (só sócio)'}</span>], ['Exceção', exc]]} />
-          {a.in_school && !anonymised && (
+          {!anonymised && (
             <div style={{ marginTop: 10 }}>
-              <MoveButton id={a.id} currentGroupId={a.group_id} groups={groups.filter((g) => g.active)} />
+              <MoveButton id={a.id} currentGroupId={a.in_school ? a.group_id : null} groups={groups.filter((g) => g.active)} />
             </div>
           )}
         </Card>
