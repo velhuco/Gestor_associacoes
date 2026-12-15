@@ -67,7 +67,7 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 
 - **Supabase** is the single source of truth. All access rules live in the database (RLS), not in app code, so both clients get the same protection.
 - **Mobile app**: Flutter, Android **and iOS** targets (Face ID / Touch ID via `local_auth` on iPhone), `supabase_flutter`, `local_auth`, `flutter_secure_storage`.
-- **Web admin**: Next.js (App Router) on Vercel, `@supabase/ssr`. Admin-only.
+- **Web panel**: Next.js (App Router) on Vercel, `@supabase/ssr`. Admins see everything; coaches (since 2026-12-15) see the athletes and the training schedule, with the same 2-step code.
 - **Excel**: generated server-side in an Edge Function (SheetJS / `exceljs`), so the output is identical whether triggered from web, app or schedule.
 
 ## 6. Roles and permissions

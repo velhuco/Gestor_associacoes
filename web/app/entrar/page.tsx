@@ -29,7 +29,7 @@ function SignIn() {
   return (
     <Card className={s.box}>
       <h1>Gestor de Atletas</h1>
-      <p className="muted">Painel do administrador do clube.</p>
+      <p className="muted">Painel do clube, para administradores e treinadores.</p>
       <form onSubmit={submit}>
         <Field label="Email" name="email" type="email" autoComplete="username" required />
         <Field label="Palavra-passe" name="password" type="password" autoComplete="current-password" required />

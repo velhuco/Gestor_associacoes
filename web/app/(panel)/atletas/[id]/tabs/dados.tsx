@@ -31,9 +31,9 @@ function KV({ rows }: { rows: [string, ReactNode][] }) {
   );
 }
 
-export function DadosTab({ athlete: a, priv, groups, exception, editing, saved, anonymised }: {
+export function DadosTab({ athlete: a, priv, groups, exception, editing, saved, anonymised, canMove }: {
   athlete: AthleteRecord; priv: Record<string, unknown> | null; groups: { id: string; name: string; active: boolean }[];
-  exception: GroupException | null; editing: boolean; saved: boolean; anonymised: boolean;
+  exception: GroupException | null; editing: boolean; saved: boolean; anonymised: boolean; canMove: boolean;
 }) {
   if (editing) return <DadosForm athlete={a} priv={priv ?? {}} />;
   const groupName = (id: string | null) => (id ? groups.find((g) => g.id === id)?.name ?? '—' : '—');
@@ -84,7 +84,7 @@ export function DadosTab({ athlete: a, priv, groups, exception, editing, saved, 
         <Card>
           <h3>Grupo</h3>
           <KV rows={[['Grupo', <span key="g" data-testid="athlete-group">{a.in_school ? groupName(a.group_id) : 'Sem grupo (só sócio)'}</span>], ['Exceção', exc]]} />
-          {!anonymised && (
+          {!anonymised && canMove && (
             <div style={{ marginTop: 10 }}>
               <MoveButton id={a.id} currentGroupId={a.in_school ? a.group_id : null} groups={groups.filter((g) => g.active)} />
             </div>

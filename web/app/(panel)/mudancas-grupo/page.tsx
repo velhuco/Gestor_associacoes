@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
+import { getAdminContext } from '@/lib/auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { SeasonChange } from './SeasonChange';
 import type { PreviewRow } from './plan';
@@ -8,6 +9,7 @@ import s from './mudancas.module.css';
 type SP = Record<string, string | string[] | undefined>;
 
 export default async function MudancasGrupoPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await getAdminContext();
   const sp = await searchParams;
   const wanted = Array.isArray(sp.epoca) ? sp.epoca[0] : sp.epoca;
   const sb = await createServerClient();

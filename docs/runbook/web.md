@@ -20,7 +20,11 @@ users with the local service-role key; it never reaches the app.
 
 1. Email + password (accounts are created by an admin; signups are off; no email is sent).
 2. First time: enrol an authenticator app from the QR code (or the text code). Later: the 6-digit code.
-3. Coaches who sign in on the web see "Sem acesso": the panel is admin-only.
+3. Coaches can use the panel too, with the same 2-step code. They see only **Atletas** and **Horário dos treinos**;
+   the admin pages (Painel, Treinadores e grupos, Importar, Exportar e cópias, Registo de alterações, Mudanças de grupo,
+   Definições do clube, Novo atleta) send them back to Atletas. In the athlete record they don't get Anonimizar,
+   Mudar de grupo or the Histórico tab. Every opening of medical notes is logged, admin or coach. A deactivated
+   account sees "Sem acesso".
 4. An expired session returns to the page the admin was on after signing in again.
 
 ## Deploy to Vercel (done by the owner of the Vercel account)

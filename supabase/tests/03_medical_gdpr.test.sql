@@ -12,14 +12,14 @@ select is((select count(*) from audit_log where action='medical_read'), 1::bigin
 select test_helpers.login_as(test_helpers.fx('c1'));
 select is(get_medical_notes(test_helpers.fx('a1')), 'asma', 'own coach reads notes');
 reset role;
-select is((select count(*) from audit_log where action='medical_read'), 1::bigint, 'own-group read not logged');
+select is((select count(*) from audit_log where action='medical_read'), 2::bigint, 'own-group read logged too');
 
--- open: nothing to log
+-- open mode: logged as well (every read is)
 select test_helpers.set_mode('open');
 select test_helpers.login_as(test_helpers.fx('c2'));
 select is(get_medical_notes(test_helpers.fx('a1')), 'asma', 'open mode read');
 reset role;
-select is((select count(*) from audit_log where action='medical_read'), 1::bigint, 'open mode read not logged');
+select is((select count(*) from audit_log where action='medical_read'), 3::bigint, 'open mode read logged');
 
 -- anonymisation
 select test_helpers.login_as(test_helpers.fx('c1'));

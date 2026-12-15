@@ -6,7 +6,7 @@ export default function Page() {
     <main className="center">
       <Card style={{ maxWidth: 420 }}>
         <h1>Sem acesso</h1>
-        <p>Este painel é só para administradores. Use a aplicação no telemóvel.</p>
+        <p>A sua conta não tem acesso ao painel. Fale com o administrador do clube.</p>
         <SignOutButton />
       </Card>
     </main>

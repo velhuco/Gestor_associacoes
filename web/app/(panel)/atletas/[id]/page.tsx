@@ -3,6 +3,7 @@ import { notFound } from 'next/navigation';
 import { escalaoFor, type Escalao } from '@/lib/escalao';
 import { athleteName, isAnonymised } from '@/lib/athlete-format';
 import { daysUntil, lisbonToday } from '@/lib/format';
+import { getStaffContext } from '@/lib/auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { AnonymiseButton } from './AnonymiseButton';
 import s from './page.module.css';
@@ -44,7 +45,11 @@ export default async function AtletaPage({ params, searchParams }: { params: Pro
   const { id } = await params;
   const sp = await searchParams;
   if (!/^[0-9a-f-]{36}$/i.test(id)) notFound();
-  const tab: TabKey = TABS.some((t) => t.key === one(sp.tab)) ? (one(sp.tab) as TabKey) : 'dados';
+  const { role } = await getStaffContext();
+  const admin = role === 'admin';
+  // The change log is read by admins only (RLS on audit_log), so coaches do not get the tab.
+  const tabs = admin ? TABS : TABS.filter((t) => t.key !== 'historico');
+  const tab: TabKey = tabs.some((t) => t.key === one(sp.tab)) ? (one(sp.tab) as TabKey) : 'dados';
 
   const sb = await createServerClient();
   const [athRes, privRes, groupsRes, excRes, escRes] = await Promise.all([
@@ -84,11 +89,11 @@ export default async function AtletaPage({ params, searchParams }: { params: Pro
         {expiryChip('Exame médico', a.medical_exam_expiry, today)}
         <span className="spacer" />
         {!anon && <Link className="btn" href={`/atletas/${id}?tab=dados&editar=1`}>Editar</Link>}
-        {!anon && <AnonymiseButton id={id} fullName={`${a.first_name} ${a.last_name}`} />}
+        {!anon && admin && <AnonymiseButton id={id} fullName={`${a.first_name} ${a.last_name}`} />}
       </div>
 
       <div className={s.tabs} role="tablist" aria-label="Separadores da ficha">
-        {TABS.map((t) => (
+        {tabs.map((t) => (
           <Link key={t.key} role="tab" aria-selected={t.key === tab} className={t.key === tab ? s.on : undefined}
             href={`/atletas/${id}?tab=${t.key}`}>{t.label}</Link>
         ))}
@@ -97,13 +102,13 @@ export default async function AtletaPage({ params, searchParams }: { params: Pro
       <section role="tabpanel" aria-label={TABS.find((t) => t.key === tab)!.label}>
         {tab === 'dados' && (
           <DadosTab athlete={a} priv={privRes.data ?? null} groups={groups} exception={(excRes.data ?? null) as GroupException | null}
-            editing={one(sp.editar) === '1' && !anon} saved={one(sp.guardado) === '1'} anonymised={anon} />
+            editing={one(sp.editar) === '1' && !anon} saved={one(sp.guardado) === '1'} anonymised={anon} canMove={admin} />
         )}
         {tab === 'assiduidade' && <AssiduidadeTab id={id} all={one(sp.epoca) === 'todas'} groupName={groupName} />}
         {tab === 'biometricos' && <BiometricosTab id={id} />}
         {tab === 'cronometragem' && <CronometragemTab id={id} />}
         {tab === 'testes' && <TestesTab id={id} />}
-        {tab === 'historico' && <HistoricoTab id={id} groupName={groupName} hideValues={anon} />}
+        {tab === 'historico' && admin && <HistoricoTab id={id} groupName={groupName} hideValues={anon} />}
       </section>
     </>
   );

@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { redirect } from 'next/navigation';
-import { getAdminContext } from '@/lib/auth';
+import { getAdminContext, getStaffContext } from '@/lib/auth';
 import { type AthletePatch, splitPatch, validatePatch } from '@/lib/athlete-patch';
 import { type MeasurementInput, lisbonToday, validateMeasurement } from '@/lib/measurement';
 import { createServerClient } from '@/lib/supabase/server';
@@ -31,7 +31,7 @@ function touched(id?: string) {
  * (the row trigger sets updated_at to now() whatever is sent).
  */
 export async function saveAthlete(id: string, patch: AthletePatch, expectedUpdatedAt: string): Promise<Result> {
-  await getAdminContext();
+  await getStaffContext();
   if (!UUID.test(id)) return { ok: false, error: 'Atleta desconhecido.' };
   const invalid = validatePatch(patch);
   if (invalid) return { ok: false, error: invalid };
@@ -52,9 +52,9 @@ export async function saveAthlete(id: string, patch: AthletePatch, expectedUpdat
   return { ok: true };
 }
 
-/** Medical notes go through get_medical_notes(), which logs every admin read in audit_log (migration 20261212000600). */
+/** Medical notes go through get_medical_notes(), which logs every read, admin or coach (migration 20261215000100). */
 export async function revealMedicalNotes(id: string): Promise<{ ok: true; notes: string | null } | { ok: false; error: string }> {
-  await getAdminContext();
+  await getStaffContext();
   if (!UUID.test(id)) return { ok: false, error: 'Atleta desconhecido.' };
   const sb = await createServerClient();
   const { data, error } = await sb.rpc('get_medical_notes', { p_athlete: id });
@@ -141,7 +141,7 @@ export type MeasurementResult = { ok: true } | { ok: false; errors: Record<strin
 /** "+ Nova medição" (id null) or "Corrigir" (id of the measurement) in Dados biométricos:
  *  same checks as the phone app; one measurement per athlete per day. */
 export async function saveMeasurement(athleteId: string, id: string | null, m: MeasurementInput, notes: string): Promise<MeasurementResult> {
-  await getAdminContext();
+  await getStaffContext();
   if (!UUID.test(athleteId) || (id !== null && !UUID.test(id))) return { ok: false, errors: { form: 'Medição desconhecida.' } };
   const errors = validateMeasurement(m, lisbonToday());
   if (Object.keys(errors).length) return { ok: false, errors };
@@ -163,7 +163,7 @@ export async function saveMeasurement(athleteId: string, id: string | null, m: M
 }
 
 export async function deleteMeasurement(athleteId: string, id: string): Promise<Result> {
-  await getAdminContext();
+  await getStaffContext();
   if (!UUID.test(athleteId) || !UUID.test(id)) return { ok: false, error: 'Medição desconhecida.' };
   const sb = await createServerClient();
   const { data, error } = await sb.from('body_measurements').delete().eq('id', id).eq('athlete_id', athleteId).select('id');

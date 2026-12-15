@@ -4,6 +4,7 @@ import { type AthleteRow, filterAthletes, parseFilters } from '@/lib/athletes-fi
 import { escalaoFor, type Escalao } from '@/lib/escalao';
 import { athleteName } from '@/lib/athlete-format';
 import { daysUntil, lisbonToday, ptDate } from '@/lib/format';
+import { getStaffContext } from '@/lib/auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { BulkBar, SelectAll } from './_components/BulkBar';
 
@@ -22,6 +23,8 @@ function Validity({ day, today }: { day: string | null; today: string }) {
 }
 
 export default async function AtletasPage({ searchParams }: { searchParams: Promise<Record<string, string | string[] | undefined>> }) {
+  const { role } = await getStaffContext();
+  const admin = role === 'admin';
   const f = parseFilters(await searchParams);
   const sb = await createServerClient();
   const [athRes, groupsRes, alertsRes, escRes] = await Promise.all([
@@ -45,9 +48,13 @@ export default async function AtletasPage({ searchParams }: { searchParams: Prom
       <div className="row">
         <h1>Atletas</h1>
         <span className="spacer" />
-        <Link className="btn" href="/importar">Importar</Link>
-        <Link className="btn" href="/exportar">Exportar</Link>
-        <Link className="btn primary" href="/atletas/novo">+ Novo atleta</Link>
+        {admin && (
+          <>
+            <Link className="btn" href="/importar">Importar</Link>
+            <Link className="btn" href="/exportar">Exportar</Link>
+            <Link className="btn primary" href="/atletas/novo">+ Novo atleta</Link>
+          </>
+        )}
       </div>
       {athRes.error && <p className="error">Não foi possível carregar os atletas. Recarregue a página.</p>}
 
@@ -90,12 +97,12 @@ export default async function AtletasPage({ searchParams }: { searchParams: Prom
       ) : (
         <table>
           <thead>
-            <tr><th><SelectAll /></th><th>Nome</th><th>Ano nasc.</th><th>Grupo</th><th>Escalão FTP</th><th>Sócio</th><th>Escola</th><th>Estado</th><th>Licença</th><th>Exame médico</th></tr>
+            <tr>{admin && <th><SelectAll /></th>}<th>Nome</th><th>Ano nasc.</th><th>Grupo</th><th>Escalão FTP</th><th>Sócio</th><th>Escola</th><th>Estado</th><th>Licença</th><th>Exame médico</th></tr>
           </thead>
           <tbody>
             {rows.map((a) => (
               <tr key={a.id}>
-                <td><input type="checkbox" name="ids" value={a.id} form="bulk" aria-label={`Selecionar ${athleteName(a)}`} /></td>
+                {admin && <td><input type="checkbox" name="ids" value={a.id} form="bulk" aria-label={`Selecionar ${athleteName(a)}`} /></td>}
                 <td><Link href={`/atletas/${a.id}`}>{athleteName(a)}</Link></td>
                 <td>{a.date_of_birth?.slice(0, 4) ?? '—'}</td>
                 <td>{a.group_id ? groupName.get(a.group_id) ?? '—' : '—'}</td>
@@ -110,7 +117,7 @@ export default async function AtletasPage({ searchParams }: { searchParams: Prom
           </tbody>
         </table>
       )}
-      <BulkBar shown={rows.length} total={all.length} groups={groups} />
+      {admin && <BulkBar shown={rows.length} total={all.length} groups={groups} />}
     </>
   );
 }

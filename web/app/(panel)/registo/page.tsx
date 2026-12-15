@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { Card } from '@/components/ui/Card';
 import { ptDateTime } from '@/lib/format';
+import { getAdminContext } from '@/lib/auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { ACTIONS, actionLabel, DAY, lisbonEndOfDay, lisbonStartOfDay, recordLabel, summarize } from './log';
 
@@ -11,6 +12,7 @@ type SP = Record<string, string | string[] | undefined>;
 const one = (v: string | string[] | undefined) => (Array.isArray(v) ? v[0] : v) ?? '';
 
 export default async function RegistoPage({ searchParams }: { searchParams: Promise<SP> }) {
+  await getAdminContext();
   const sp = await searchParams;
   const f = {
     pessoa: one(sp.pessoa), acao: one(sp.acao), de: one(sp.de), ate: one(sp.ate),

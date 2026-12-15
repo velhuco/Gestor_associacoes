@@ -1,6 +1,6 @@
 'use server';
 import { revalidatePath } from 'next/cache';
-import { getAdminContext } from '@/lib/auth';
+import { getStaffContext } from '@/lib/auth';
 import { lisbonToday } from '@/lib/format';
 import { addDays, END_BEFORE_START, lisbonToUtc, parseSlotInput, SEGMENT_KEYS, slotDuration, type SlotInput } from '@/lib/slots';
 import { createServerClient } from '@/lib/supabase/server';
@@ -33,7 +33,7 @@ async function dropUntouchedFutureSessions(sb: Awaited<ReturnType<typeof createS
 }
 
 export async function saveSlot(slot: SlotInput): Promise<ActionResult> {
-  await getAdminContext();
+  await getStaffContext();
   const parsed = parseSlotInput(slot);
   if (!parsed.ok) return { ok: false, message: parsed.error };
   const sb = await createServerClient();
@@ -56,7 +56,7 @@ export async function saveSlot(slot: SlotInput): Promise<ActionResult> {
 }
 
 export async function setSlotActive(id: string, active: boolean): Promise<ActionResult> {
-  await getAdminContext();
+  await getStaffContext();
   const sb = await createServerClient();
   const { error } = await sb.from('training_slots').update({ active }).eq('id', id);
   if (error) return { ok: false, message: FAILED };
@@ -66,7 +66,7 @@ export async function setSlotActive(id: string, active: boolean): Promise<Action
 }
 
 export async function generateSessions(from: string, to: string): Promise<ActionResult> {
-  await getAdminContext();
+  await getStaffContext();
   if (!DATE.test(from) || !DATE.test(to) || to < from || to > addDays(from, 92)) {
     return { ok: false, message: 'Intervalo inválido (até 92 dias).' };
   }
@@ -79,7 +79,7 @@ export async function generateSessions(from: string, to: string): Promise<Action
 }
 
 export async function cancelSession(id: string, reason: string): Promise<ActionResult> {
-  await getAdminContext();
+  await getStaffContext();
   const notes = reason.trim();
   if (!notes) return { ok: false, message: 'Indique o motivo do cancelamento.' };
   const sb = await createServerClient();
@@ -94,7 +94,7 @@ export type ExtraSessionInput = {
 };
 
 export async function addExtraSession(input: ExtraSessionInput): Promise<ActionResult> {
-  await getAdminContext();
+  await getStaffContext();
   if (!input.group_id) return { ok: false, message: 'Escolha o grupo.' };
   if (!DATE.test(input.date)) return { ok: false, message: 'Indique a data.' };
   const duration = slotDuration(input.start, input.end);

@@ -1,5 +1,6 @@
 import { Card } from '@/components/ui/Card';
 import { ptDateTime } from '@/lib/format';
+import { getAdminContext } from '@/lib/auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { ExportButtons } from './ExportButtons';
 import { humanSize, nextWeeklyDump } from './weekly';
@@ -7,6 +8,7 @@ import { humanSize, nextWeeklyDump } from './weekly';
 const KEEP = 12;
 
 export default async function ExportarPage() {
+  await getAdminContext();
   const sb = await createServerClient();
   const { data: files, error } = await sb.storage.from('exports')
     .list('weekly', { limit: 100, sortBy: { column: 'name', order: 'desc' } });

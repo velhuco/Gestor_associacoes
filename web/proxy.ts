@@ -1,5 +1,6 @@
 import { createServerClient } from '@supabase/ssr';
 import { NextResponse, type NextRequest } from 'next/server';
+import { canOpen, homeFor, panelRole } from '@/lib/access';
 import { returnTarget } from '@/lib/return-path';
 
 const PUBLIC = ['/entrar', '/sem-acesso'];
@@ -34,10 +35,11 @@ export async function proxy(req: NextRequest) {
   if (PUBLIC.includes(path)) return res;
 
   if (!user) return go('/entrar');
-  if (user.app_metadata?.role !== 'admin') return go('/sem-acesso', false);
+  const role = panelRole(user.app_metadata?.role);
+  if (!role) return go('/sem-acesso', false);
   const { data: aal } = await sb.auth.mfa.getAuthenticatorAssuranceLevel();
   if (aal?.currentLevel !== 'aal2') return go('/entrar/totp');
-  if (path === '/') return go('/painel', false);
+  if (path === '/' || !canOpen(role, path)) return go(homeFor(role), false);
   return res;
 }
 

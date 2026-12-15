@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-15 · Coaches in the web panel
+
+- Coaches can now sign in to the panel, with the same 2-step code as admins (asked by the club).
+- They see **Atletas** (list and record: data, attendance, measurements, timing, tests) and **Horário dos treinos**. What they can change is still decided by the database rules, the same as in the app.
+- Admin pages (Painel, Treinadores e grupos, Importar, Exportar e cópias, Registo de alterações, Mudanças de grupo, Definições do clube, Novo atleta) send a coach back to Atletas. This is checked in the proxy (`lib/access.ts`, an allow-list), again in each admin page and action, and by RLS.
+- Not shown to coaches: Anonimizar, Mudar de grupo, bulk actions and the Histórico tab (the change log is admin-only).
+- Medical notes stay behind "Ver notas médicas", and **every** opening is now logged, whoever reads them (migration `20261215000100`). Before, a coach reading their own group, or any group in open mode, was not logged.
+- Tests: unit `access.test.ts`; e2e `treinador.spec.ts`, and `auth.spec.ts` updated (a coach gets the 2-step step; a deactivated coach is refused); pgTAP `29_medical_read_always_logged` and `03_medical_gdpr` updated.
+
 ## 2026-12-15 · Correct or delete a measurement in the panel
 
 - Each row of "Dados biométricos" now has **Corrigir** (the same form as "+ Nova medição", filled in) and **Eliminar** (asks to confirm). Asked by a coach after a wrong row dated 01/01/2021.

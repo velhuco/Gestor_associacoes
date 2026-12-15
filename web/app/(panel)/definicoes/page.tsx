@@ -2,6 +2,7 @@ import QRCode from 'qrcode';
 import { Card } from '@/components/ui/Card';
 import { ptDate } from '@/lib/format';
 import { setupCode } from '@/lib/setup-code';
+import { getAdminContext } from '@/lib/auth';
 import { createServerClient } from '@/lib/supabase/server';
 import { AgeRulesForm } from './AgeRulesForm';
 import { SettingsForm } from './SettingsForm';
@@ -15,6 +16,7 @@ function parseRange(r: string | null): { min: number | null; max: number | null 
 }
 
 export default async function DefinicoesPage() {
+  await getAdminContext();
   const sb = await createServerClient();
   const [clubRes, groupsRes, rulesRes, seasonRes] = await Promise.all([
     sb.from('club_settings').select('club_name, primary_color, group_mode, default_group_id, alavanca_formula').single(),
