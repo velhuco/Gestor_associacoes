@@ -133,6 +133,30 @@ test('a measurement can be added in the panel, with the same checks as the app',
   await expect(dialog.getByText('Já há uma medição neste dia.')).toBeVisible();
 });
 
+test('a wrong measurement can be corrected or deleted in the panel', async () => {
+  const { data: m, error } = await svc.from('body_measurements')
+    .insert({ athlete_id: athleteId, date: '2021-01-01', weight_kg: 48, height_cm: 153 }).select('id').single();
+  if (error) throw error;
+  await page.goto(`/atletas/${athleteId}?tab=biometricos`);
+  const row = page.getByRole('row').filter({ hasText: '01/01/2021' });
+  await row.getByRole('button', { name: 'Corrigir' }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Peso (kg)')).toHaveValue('48');
+  await dialog.getByLabel('Data').fill('2026-11-20');
+  await dialog.getByLabel('Peso (kg)').fill('44');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  const fixed = page.getByRole('row').filter({ hasText: '20/11/2026' });
+  await expect(fixed).toContainText('44,0');
+  await expect(page.getByRole('row').filter({ hasText: '01/01/2021' })).toHaveCount(0);
+
+  await fixed.getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(page.getByRole('row').filter({ hasText: '20/11/2026' })).toHaveCount(0);
+  const { count } = await svc.from('body_measurements').select('id', { count: 'exact', head: true }).eq('id', m!.id);
+  expect(count).toBe(0);
+});
+
 test('edit and save: the new phone survives a reload and shows in Histórico', async () => {
   await page.goto(`/atletas/${athleteId}`);
   await page.getByRole('link', { name: 'Editar' }).click();

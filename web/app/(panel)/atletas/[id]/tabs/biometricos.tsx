@@ -3,10 +3,10 @@ import { fmtDecimal } from '@/lib/athlete-format';
 import { ptDate } from '@/lib/format';
 import { createServerClient } from '@/lib/supabase/server';
 import s from '../page.module.css';
-import { NovaMedicao } from '../NovaMedicao';
+import { EliminarMedicao, NovaMedicao } from '../NovaMedicao';
 
 type M = {
-  id: string; date: string; weight_kg: number | null; height_cm: number | null; sitting_height_cm: number | null;
+  id: string; date: string; weight_kg: number | null; height_cm: number | null; sitting_height_cm: number | null; leg_length_cm: number | null;
   leg_length_effective: number | null; imc: number | null; imc_categoria: string | null; indice_cormico: number | null;
   indice_esquelico: number | null; alavanca: number | null; age_at_phv: number | null; notes: string | null;
 };
@@ -17,13 +17,14 @@ const alavanca = (v: number | null) => fmtDecimal(v, v !== null && Math.abs(Numb
 export async function BiometricosTab({ id }: { id: string }) {
   const sb = await createServerClient();
   const { data, error } = await sb.from('v_body_measurements')
-    .select('id, date, weight_kg, height_cm, sitting_height_cm, leg_length_effective, imc, imc_categoria, indice_cormico, indice_esquelico, alavanca, age_at_phv, notes')
+    .select('id, date, weight_kg, height_cm, sitting_height_cm, leg_length_cm, leg_length_effective, imc, imc_categoria, indice_cormico, indice_esquelico, alavanca, age_at_phv, notes')
     .eq('athlete_id', id).order('date', { ascending: false });
   if (error) return <p className="error">Não foi possível carregar os dados biométricos.</p>;
   const { data: club } = await sb.from('club_settings').select('alavanca_formula').single();
+  const manualLever = club?.alavanca_formula === 'manual';
   const add = (
     <div style={{ display: 'flex', justifyContent: 'flex-end', marginBottom: 12 }}>
-      <NovaMedicao athleteId={id} manualLever={club?.alavanca_formula === 'manual'} />
+      <NovaMedicao athleteId={id} manualLever={manualLever} />
     </div>
   );
   const rows = (data ?? []) as M[];
@@ -41,7 +42,7 @@ export async function BiometricosTab({ id }: { id: string }) {
       <div className={s.tableWrap}>
         <table>
           <thead>
-            <tr><th>Data</th><th>Peso</th><th>Altura</th><th>Alt. sentado 90º</th><th>Perna</th><th>IMC</th><th>Categoria OMS</th><th>Í. córmico</th><th>Í. esquélico</th><th>Alavanca</th><th>Idade PHV</th></tr>
+            <tr><th>Data</th><th>Peso</th><th>Altura</th><th>Alt. sentado 90º</th><th>Perna</th><th>IMC</th><th>Categoria OMS</th><th>Í. córmico</th><th>Í. esquélico</th><th>Alavanca</th><th>Idade PHV</th><th aria-label="Ações"></th></tr>
           </thead>
           <tbody>
             {rows.map((m) => (
@@ -50,6 +51,13 @@ export async function BiometricosTab({ id }: { id: string }) {
                 <td>{fmtDecimal(m.sitting_height_cm)}</td><td>{fmtDecimal(m.leg_length_effective)}</td><td>{fmtDecimal(m.imc)}</td>
                 <td>{m.imc_categoria ?? '—'}</td><td>{fmtDecimal(m.indice_cormico)}</td><td>{fmtDecimal(m.indice_esquelico)}</td>
                 <td>{alavanca(m.alavanca)}</td><td>{fmtDecimal(m.age_at_phv)}</td>
+                <td><div style={{ display: 'flex', gap: 6 }}>
+                  <NovaMedicao athleteId={id} manualLever={manualLever} existing={{
+                    id: m.id, date: m.date, weightKg: m.weight_kg, heightCm: m.height_cm, sittingHeightCm: m.sitting_height_cm,
+                    legLengthCm: m.leg_length_cm, alavanca: manualLever ? m.alavanca : null, notes: m.notes,
+                  }} />
+                  <EliminarMedicao athleteId={id} id={m.id} label={ptDate(m.date)} />
+                </div></td>
               </tr>
             ))}
           </tbody>

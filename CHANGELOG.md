@@ -2,6 +2,12 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-15 · Correct or delete a measurement in the panel
+
+- Each row of "Dados biométricos" now has **Corrigir** (the same form as "+ Nova medição", filled in) and **Eliminar** (asks to confirm). Asked by a coach after a wrong row dated 01/01/2021.
+- Same checks as adding: ranges, no future date, one measurement per day. Both changes go to the audit history. Allowed to any coach in open mode (RLS `bm_write`), as before in the app.
+- e2e: "a wrong measurement can be corrected or deleted in the panel".
+
 ## 2026-12-15 · App 0.1.1: readable athlete tabs
 
 - Fixed: in the athlete record the tabs (Assiduidade, Biométricos, Cronometragem, Testes) were dark green on the dark green bar, so a coach could not find "Biométricos". They are now light on the bar (contrast checked by a test). Reported by a coach during testing.

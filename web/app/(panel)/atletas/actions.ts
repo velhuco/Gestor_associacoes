@@ -138,22 +138,37 @@ export async function createAthlete(_prev: CreateState, form: FormData): Promise
 
 export type MeasurementResult = { ok: true } | { ok: false; errors: Record<string, string> };
 
-/** "+ Nova medição" in Dados biométricos: same checks as the phone app; one measurement per athlete per day. */
-export async function addMeasurement(athleteId: string, m: MeasurementInput, notes: string): Promise<MeasurementResult> {
+/** "+ Nova medição" (id null) or "Corrigir" (id of the measurement) in Dados biométricos:
+ *  same checks as the phone app; one measurement per athlete per day. */
+export async function saveMeasurement(athleteId: string, id: string | null, m: MeasurementInput, notes: string): Promise<MeasurementResult> {
   await getAdminContext();
-  if (!UUID.test(athleteId)) return { ok: false, errors: { form: 'Atleta desconhecido.' } };
+  if (!UUID.test(athleteId) || (id !== null && !UUID.test(id))) return { ok: false, errors: { form: 'Medição desconhecida.' } };
   const errors = validateMeasurement(m, lisbonToday());
   if (Object.keys(errors).length) return { ok: false, errors };
   const sb = await createServerClient();
-  const { error } = await sb.from('body_measurements').insert({
-    athlete_id: athleteId, date: m.date, weight_kg: m.weightKg, height_cm: m.heightCm,
-    sitting_height_cm: m.sittingHeightCm, leg_length_cm: m.legLengthCm, alavanca_manual: m.alavancaManual,
-    notes: notes.trim() || null,
-  });
+  const values = {
+    date: m.date, weight_kg: m.weightKg, height_cm: m.heightCm, sitting_height_cm: m.sittingHeightCm,
+    leg_length_cm: m.legLengthCm, alavanca_manual: m.alavancaManual, notes: notes.trim() || null,
+  };
+  const { data, error } = id === null
+    ? await sb.from('body_measurements').insert({ athlete_id: athleteId, ...values }).select('id')
+    : await sb.from('body_measurements').update(values).eq('id', id).eq('athlete_id', athleteId).select('id');
   if (error) {
     if (error.code === '23505') return { ok: false, errors: { date: 'Já há uma medição neste dia.' } };
     return { ok: false, errors: { form: dbError(error, 'Não foi possível guardar a medição.') } };
   }
+  if (!data?.length) return { ok: false, errors: { form: 'Medição não encontrada (pode ter sido apagada).' } };
+  touched(athleteId);
+  return { ok: true };
+}
+
+export async function deleteMeasurement(athleteId: string, id: string): Promise<Result> {
+  await getAdminContext();
+  if (!UUID.test(athleteId) || !UUID.test(id)) return { ok: false, error: 'Medição desconhecida.' };
+  const sb = await createServerClient();
+  const { data, error } = await sb.from('body_measurements').delete().eq('id', id).eq('athlete_id', athleteId).select('id');
+  if (error) return { ok: false, error: dbError(error, 'Não foi possível eliminar a medição.') };
+  if (!data?.length) return { ok: false, error: 'Medição não encontrada (pode já ter sido apagada).' };
   touched(athleteId);
   return { ok: true };
 }
