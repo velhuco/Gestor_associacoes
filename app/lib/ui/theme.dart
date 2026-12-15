@@ -22,6 +22,9 @@ ThemeData appTheme({Color seed = Brand.accent}) {
     colorScheme: scheme,
     scaffoldBackgroundColor: Brand.bg,
     appBarTheme: const AppBarTheme(backgroundColor: Brand.accentDeep, foregroundColor: Colors.white, elevation: 0),
+    // Tabs sit on the dark green app bar (athlete record): light text, so every tab can be read and found.
+    tabBarTheme: const TabBarThemeData(labelColor: Colors.white, unselectedLabelColor: Color(0xFFD5E3BC),
+        indicatorColor: Colors.white, dividerColor: Colors.transparent),
     navigationBarTheme: const NavigationBarThemeData(backgroundColor: Colors.white, indicatorColor: Brand.accentLight),
     cardTheme: const CardThemeData(color: Colors.white, elevation: 1, margin: EdgeInsets.symmetric(vertical: 6),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.all(Radius.circular(14)))),

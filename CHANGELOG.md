@@ -2,6 +2,10 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-15 · App 0.1.1: readable athlete tabs
+
+- Fixed: in the athlete record the tabs (Assiduidade, Biométricos, Cronometragem, Testes) were dark green on the dark green bar, so a coach could not find "Biométricos". They are now light on the bar (contrast checked by a test). Reported by a coach during testing.
+
 ## 2026-12-14 · Measurements in the web panel
 
 - "Dados biométricos" in the panel now has "+ Nova medição": date, weight, height, sitting height at 90º and optional leg length (plus the lever when the club enters it by hand). Same checks as the phone app: limits, sitting height and leg below height, no future dates, one measurement per day. The lever is still calculated with the club's formula. Asked for by a coach during testing.
