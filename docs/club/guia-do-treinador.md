@@ -1,7 +1,22 @@
 # Guia do treinador · Gestor de Atletas
 
-Para os treinadores do Clube de Triatlo de Viseu. A instalação e a primeira utilização estão em
-[instalar-app.md](instalar-app.md). Este guia explica o dia a dia na aplicação Android e no painel web.
+Para os treinadores do Clube de Triatlo de Viseu: instalação, primeira utilização e dia a dia na aplicação
+Android e no painel web.
+
+## 0. Instalar e primeira utilização
+
+Precisa do seu email, da palavra-passe temporária que o administrador lhe entregou em mão e de impressão digital
+ou rosto registado no telemóvel. Se tem uma versão de teste instalada, desinstale-a primeiro (os dados estão no
+servidor, não se perdem).
+
+1. Abra no telemóvel o link da versão mais recente que o administrador lhe enviou (termina em `.apk`).
+2. Toque em **Transferir**, depois em **Abrir**. Se o Android pedir, autorize a instalação desta origem e toque em **Instalar**.
+3. Abra **Gestor de Atletas**, toque em **Ler código QR** e aponte a câmara ao QR que o administrador mostra
+   (em alternativa, cole o código de texto que começa por `GA1.`).
+4. Entre com o email e a palavra-passe temporária, escolha uma nova (pelo menos 10 caracteres) e confirme com a
+   impressão digital ou o rosto.
+
+Quando houver uma versão nova, a aplicação mostra **Nova versão disponível**: toque em **Descarregar** e instale por cima.
 
 ## 1. Abrir a aplicação
 
@@ -31,6 +46,7 @@ Toque numa sessão para marcar presenças.
 | **J** | Falta justificada |
 | **Pr** | Em prova |
 
+- Depois de marcar, toque em **Guardar presenças**.
 - **Todos presentes** marca o grupo inteiro; depois corrija só quem faltou.
 - O resumo em cima ("4 presentes · 1 falta…") atualiza-se enquanto marca.
 - **Sem rede na piscina:** as marcações ficam no telemóvel com **Por enviar (sem rede)** e são enviadas quando
