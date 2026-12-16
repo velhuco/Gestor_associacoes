@@ -27,6 +27,10 @@ production**. Its data is real (38 members, Helder's edits, attendance, measurem
 
 ## GitHub
 
+`SUPABASE_SERVICE_ROLE_KEY` may hold either the legacy `service_role` JWT or a new `sb_secret_…` key. The backup and
+release scripts send the key as both `apikey` and `Authorization: Bearer` with the same value, which Supabase accepts
+for the new keys (the gateway swaps in an internal JWT), so both work unchanged.
+
 - [ ] Actions variables: `PROD_PANEL_URL`, `PROD_SUPABASE_URL`, `PROD_SUPABASE_PUBLISHABLE_KEY`; run **uptime** once by hand.
 - [ ] Backups (backend runbook step 6): secrets `SUPABASE_DB_URL`, `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`,
       variable `BACKUP_ENABLED=true`; run **db-backup** once and check `backups/` has a dump.
