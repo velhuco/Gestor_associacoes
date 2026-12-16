@@ -45,7 +45,10 @@ void main() {
     await t.pumpAndSettle();
     await t.runAsync(() async {
       await t.tap(find.text('Gerar e partilhar .xlsx'));
-      await Future<void>.delayed(const Duration(milliseconds: 200));
+      // Wait for the real file write to finish instead of a fixed delay: slow CI runners need longer.
+      for (var i = 0; i < 100 && shared == null; i++) {
+        await Future<void>.delayed(const Duration(milliseconds: 50));
+      }
     });
     await t.pumpAndSettle();
     expect(src.requested, ['all']);
