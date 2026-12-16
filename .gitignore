@@ -21,3 +21,4 @@ supabase/functions/.env*
 
 # Temporary git worktrees of parallel Claude Code agents
 .claude/worktrees/
+__pycache__/
