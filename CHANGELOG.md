@@ -2,6 +2,15 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-16 · Go-live preparation (web + Android, target 18 Dec)
+
+- The former staging project is now production (free plan allows two projects). Its data is real and is kept.
+- Club decisions recorded and applied: Iniciação 2 is 9–11, alavanca entered by hand, logo green `#98c43b`, postcodes `xxxx-xxx` (unknown ones `3500-000`), holidays cancelled session by session for now.
+- Sessions: access tokens now last 15 minutes (was 1 hour), so a deactivated coach loses access sooner. The app and the panel renew them silently.
+- Dashboard: "Atenção a exportações" when someone exports more than 3 times in 24 hours or between 23:00 and 07:00 Lisbon, with a link to that person's change log. Unit tests in `export-alerts.test.ts`.
+- Free uptime check every 30 minutes (`uptime.yml`): panel, Supabase Auth, and that anonymous reads are still refused. It also keeps the free project from pausing.
+- Guides in pt-PT: `docs/club/guia-do-treinador.md` and `docs/club/guia-do-administrador.md`. Launch checklist: `docs/runbook/go-live.md`.
+
 ## 2026-12-15 · Coaches in the web panel
 
 - Coaches can now sign in to the panel, with the same 2-step code as admins (asked by the club).
