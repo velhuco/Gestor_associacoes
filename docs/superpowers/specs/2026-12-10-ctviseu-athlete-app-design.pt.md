@@ -13,7 +13,7 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 1. **3 treinadores, 4 grupos.** Cada treinador gere o seu grupo (ou grupos).
 2. **Acesso por biometria** (impressão digital ou rosto) na aplicação.
 3. **Exportação de todos os dados para Excel.**
-4. **Aplicação Android** (ficheiro APK).
+4. **Aplicação para Android e iPhone** (mesma aplicação). No Android é instalada por ficheiro APK. No iPhone é distribuída pela Apple (TestFlight e depois App Store), o que exige uma conta Apple Developer em nome do clube (cerca de 99 €/ano).
 5. **Painel web de administração.**
 6. **Importação dos atletas e do histórico existentes.**
 7. **Histórico de capacidade e performance de cada atleta**, com testes definidos pelos treinadores.
@@ -26,7 +26,7 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
  Painel web (direção do clube)   ─┘     (Supabase, alojada na UE)
 ```
 
-- **Aplicação Android**: para os treinadores, no dia a dia.
+- **Aplicação Android e iPhone**: para os treinadores, no dia a dia (desbloqueio por impressão digital, Face ID ou Touch ID).
 - **Painel web**: para a direção. Aberto no computador, é onde se importam e exportam dados e se gerem treinadores e grupos.
 - **Base de dados**: uma só, alojada na UE. As regras de quem vê o quê estão na própria base de dados, não apenas na aplicação.
 
@@ -39,6 +39,8 @@ O clube passa a ter um único sítio para guardar as fichas dos atletas, em vez 
 
 - **Todos os treinadores veem e alteram todos os atletas.** Com 3 treinadores, não faz sentido restringir.
 - Os **grupos** (Iniciação 1, Iniciação 2, Formação, Formação Avançada) servem apenas para **organizar e filtrar as listas**. Qualquer treinador pode mudar um atleta de grupo. Não há mudanças automáticas de grupo no fim da época.
+- **Época = ano civil (janeiro a dezembro).** A idade de cada atleta é a que completa nesse ano, como na FTP. Na importação, cada atleta da escola é colocado no grupo pela idade: **Iniciação 1 = 6–8 anos, Iniciação 2 = 9–11, Formação = 12–13, Formação Avançada = 14–19** (Iniciação 2 por confirmar). Depois, qualquer treinador pode mudar um atleta de grupo.
+- A lista do clube junta **sócios** (muitos adultos) e **atletas da escola**: cada pessoa pode ser sócio, atleta da escola, ou ambos. Só os atletas da escola têm grupo.
 - Ficam só para a direção: criar contas de treinadores, importar, exportar tudo, apagar ou anonimizar atletas e ver o registo de alterações.
 - *Nota técnica:* o sistema também tem um modo "por grupos" (cada treinador só altera os seus grupos, com mudanças de grupo por idade), pensado para outros clubes. Na Triatlo Viseu fica desligado.
 
@@ -153,7 +155,7 @@ O clube entrega **um ficheiro com todos os atletas e o histórico de presenças 
 
 ## 13. Fora do âmbito desta versão
 
-- Horário dos treinos (fica para mais tarde).
+- ~~Horário dos treinos (fica para mais tarde).~~ *Revisto a 11/12/2026: entra na fase 1, a pedido do clube.* Cada grupo tem o seu horário semanal (dia, hora, segmento, local), igual ao da carta do clube. Os treinos são criados automaticamente com duas semanas de antecedência; a aplicação abre no ecrã **Semana** e o treinador marca as presenças num treino já pronto. Um treino pode ser cancelado (não volta a ser criado) ou acrescentado fora do horário.
 - Acesso dos próprios atletas.
 - Planos de treino e ligação ao Strava ou Garmin (previstos para a Fase 3, ver abaixo), quotas e pagamentos, chat.
 - Publicação na Google Play Store e versão iPhone (possíveis mais tarde).

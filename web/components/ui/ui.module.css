@@ -1,0 +1,11 @@
+.btn { display: inline-flex; align-items: center; justify-content: center; gap: 6px; min-height: 40px; padding: 8px 18px; border: 1px solid var(--line); background: #fff; border-radius: 999px; cursor: pointer; font: inherit; font-weight: 600; color: var(--ink); }
+.btn:hover { border-color: var(--accent); }
+.btn:focus-visible { outline: 2px solid var(--accent-d); outline-offset: 2px; }
+.btn:disabled { opacity: .5; cursor: default; }
+.primary { background: var(--accent-d); border-color: var(--accent-d); color: #fff; box-shadow: 0 2px 6px rgba(111,154,31,.35); }
+.small { min-height: 30px; padding: 4px 11px; font-size: 12px; }
+.card { background: #fff; border: 1px solid var(--line); border-radius: var(--radius); padding: 16px 18px; margin-bottom: 14px; box-shadow: var(--shadow); }
+.field { margin-top: 12px; }
+.field label { display: block; font-size: 12px; font-weight: 600; color: var(--mid); margin-bottom: 4px; }
+.field input { width: 100%; padding: 9px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-size: 16px; background: #fbfcf9; }
+.field input:focus { outline: 2px solid var(--accent); background: #fff; }

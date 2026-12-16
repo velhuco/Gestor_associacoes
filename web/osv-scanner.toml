@@ -1,0 +1,97 @@
+# OSV-Scanner licence overrides for web/pnpm-lock.yaml (verified 2026-12-11).
+
+[[PackageOverrides]]
+name = "thirty-two"
+ecosystem = "npm"
+license.override = ["MIT"]
+reason = "LICENSE file is MIT; deps.dev reports UNKNOWN. Test-only (via otplib)."
+
+[[PackageOverrides]]
+name = "caniuse-lite"
+ecosystem = "npm"
+license.ignore = true
+reason = "CC-BY-4.0 browser-support data used at build time; attribution licence, no copyleft."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-darwin-arm64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-darwin-x64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-linux-arm"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-linux-arm64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-linux-ppc64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-linux-riscv64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-linux-s390x"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-linux-x64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-linuxmusl-arm64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-libvips-linuxmusl-x64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-wasm32"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-win32-arm64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-win32-ia32"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."
+
+[[PackageOverrides]]
+name = "@img/sharp-win32-x64"
+ecosystem = "npm"
+license.ignore = true
+reason = "LGPL-3.0 libvips binary, optional dependency of Next.js image optimisation; used unmodified and dynamically linked on the server, which LGPL permits."

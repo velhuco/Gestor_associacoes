@@ -13,7 +13,7 @@ Success looks like: every athlete is in the system (bulk-imported, not retyped),
 1. **3 coaches, 4 groups.** Iniciação 1 and Iniciação 2 share one coach; Formação and Formação Avançada each have their own.
 2. **Biometric authentication** in the mobile app.
 3. **Backend dump to Excel.**
-4. **Android app delivered as an APK.**
+4. **Android app delivered as an APK.** *Revised 2026-12-11 (user): **iPhone and Android** from the same Flutter code. iOS needs an Apple Developer account (€99/year, in the club's name at go-live), builds on macOS cloud runners, and distribution through TestFlight / App Store (Apple doesn't allow APK-style sideloading).*
 5. **Web admin panel on Vercel**, alongside the app.
 6. **Import of existing athletes** (bulk).
 7. **History of each athlete's capability and performance**, with tests defined by the coaches.
@@ -31,7 +31,7 @@ Everything else below is proposed by Claude and marked *(proposal)*. The club ca
 
 **Non-goals (v1)**
 - Athletes logging in themselves (coach/admin only in v1).
-- **Training timetable** (club decision 2026-12-10: not for now; may return in a later phase).
+- ~~Training timetable~~ *Revised 2026-12-11: now in phase 1 (club request), see §Training timetable.*
 - Training plan authoring and Strava/Garmin sync (planned for phase 3, see §13a), payments/membership fees, chat.
 - Google Play Store publication (APK sideload in v1; Play internal testing can come later).
 - iOS build (Flutter keeps it possible later, but not built or tested in v1).
@@ -66,8 +66,8 @@ The club chose A, and added Vercel for the admin panel and an import feature.
 ```
 
 - **Supabase** is the single source of truth. All access rules live in the database (RLS), not in app code, so both clients get the same protection.
-- **Mobile app**: Flutter, Android target, `supabase_flutter`, `local_auth`, `flutter_secure_storage`.
-- **Web admin**: Next.js (App Router) on Vercel, `@supabase/ssr`. Admin-only.
+- **Mobile app**: Flutter, Android **and iOS** targets (Face ID / Touch ID via `local_auth` on iPhone), `supabase_flutter`, `local_auth`, `flutter_secure_storage`.
+- **Web panel**: Next.js (App Router) on Vercel, `@supabase/ssr`. Admins see everything; coaches (since 2026-12-15) see the athletes and the training schedule, with the same 2-step code.
 - **Excel**: generated server-side in an Edge Function (SheetJS / `exceljs`), so the output is identical whether triggered from web, app or schedule.
 
 ## 6. Roles and permissions
@@ -104,10 +104,10 @@ Club feedback: groups would cause confusion at season transitions, and with only
 - Coaches and groups are **many-to-many** (`coach_groups`): the Iniciação coach has two groups; a group can have several coaches (e.g. an assistant later). "Own group" everywhere below means any group the coach is assigned to.
 - **Cross-group visibility** (club decision 2026-12-10): coaches can see athletes of the other groups but not change them. **Safety data is visible to every coach** (club decision 2026-12-10: sessions change and a coach may take another group's athletes): medical notes, emergency contact, and guardian name + phone. **Hidden from other groups' coaches** *(Claude's call, data minimisation: not needed to run a session)*: NIF, address, athlete and guardian emails. Those fields live in a separate `athlete_private` table with own-group + admin RLS.
 - When a coach opens the medical notes of an athlete outside their group, it is written to the audit log *(Claude's call: medical data is special-category under GDPR, so cross-group access should be traceable)*. The coach is not blocked or warned. Other groups' attendance and race results are visible read-only.
-- **Every athlete belongs to exactly one group** (club decision: there are no athletes without a group). `athletes.group_id` is NOT NULL; inactive athletes keep their group with status *inactive*. Joint sessions across groups are out of scope for v1.
+- **Every school athlete belongs to exactly one group** (club decision: there are no athletes without a group). *Revised 2026-12-11:* the club's list also holds **sócios** (members, often adults) who are not in the school; a person has the flags `is_member` and `in_school`, and `group_id` is required only when `in_school`; inactive athletes keep their group with status *inactive*. Joint sessions across groups are out of scope for v1.
 - **The 4 training groups** (club letter, 2026 season): **Iniciação 1** (Benjamins born 2018–2020), **Iniciação 2** (Benjamins born 2017 + the rest of the Iniciação age group), **Formação**, **Formação Avançada**. Group names are editable by the admin.
-- **Groups are defined by age, every group including Formação → Formação Avançada** (club decision). Each group has an **age rule: min/max age reached during the season's calendar year** (e.g. Iniciação 1 = ages 6–8). Rules are relative ages, not birth years, so they roll forward each season without editing. FTP escalões are also computed and shown on the profile for information, but group assignment uses the group age rules. *Pending from the club: the age ranges of Iniciação 2, Formação and Formação Avançada.*
-- **Season**: group changes happen at the end of the competitive season. The **season change date is configurable, default 1 September**
+- **Groups are defined by age, every group including Formação → Formação Avançada** (club decision). Each group has an **age rule: min/max age reached during the season's calendar year** (e.g. Iniciação 1 = ages 6–8). Rules are relative ages, not birth years, so they roll forward each season without editing. FTP escalões are also computed and shown on the profile for information, but group assignment uses the group age rules. **Triatlo Viseu ranges (club, 2026-12-11): Iniciação 1 = 6–8, Iniciação 2 = 9–11 (inferred to fill the gap, to confirm), Formação = 12–13, Formação Avançada = 14–19** (aligned with FTP Iniciados 12 and Juvenis 14).
+- **Season**: group changes happen at the end of the competitive season. The **season change date is configurable per club** (generic default 1 September). **Triatlo Viseu: the season is the calendar year, January–December** (club, 2026-12-11), so the change date is 1 January and the season name is the year (e.g. 2027); ages are the age reached on 31 December, as in the FTP.
 - **Exceptions** (club: some children aren't ready for their age group): the admin can set an exception on an athlete: **keep in current group** or **place in group X**, with a mandatory short reason. An exception stays in force until removed and overrides the age rule.
 - **Group changes are semi-automatic, started by the admin** (club offered either; Claude's call: semi-automatic, so no child is moved without the admin seeing it):
   1. From the season change date, the web dashboard shows "N athletes change group". The admin can also open the screen at any time.
@@ -155,7 +155,8 @@ Club feedback: groups would cause confusion at season transitions, and with only
   - consent: data-processing consent date, photo/image consent (yes/no), consent given by (self/guardian)
   - sport: swim/bike/run level (1–5 or text), equipment notes, general notes
   - audit: created/updated at/by
-- `sessions` — group, date/time, segment, duration, location, notes; created by the coach (no timetable in this version)
+- `training_slots` — weekly timetable: group, ISO weekday, start time, duration, segment, location, active, valid from/to *(added 2026-12-11)*
+- `sessions` — group, date/time, segment, duration, location, notes, `slot_id` + `slot_date` when generated from the timetable, `cancelled`; extra sessions are still created by the coach
 - `attendance` — session × athlete, status (present / absent / excused)
 - `tests` — name, segment, unit, better (lower/higher), description, target groups, created by, archived
 - `test_results` — test, athlete, date, value, notes, recorded by
@@ -173,7 +174,8 @@ Club feedback: groups would cause confusion at season transitions, and with only
 3. **Athlete profile**: view/edit all fields; tap-to-call athlete, guardian and emergency contact.
 4. **Performance**: record test results (single or batch for a group), record assessments, create tests; Performance tab on each profile; group comparison.
 5. **Add athlete** to an own group (group proposed from age, coach can choose another own group).
-6. **Attendance** *(phase 1)*: create today's session in two taps (group, segment; date/time prefilled), tick athletes present.
+6. **Attendance** *(phase 1)*: the app opens on **Semana** (this week's sessions from the timetable, today's on top); one tap opens today's session with the group listed, then tick athletes present. An extra session outside the timetable can still be created in two taps.
+7. **Training timetable** *(phase 1, added 2026-12-11)*: the admin (or the group's coach) keeps a weekly timetable per group (day, start–end, segment, location), seeded from the club letter. Every night the system creates the sessions of the next 14 days (idempotent; a cancelled session is never recreated). Coaches cancel a session (pool closed, race) or add an extra one; changing the timetable never touches past sessions. Holidays: cancel session by session for now (TD-9).
 7. **Race results** *(phase 2)*: add a result to an athlete.
 8. **Alerts**: list of expiring licences/medicals in my group.
 9. **Export my group(s)** to Excel (opens/shares the .xlsx).
@@ -259,10 +261,13 @@ Import runs in order: **athletes → attendance → race results → test result
 - Idle pause: a pg_cron job inside the database probably does not count as activity, so a **Vercel Cron job pings the Supabase API daily** *(Claude's call)*.
 - Backups: the free tier has no automatic database backups, so a **weekly GitHub Actions `pg_dump`** goes to private storage alongside the Excel dump *(Claude's call)*.
 - Email: no club domain, so the system sends no email in v1 (temporary passwords set by the admin, dumps downloaded from the panel). If the club gets a domain later, invites and dump emails can be added with a custom SMTP provider.
+- SMS: no phone-number sign-in and no SMS gateway (decided 2026-12-11). Sign-in stays email + password, with biometric unlock on the phone and TOTP for the admin; nothing is sent by SMS.
 - Coaches' Android versions: target Android 8.0+ (API 26).
 - Portuguese (pt-PT) UI; code and docs in English.
 
 ## 13a. Roadmap: phase 3, training planning (TrainingPeaks-like)
+
+- **Athlete dashboard** *(requested 2026-12-11, next phase)*: each athlete, or the guardian for a minor, opens their own page: attendance, measurements and growth curve, test bests with charts, race results and the week's plan. Same backend and RLS, with an `athlete`/`guardian` role limited to their own rows. To be designed with the club (brainstorm) after go-live.
 Club idea for a later phase, **not designed or built now**. It gets its own design round when its turn comes. Outline only:
 - **Workout builder**: coaches create structured workouts (warm-up / sets / cool-down, by time, distance, pace, HR or RPE) and a workout library.
 - **Training calendar** per group and per athlete: drag workouts onto days; group plans with individual tweaks.
@@ -295,7 +300,7 @@ Club idea for a later phase, **not designed or built now**. It gets its own desi
 11. **Club identity**: Triatlo Viseu / Associação Os Infantes de Viseu, from the club letter *(Claude's call, confirm)*.
 12. **Performance history** per athlete; tests defined by coaches (§9).
 13. **Phase 3 training planning** added to the roadmap only (§13a).
-14. **No training timetable for now** (§3 non-goals).
+14. ~~No training timetable for now~~ **Revised 2026-12-11: weekly timetable per group, sessions generated two weeks ahead** (club request).
 15. **Group mode configurable at backend level** (2026-12-11): Triatlo Viseu runs `open` mode; `by_group` stays available for other clubs (§6.0).
 16. **Attendance recording moves to phase 1** (2026-12-11).
 17. **Simple athlete profile**: the club sends its draft with tabs; fields are adjusted then (2026-12-11).

@@ -1,0 +1,21 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Verificação em dois passos · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body>
+<!-- Web admin login, step 2 of 2: TOTP code (Supabase MFA). First login shows enrolment QR instead. -->
+<div class="center">
+  <div class="card">
+    <h1>Verificação em dois passos</h1>
+    <p>Introduza o código de 6 dígitos da sua aplicação de autenticação.</p>
+    <div class="row" style="gap:6px">
+      <input maxlength="1" value="1" style="width:40px;text-align:center"><input maxlength="1" value="2" style="width:40px;text-align:center"><input maxlength="1" value="3" style="width:40px;text-align:center">
+      <input maxlength="1" style="width:40px;text-align:center"><input maxlength="1" style="width:40px;text-align:center"><input maxlength="1" style="width:40px;text-align:center">
+    </div>
+    <p class="row"><a class="btn primary" href="dashboard.html">Verificar</a><a class="btn" href="login.html">Voltar</a><span class="spacer"></span><span class="muted">Passo 2 de 2</span></p>
+    <details><summary class="muted">Primeiro acesso: ativar TOTP</summary>
+      <div class="box" style="height:140px;width:140px;margin:8px 0">QR code</div>
+      <p class="muted">Leia o QR com Google Authenticator, Authy ou semelhante e introduza o código.</p>
+    </details>
+  </div>
+</div>
+</body></html>

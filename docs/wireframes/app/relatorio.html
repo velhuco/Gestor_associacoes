@@ -1,0 +1,30 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><meta name="viewport" content="width=device-width"><title>Relatório do atleta · App (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body>
+<p class="muted" style="text-align:center;margin:8px 0 0"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+<div class="phone-wrap"><div class="phone">
+  <div class="status"><span>9:41</span><span>Triatlo Viseu</span><span>▮▮▮ 100%</span></div>
+  <div class="bar"><a href="atleta.html">&larr;</a><b>Relatório do atleta</b> <a href="#">⋮</a></div>
+  <div class="body">
+    <!-- Shareable PDF report preview (generated on device; shared via the OS share sheet).
+         Not in the spec: contents are an assumption (biometrics, tests, attendance summary). -->
+    <div class="grid g2"><div><label>Período</label><select><option>Época 2026</option><option>Últimos 12 meses</option></select></div>
+    <div><label>Incluir</label><select><option>Tudo</option><option>Só biometria</option></select></div></div>
+    <div style="border:1px solid var(--line);box-shadow:0 1px 4px #0002;padding:12px;margin:12px 0;font-size:11px;aspect-ratio:1/1.414;overflow:hidden">
+      <div class="row"><div class="box" style="width:36px;height:36px">logo</div><div><b>Triatlo Viseu</b><br>Relatório individual · 11/12/2026</div></div>
+      <hr>
+      <b style="font-size:13px">Atleta Exemplo 3</b> · 2013 · Formação · Iniciados
+      <h3 style="font-size:12px">Dados biométricos (01/12/2026)</h3>
+      <div class="kv" style="font-size:11px"><span>Peso / Altura</span><span>42,0 kg / 152,0 cm</span><span>IMC</span><span>18,2 · Normal (OMS)</span><span>Í. córmico / esquélico</span><span>51,6 / 93,6</span><span>Alavanca</span><span>93,6</span><span>Idade no PHV (est.)</span><span>14,1 anos</span></div>
+      <svg class="chart" style="height:40px;margin-top:6px" viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="0,26 25,22 50,17 75,12 100,5"/></svg>
+      <h3 style="font-size:12px">Testes</h3>
+      <div class="kv" style="font-size:11px"><span>50 m livres</span><span>melhor 0:40.8</span><span>1000 m</span><span>melhor 4:02</span></div>
+      <h3 style="font-size:12px">Assiduidade</h3>
+      <div style="font-size:11px">86% presente · 5 provas</div>
+      <p class="muted" style="font-size:9px;margin-top:10px">Contém dados pessoais de um menor. Partilhe apenas com o atleta / encarregado.</p>
+    </div>
+    <p class="row"><span class="btn primary" style="flex:1;text-align:center">Partilhar PDF</span><span class="btn">Guardar</span></p>
+    <div class="note">Sem dados privados (NIF, morada, emails) nem notas médicas no relatório.</div>
+  </div>
+</div></div><script src="../wf.js"></script></body></html>
