@@ -1569,7 +1569,8 @@ def safe_slug(name, fallback: str = "default") -> str:
     """
     slug = re.sub(r'[^a-z0-9_-]+', '-', str(name).lower()).strip('-')
     if len(slug) > MAX_SLUG_LENGTH:
-        digest = hashlib.sha1(slug.encode("utf-8")).hexdigest()[:8]
+        # Non-cryptographic: short suffix to keep long slugs unique.
+        digest = hashlib.sha1(slug.encode("utf-8")).hexdigest()[:8]  # nosemgrep: python.lang.security.insecure-hash-algorithms.insecure-hash-algorithm-sha1
         slug = f"{slug[:MAX_SLUG_LENGTH - 9].rstrip('-')}-{digest}"
     return slug or fallback
 
