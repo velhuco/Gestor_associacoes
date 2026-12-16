@@ -1,0 +1,18 @@
+/* Shared by the athletes list (bulk bar) and the athlete record (dialogs, forms). */
+.dialog { border: 1px solid var(--line); border-radius: var(--radius); padding: 20px 22px; width: min(460px, 92vw); box-shadow: var(--shadow); }
+.dialog::backdrop { background: rgba(28, 36, 23, .35); }
+.dialog h2 { margin-top: 0; }
+.form { display: flex; flex-direction: column; gap: 12px; }
+.form label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; font-weight: 600; color: var(--mid); }
+.form input:not([type=checkbox]), .form select, .form textarea {
+  padding: 8px 11px; border: 1px solid var(--line); border-radius: 8px; font: inherit; font-weight: 400; color: var(--ink); background: #fbfcf9;
+}
+.form label.check { flex-direction: row; align-items: center; gap: 6px; }
+.actions { display: flex; gap: 10px; justify-content: flex-end; margin-top: 6px; }
+.btn { display: inline-flex; align-items: center; min-height: 36px; padding: 6px 16px; border: 1px solid var(--line); background: #fff; border-radius: 999px; font: inherit; font-weight: 600; color: var(--ink); cursor: pointer; }
+.btn:disabled { opacity: .5; cursor: default; }
+.small { min-height: 30px; padding: 4px 11px; font-size: 12px; }
+.primary { background: var(--accent-d); border-color: var(--accent-d); color: #fff; }
+.danger { background: var(--err); border-color: var(--err); color: #fff; }
+.bulk { display: flex; gap: 10px; align-items: center; flex-wrap: wrap; margin-top: 10px; }
+.ok { color: var(--accent-dd); background: var(--accent-l); border-radius: 8px; padding: 8px 11px; margin: 10px 0; }

@@ -15,4 +15,10 @@ node_modules/
 # local-only: sandbox proxy CA and function env
 supabase/functions/.local-ca.crt
 supabase/functions/.env*
+
+# superpowers plan workspaces (local scratch)
+.superpowers/
+
+# Temporary git worktrees of parallel Claude Code agents
+.claude/worktrees/
 __pycache__/

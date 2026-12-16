@@ -1,0 +1,55 @@
+<!DOCTYPE html>
+<html lang="pt-PT">
+<head><meta charset="utf-8"><title>Horário dos treinos · Painel web (wireframe)</title><link rel="stylesheet" href="../wf.css"></head>
+<body><div class="web">
+<nav>
+  <div class="brand">Triatlo Viseu<br><span class="muted">Gestor de associações</span></div>
+  <a href="dashboard.html">Painel</a>
+  <a href="atletas.html">Atletas</a>
+  <a href="horario.html" class="on">Horário dos treinos</a>
+  <a href="treinadores.html">Treinadores e grupos</a>
+  <a href="importar-1-ficheiro.html">Importar</a>
+  <a href="exportar.html">Exportar e cópias</a>
+  <a href="registo.html">Registo de alterações</a>
+  <a href="mudancas-grupo.html">Mudanças de grupo</a>
+  <a href="definicoes.html">Definições do clube</a>
+  <a href="login.html">Sair</a>
+  <p class="muted" style="padding:0 16px"><a href="../index.html">&larr; Índice dos wireframes</a></p>
+</nav>
+<main>
+  <!-- Weekly timetable per group. The system creates each week's sessions from it (two weeks ahead, every night),
+       so coaches open attendance on a ready session. Data: club letter, season 2026/27. -->
+  <div class="row"><h1 style="margin:0">Horário dos treinos</h1><span class="chip ok">Época 2026/27</span><span class="spacer"></span>
+    <span class="btn">Copiar para a próxima época</span><a class="btn primary" href="#slot">+ Novo treino semanal</a></div>
+  <p class="muted">Os treinos de cada semana são criados automaticamente a partir deste horário, com duas semanas de antecedência.
+    O treinador abre as presenças num treino já pronto.</p>
+  <div class="row" style="gap:14px;margin:6px 0 10px"><span class="sg nat" style="display:inline-block;margin:0">Natação</span><span class="sg cic" style="display:inline-block;margin:0">Ciclismo</span><span class="sg cor" style="display:inline-block;margin:0">Corrida</span></div>
+  <div class="card"><div class="week"><div></div><div class="h">Seg</div><div class="h">Ter</div><div class="h">Qua</div><div class="h">Qui</div><div class="h">Sex</div><div class="h">Sáb</div><div class="h">Dom</div><div class="g">Iniciação 1</div><div class="cell"></div><div class="cell"><span class="sg nat"><b>19:20–20:10</b>Natação<br><span class="muted">Piscina do Fontelo</span></span></div><div class="cell"></div><div class="cell"><span class="sg cor"><b>18:15–19:00</b>Corrida<br><span class="muted">Pista de Atletismo</span></span></div><div class="cell"></div><div class="cell"><span class="sg cic"><b>10:30–11:30</b>Ciclismo<br><span class="muted">Fontelo</span></span><span class="sg nat"><b>11:45–12:35</b>Natação<br><span class="muted">Piscina do Fontelo</span></span></div><div class="cell"></div><div class="g">Iniciação 2</div><div class="cell"></div><div class="cell"><span class="sg cor"><b>18:15–19:00</b>Corrida<br><span class="muted">Pista de Atletismo</span></span></div><div class="cell"></div><div class="cell"><span class="sg nat"><b>19:20–20:10</b>Natação<br><span class="muted">Piscina do Fontelo</span></span></div><div class="cell"></div><div class="cell"><span class="sg nat"><b>08:10–09:00</b>Natação<br><span class="muted">Piscina do Fontelo</span></span><span class="sg cic"><b>09:15–10:15</b>Ciclismo<br><span class="muted">Fontelo</span></span></div><div class="cell"></div><div class="g">Formação</div><div class="cell"></div><div class="cell"><span class="sg nat"><b>20:10–21:00</b>Natação<br><span class="muted">Piscina do Fontelo</span></span></div><div class="cell"></div><div class="cell"><span class="sg cor"><b>19:15–20:15</b>Corrida<br><span class="muted">Pista de Atletismo</span></span></div><div class="cell"></div><div class="cell"><span class="sg cic"><b>10:00–11:00</b>Ciclismo<br><span class="muted">Fontelo e outros</span></span><span class="sg nat"><b>11:15–12:15</b>Natação<br><span class="muted">Piscina do Fontelo</span></span></div><div class="cell"></div><div class="g">Formação Avançada</div><div class="cell"></div><div class="cell"><span class="sg cor"><b>19:15–20:15</b>Corrida<br><span class="muted">Pista de Atletismo</span></span></div><div class="cell"></div><div class="cell"><span class="sg nat"><b>20:10–21:00</b>Natação<br><span class="muted">Piscina do Fontelo</span></span></div><div class="cell"></div><div class="cell"><span class="sg cic"><b>10:00–11:00</b>Ciclismo<br><span class="muted">Fontelo e outros</span></span><span class="sg nat"><b>11:15–12:15</b>Natação<br><span class="muted">Piscina do Fontelo</span></span></div><div class="cell"></div></div></div>
+  <div class="grid g2">
+    <div class="card" id="slot">
+      <h2>Treino semanal · Formação Avançada</h2>
+      <div class="grid g2">
+        <div><label>Dia</label><select><option>Terça-feira</option></select></div>
+        <div><label>Segmento</label><select><option>Corrida</option><option>Natação</option><option>Ciclismo</option><option>Transições</option><option>Outro</option></select></div>
+        <div><label>Início</label><input value="19:15"></div>
+        <div><label>Fim</label><input value="20:15"></div>
+      </div>
+      <label>Local</label><input value="Pista de Atletismo">
+      <div class="grid g2"><div><label>Válido desde</label><input value="05/01/2027"></div><div><label>Válido até (opcional)</label><input value=""></div></div>
+      <p class="row" style="margin-top:12px"><span class="btn primary">Guardar</span><span class="btn">Desativar</span><span class="spacer"></span><span class="muted">Mudar o horário não apaga treinos passados.</span></p>
+    </div>
+    <div class="card">
+      <h2>Próximos treinos · Formação Avançada</h2>
+      <table>
+        <tr><th>Dia</th><th>Treino</th><th>Local</th><th></th></tr>
+        <tr><td>Sáb 12/12</td><td>10:00 Ciclismo</td><td>Fontelo e outros</td><td><span class="btn small">Cancelar</span></td></tr>
+        <tr><td>Sáb 12/12</td><td>11:15 Natação</td><td>Piscina do Fontelo</td><td><span class="btn small">Cancelar</span></td></tr>
+        <tr><td>Ter 15/12</td><td>19:15 Corrida</td><td>Pista de Atletismo</td><td><span class="btn small">Cancelar</span></td></tr>
+        <tr><td>Qui 17/12</td><td>20:10 Natação</td><td>Piscina do Fontelo</td><td><span class="chip err">Cancelado</span></td></tr>
+        <tr><td>Sáb 19/12</td><td>10:00 Ciclismo</td><td>Fontelo e outros</td><td><span class="btn small">Cancelar</span></td></tr>
+      </table>
+      <p class="row" style="margin-top:10px"><span class="btn small">+ Treino extra (fora do horário)</span></p>
+      <div class="note">Um treino cancelado não volta a ser criado e não conta como falta para ninguém. Férias (Natal, Páscoa): por agora cancelam-se os treinos um a um; um período "sem treinos" fica para decidir.</div>
+    </div>
+  </div>
+</main></div><script src="../wf.js"></script></body></html>

@@ -1,0 +1,82 @@
+name: release-app
+# Builds the signed Android APK when a tag app-vX.Y.Z is pushed, checks the signature,
+# publishes it to Storage "releases" and points app_config at it (see docs/runbook/app.md, "Releasing").
+on:
+  push:
+    tags: ['app-v*']
+permissions:
+  contents: read
+concurrency:
+  group: release-app
+  cancel-in-progress: false
+env:
+  FLUTTER_VERSION: 3.50.3
+  FLUTTER_SHA256: 2e33e549e2dc61593bad95296ca55da2bae072c2d84e9c010d80a982037364ce
+jobs:
+  android:
+    runs-on: ubuntu-latest
+    # Secrets live in the "release" environment, which can require an approval before it runs.
+    environment: release
+    defaults:
+      run:
+        working-directory: app
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - name: Tag must match the version in pubspec.yaml
+        env:
+          TAG: ${{ github.ref_name }}
+        run: |
+          version=$(sed -nE 's/^version: ([0-9]+\.[0-9]+\.[0-9]+)\+[0-9]+$/\1/p' pubspec.yaml)
+          [ -n "$version" ] || { echo "pubspec.yaml version must look like x.y.z+n"; exit 1; }
+          [ "$TAG" = "app-v$version" ] || { echo "Tag $TAG does not match pubspec version $version"; exit 1; }
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+      - name: Flutter SDK (pinned, checksum-verified; no third-party action)
+        working-directory: ${{ runner.temp }}
+        run: |
+          curl -sSfL -o flutter.tar.xz "https://storage.googleapis.com/flutter_infra_release/releases/stable/linux/flutter_linux_${FLUTTER_VERSION}-stable.tar.xz"
+          echo "${FLUTTER_SHA256}  flutter.tar.xz" | sha256sum -c -
+          tar xf flutter.tar.xz
+          echo "${{ runner.temp }}/flutter/bin" >> "$GITHUB_PATH"
+      - run: flutter --disable-analytics && flutter pub get
+      - run: flutter analyze
+      - run: flutter test
+      - name: Upload keystore from secrets (runner disk only)
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+          KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
+          KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
+        run: |
+          [ -n "$KEYSTORE_BASE64" ] || { echo "Secret ANDROID_KEYSTORE_BASE64 is missing"; exit 1; }
+          ks="$RUNNER_TEMP/upload.jks"
+          echo "$KEYSTORE_BASE64" | base64 -d > "$ks"
+          printf 'storeFile=%s\nstorePassword=%s\nkeyAlias=%s\nkeyPassword=%s\n' \
+            "$ks" "$KEYSTORE_PASSWORD" "$KEY_ALIAS" "$KEY_PASSWORD" > android/key.properties
+      - name: Signed release APK
+        env:
+          REQUIRE_RELEASE_SIGNING: 'true'
+        run: flutter build apk --release
+      - name: Check the signature is the club's key, not the debug key
+        env:
+          EXPECTED_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}
+        run: |
+          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
+          apk=build/app/outputs/flutter-apk/app-release.apk
+          "$apksigner" verify --print-certs "$apk" | tee signers.txt
+          if grep -q 'CN=Android Debug' signers.txt; then echo "Signed with the debug key"; exit 1; fi
+          if [ -n "$EXPECTED_CERT_SHA256" ]; then
+            got=$(sed -nE 's/.*certificate SHA-256 digest: ([0-9a-f]+).*/\1/p' signers.txt | head -1)
+            want=$(echo "$EXPECTED_CERT_SHA256" | tr -d ': ' | tr 'A-F' 'a-f')
+            [ "$got" = "$want" ] || { echo "Certificate $got is not the expected $want"; exit 1; }
+          fi
+          sha256sum "$apk"
+      - name: Publish to Storage and app_config
+        env:
+          SUPABASE_URL: ${{ secrets.SUPABASE_URL }}
+          SUPABASE_SERVICE_ROLE_KEY: ${{ secrets.SUPABASE_SERVICE_ROLE_KEY }}
+        run: |
+          url=$(tool/publish_apk.sh build/app/outputs/flutter-apk/app-release.apk "$VERSION")
+          echo "Published $VERSION: $url" >> "$GITHUB_STEP_SUMMARY"
+      - name: Remove signing files
+        if: always()
+        run: rm -f android/key.properties "$RUNNER_TEMP/upload.jks"
