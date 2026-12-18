@@ -209,6 +209,91 @@ test('timing and tests tabs', async () => {
   await expect(page.getByText(`Boa passada ${tag}`)).toBeVisible();
 });
 
+test('a race result can be added, corrected and deleted in the panel', async () => {
+  await page.goto(`/atletas/${athleteId}?tab=cronometragem`);
+  await page.getByRole('button', { name: '+ Novo resultado' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Prova').fill(`Aquatlo ${tag}`);
+  await dialog.getByLabel('Data').fill('2026-11-29');
+  await dialog.getByLabel('Distância').fill('Super Sprint');
+  await dialog.getByLabel('Tempo final').fill('24:31');
+  await dialog.getByLabel('Natação').fill('5:7x');
+  await dialog.getByLabel('Class. geral').fill('7');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog.getByText('Formato: m:ss,d ou h:mm:ss')).toBeVisible(); // nothing saved yet
+  await dialog.getByLabel('Natação').fill('5:07,5');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  let row = page.getByRole('row').filter({ hasText: `Aquatlo ${tag}` });
+  await expect(row).toContainText('29/11/2026');
+  await expect(row).toContainText('24:31');
+  await expect(row).toContainText('5:07.5');
+  await expect(row).toContainText('7.º');
+
+  await row.getByRole('button', { name: 'Corrigir' }).click();
+  dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Natação')).toHaveValue('5:07,5');
+  await dialog.getByLabel('Tempo final').fill('24:20');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(row).toContainText('24:20');
+
+  await row.getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(row).toHaveCount(0);
+  const { count } = await svc.from('race_results').select('id', { count: 'exact', head: true }).eq('event_name', `Aquatlo ${tag}`);
+  expect(count).toBe(0);
+});
+
+test('a test result and an assessment can be added, corrected and deleted in the panel', async () => {
+  await page.goto(`/atletas/${athleteId}?tab=testes`);
+  await page.getByRole('button', { name: '+ Novo resultado' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Teste').selectOption({ label: `50 m livres ${tag}` });
+  await dialog.getByLabel('Data').fill('2026-12-04');
+  await dialog.getByLabel('Resultado').fill('1:65');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog.getByText('Formato: m:ss,d')).toBeVisible();
+  await dialog.getByLabel('Resultado').fill('0:39,9');
+  await dialog.getByLabel('Notas').fill(`Partida rápida ${tag}`);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  let row = page.getByRole('row').filter({ hasText: `Partida rápida ${tag}` });
+  await expect(row).toContainText('04/12/2026');
+  await expect(row).toContainText('0:39.9');
+  await expect(page.getByTestId('test-bests').getByRole('row').filter({ hasText: `50 m livres ${tag}` })).toContainText('0:39.9'); // new best
+
+  await row.getByRole('button', { name: 'Corrigir' }).click();
+  dialog = page.getByRole('dialog');
+  await expect(dialog.getByLabel('Resultado')).toHaveValue('0:39,9');
+  await dialog.getByLabel('Resultado').fill('0:40,1');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(row).toContainText('0:40.1');
+  await row.getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(row).toHaveCount(0);
+
+  await page.getByRole('button', { name: '+ Nova avaliação' }).click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Segmento').selectOption({ label: 'Natação' });
+  await dialog.getByLabel('Data').fill('2026-12-05');
+  await dialog.getByLabel('Avaliação (1 a 5)').selectOption('3');
+  await dialog.getByLabel('Comentário').fill(`Viragens a melhorar ${tag}`);
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  row = page.getByRole('row').filter({ hasText: `Viragens a melhorar ${tag}` });
+  await expect(row).toContainText('3/5');
+  await row.getByRole('button', { name: 'Corrigir' }).click();
+  await page.getByRole('dialog').getByLabel('Avaliação (1 a 5)').selectOption('4');
+  await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
+  await expect(row).toContainText('4/5');
+  await row.getByRole('button', { name: 'Eliminar' }).click();
+  await page.getByRole('dialog').getByRole('button', { name: 'Eliminar' }).click();
+  await expect(row).toHaveCount(0);
+  const { count } = await svc.from('assessments').select('id', { count: 'exact', head: true }).like('comment', `%${tag}`).eq('segment', 'natacao');
+  expect(count).toBe(0);
+});
+
 test('move to another group needs a reason and is in the history', async () => {
   await page.goto(`/atletas/${athleteId}`);
   await page.getByRole('button', { name: 'Mudar de grupo…' }).click();

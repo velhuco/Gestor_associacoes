@@ -2,6 +2,13 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-18 · Race results, test results and assessments in the panel
+
+- Asked by a coach: **Cronometragem** has "+ Novo resultado" (event, date, distance, category, final and split times, overall and category position, notes), and **Testes** has "+ Novo resultado" (a test from the catalogue, date, value) and "+ Nova avaliação" (segment, 1 to 5, comment). Every row has **Corrigir** and **Eliminar** (with a confirmation).
+- Times are read like the app and SQL `parse_test_value` ("1:05,3", "65.3", "1:02:03"; seconds or minutes from 60 refused). A test value is checked on the server against the unit of the chosen test. Dates cannot be in the future.
+- Admins and coaches; RLS (`rr_write`, `tr_write`, `as_write`) decides which athletes, and the audit triggers log every change. New tests for the catalogue are still created in the app.
+- Tests: unit `results.test.ts`; e2e in `atleta.spec.ts` (race; test result and assessment) and `treinador.spec.ts` (a coach records a race and an assessment).
+
 ## 2026-12-15 · Coaches in the web panel
 
 - Coaches can now sign in to the panel, with the same 2-step code as admins (asked by the club).

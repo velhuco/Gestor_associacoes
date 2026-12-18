@@ -20,7 +20,7 @@ export function fmtDecimal(v: number | string | null | undefined, digits = 1): s
   return n.toFixed(digits).replace('.', ',');
 }
 
-export type TestUnit = 'time' | 'distance' | 'reps' | 'points';
+export type TestUnit = 'time' | 'distance' | 'reps' | 'points' | 'cm' | 'percent';
 
 export function fmtTestValue(v: number | string | null | undefined, unit: TestUnit): string {
   if (v === null || v === undefined) return '—';
@@ -29,6 +29,8 @@ export function fmtTestValue(v: number | string | null | undefined, unit: TestUn
     case 'time': return fmtSeconds(n);
     case 'distance': return `${String(n).replace('.', ',')} m`;
     case 'points': return `${String(n).replace('.', ',')} pts`;
+    case 'cm': return `${String(n).replace('.', ',')} cm`;
+    case 'percent': return `${String(n).replace('.', ',')} %`;
     default: return String(n).replace('.', ',');
   }
 }
