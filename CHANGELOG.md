@@ -7,8 +7,17 @@ One entry per sprint (8-minute time box). Newest first.
 - Some coaches' phones have no fingerprint or face unlock, so the app refused to keep them signed in. Now the app checks the phone at sign-in: with biometrics it works as before; without, the coach draws an unlock pattern (5+ dots, twice) and adds the app to their authenticator app. Coaches who already use the panel's 2-step code skip that step: the same entry works.
 - To unlock, the app checks whether the backend answers (Ricardo's choice, 2026-12-22). Online: the 6-digit authenticator code, checked by Supabase. Offline (e.g. at the pool): the pattern. If the connection drops while checking a code, the pattern takes over.
 - Asked on every open and after 5 minutes away. 5 wrong codes or patterns in total, counted across app restarts, send the coach back to email and password. Only a salted PBKDF2 hash of the pattern is kept.
-- The panel's Treinadores list shows "padrão" under Biometria. Migration `20261222000100` allows `'pattern'` in `profiles.biometric_mode`: **apply it before installing the new APK**, or sign-in on those phones fails.
+- The panel's Treinadores list shows "padrão" under Biometria. Migration `20261222000100` allows `'pattern'` in `profiles.biometric_mode`: applied to production on 2026-12-22 (needed before the new APK, or sign-in on those phones fails).
 - Tests: unit `lock_controller_test` (pattern and code), `pattern_store_test`; widget `pattern_lock_test`; pgTAP `06_alerts_profile`.
+
+## 2026-12-22 · Gráficos de performance and the performance PDF
+
+- App, athlete record, "Testes" tab: new **Gráficos de performance**, one chart per test with two or more results (every result over time, latest labelled, best below).
+- App, "Relatório do atleta": choose the PDF **Tipo**.
+  - **Simples**: as before (period, "Só biometria", biometrics, attendance), but tests now show only the **latest result** of each test.
+  - **Performance**: biometrics plus the **full history** of every test (all results, any date) and the **Gráficos de performance**; no attendance. File `performance-<nome>-<data>.pdf`.
+- Web panel, same features: **Gráficos de performance** on the athlete's "Testes" tab, and an **Exportar PDF** button that opens the report (Tipo Simples / Performance, same content as the app) with "Guardar PDF / Imprimir" (the browser's save as PDF).
+- Still nothing private in either PDF (no NIF, address, emails, phones, notes or medical notes).
 
 ## 2026-12-15 · Coaches in the web panel
 
