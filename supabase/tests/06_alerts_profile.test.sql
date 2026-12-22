@@ -1,5 +1,5 @@
 begin;
-select plan(9);
+select plan(10);
 select test_helpers.make_fixture();
 update athletes set licence_expiry = current_date - 1, medical_exam_expiry = current_date + 30 where id = test_helpers.fx('a1');
 update athletes set licence_expiry = current_date + 31, medical_exam_expiry = current_date - 5, status = 'inactive' where id = test_helpers.fx('a2');
@@ -21,6 +21,7 @@ select results_eq(format($$select biometric_mode, app_version from profiles wher
 select is((select biometric_mode from profiles where id=test_helpers.fx('c2')), null, 'other profiles untouched');
 select test_helpers.login_as(test_helpers.fx('c1'));
 select throws_ok($$select report_device('none', '1.0.0')$$, '23514', null, 'invalid biometric mode rejected');
+select lives_ok($$select report_device('pattern', '1.0.2')$$, 'phones without biometrics report the pattern mode');
 select password_changed();
 reset role;
 select is((select must_change_password from profiles where id=test_helpers.fx('c1')), false, 'password change recorded');

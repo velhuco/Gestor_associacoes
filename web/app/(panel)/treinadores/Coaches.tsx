@@ -19,7 +19,7 @@ export type CoachRow = {
 };
 type Group = { id: string; name: string };
 
-const BIOMETRIC: Record<string, string> = { strong: 'forte', weak: 'fraca' };
+const BIOMETRIC: Record<string, string> = { strong: 'forte', weak: 'fraca', pattern: 'padrão' };
 
 function Status({ c }: { c: CoachRow }) {
   if (!c.active) return <span className="chip err">Desativado</span>;
@@ -176,7 +176,7 @@ export function Coaches({ coaches, groups, selfId }: { coaches: CoachRow[]; grou
           </tbody>
         </table>
         {coaches.length === 0 && <p className="muted">Ainda não há contas.</p>}
-        <p className="muted">Biometria: &quot;forte&quot; = token ligado à chave biométrica; &quot;fraca&quot; = biometria só como portão da app. Desativar revoga a sessão.</p>
+        <p className="muted">Biometria: &quot;forte&quot; = token ligado à chave biométrica; &quot;fraca&quot; = biometria só como portão da app; &quot;padrão&quot; = telemóvel sem biometria, desbloqueado com um padrão da app. Desativar revoga a sessão.</p>
       </Card>
       {showNew && (
         <NewCoachForm groups={groups} onCreated={(name, password) => {
