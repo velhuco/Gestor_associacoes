@@ -209,6 +209,34 @@ test('timing and tests tabs', async () => {
   await expect(page.getByText(`Boa passada ${tag}`)).toBeVisible();
 });
 
+test('Gráficos de performance, and the PDF export: Simples (latest results) or Performance (history + charts)', async () => {
+  await page.goto(`/atletas/${athleteId}?tab=testes`);
+  await expect(page.getByRole('heading', { name: 'Gráficos de performance' })).toBeVisible();
+  await expect(page.getByRole('img', { name: new RegExp(`^Gráfico de 50 m livres ${tag}: 2 resultados`) })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Exportar PDF' }).click();
+  const report = page.getByTestId('report');
+  await expect(report).toContainText('Relatório individual');
+  await expect(report).toContainText(`50 m livres ${tag}`);
+  await expect(report).toContainText('último 0:41.2 (20/11/2026)');
+  await expect(report).toContainText('Assiduidade');
+  await expect(report).not.toContainText('Gráficos de performance');
+  await expect(page.getByRole('button', { name: 'Guardar PDF / Imprimir' })).toBeVisible();
+
+  await page.getByRole('link', { name: 'Performance', exact: true }).click();
+  await expect(report).toContainText('Relatório de performance');
+  await expect(report).toContainText('Período: Histórico completo');
+  await expect(report).toContainText('melhor 0:40.8 (13/11/2026)');
+  await expect(report).toContainText('13/11/2026');
+  await expect(report).toContainText('Gráficos de performance');
+  await expect(report.getByRole('img', { name: new RegExp(`^Gráfico de 50 m livres ${tag}`) })).toBeVisible();
+  await expect(report).not.toContainText('Assiduidade');
+  await expect(page).toHaveTitle(new RegExp(`^performance-marta-ficha${tag.toLowerCase()}-`));
+  for (const secret of ['123456789', 'Rua Exemplo', `Asma ligeira ${tag}`, '912000111']) {
+    await expect(report).not.toContainText(secret);
+  }
+});
+
 test('move to another group needs a reason and is in the history', async () => {
   await page.goto(`/atletas/${athleteId}`);
   await page.getByRole('button', { name: 'Mudar de grupo…' }).click();
