@@ -100,7 +100,7 @@ export default async function RelatorioPage({ params, searchParams }: { params: 
   return (
     <>
       <div className={s.toolbar}>
-        <p className="muted"><Link href={`/atletas/${id}?tab=testes`}>{athleteName(a)}</Link> › Exportar PDF</p>
+        <p className="muted"><Link href={`/atletas/${id}?tab=performance`}>{athleteName(a)}</Link> › Exportar PDF</p>
         <div className={s.choice}>
           <span>Tipo</span>
           {chip(!performance, q({ tipo: 'simples' }), 'Simples')}

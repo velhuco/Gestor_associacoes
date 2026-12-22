@@ -6,13 +6,12 @@ import '../../../data/tests_repository.dart';
 import '../../../util/pt_format.dart';
 import '../../../util/test_value.dart';
 import '../../theme.dart';
-import '../../widgets/evolution_chart.dart';
 import '../comparacao_grupo.dart';
 
 String _segment(String s) => s == 'outro' ? 'Outro' : segmentLabel(s);
 
-/// "Testes" tab of the athlete record: "Gráficos de performance" (one chart per test with two or more results),
-/// results per test (latest, best, history), coach assessments 1–5, and the way into the group comparison.
+/// "Testes" tab of the athlete record: results per test (latest, best, history), coach assessments 1–5,
+/// and the way into the group comparison. The charts are on the "Performance" tab.
 class TestesTab extends StatefulWidget {
   const TestesTab({super.key, required this.athleteId, required this.client, this.repo});
   final String athleteId;
@@ -78,12 +77,6 @@ class _TestesTabState extends State<TestesTab> {
     return RefreshIndicator(
       onRefresh: _load,
       child: ListView(padding: const EdgeInsets.all(12), children: [
-        if (tests.any((h) => h.results.length > 1)) ...[
-          const Text('Gráficos de performance', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
-          for (final h in tests)
-            if (h.results.length > 1) PerformanceChartCard(key: Key('chart-${h.test.id}'), h: h),
-          const SizedBox(height: 16),
-        ],
         const Text('Resultados de testes', style: TextStyle(fontWeight: FontWeight.w700, fontSize: 16)),
         if (tests.isEmpty)
           const Padding(padding: EdgeInsets.symmetric(vertical: 8), child: Text('Sem resultados de testes.'))
@@ -161,34 +154,6 @@ class _TestCard extends StatelessWidget {
               child: const Text('Comparar no grupo'),
             ),
           ),
-        ]),
-      ),
-    );
-  }
-}
-
-/// One test of "Gráficos de performance": every result over time, oldest on the left, the latest labelled.
-class PerformanceChartCard extends StatelessWidget {
-  const PerformanceChartCard({super.key, required this.h});
-  final TestHistory h; // two or more results
-
-  @override
-  Widget build(BuildContext context) {
-    final t = h.test;
-    final pts = [for (final r in h.results.reversed) ChartPoint(r.date, r.value)]; // oldest first
-    return Card(
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(12, 12, 12, 10),
-        child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Text(t.name, style: const TextStyle(fontWeight: FontWeight.w700, fontSize: 15)),
-          Text(
-            '${ptDate(pts.first.date)} a ${ptDate(pts.last.date)} · ${pts.length} resultados · '
-            '${t.better == BetterDir.lower ? 'menor é melhor' : 'maior é melhor'}',
-            style: const TextStyle(color: Brand.mid, fontSize: 12),
-          ),
-          const SizedBox(height: 4),
-          EvolutionChart(points: pts, latestLabel: t.format(pts.last.value), height: 140),
-          Text('Melhor ${t.format(h.best)} (${ptDate(h.bestDate)})', style: const TextStyle(color: Brand.mid, fontSize: 12)),
         ]),
       ),
     );

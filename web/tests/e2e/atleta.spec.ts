@@ -209,8 +209,10 @@ test('timing and tests tabs', async () => {
   await expect(page.getByText(`Boa passada ${tag}`)).toBeVisible();
 });
 
-test('Gráficos de performance, and the PDF export: Simples (latest results) or Performance (history + charts)', async () => {
+test('Performance tab: Gráficos de performance, and the PDF export: Simples (latest results) or Performance (history + charts)', async () => {
   await page.goto(`/atletas/${athleteId}?tab=testes`);
+  await expect(page.getByRole('heading', { name: 'Gráficos de performance' })).toHaveCount(0);
+  await page.getByRole('tab', { name: 'Performance' }).click();
   await expect(page.getByRole('heading', { name: 'Gráficos de performance' })).toBeVisible();
   await expect(page.getByRole('img', { name: new RegExp(`^Gráfico de 50 m livres ${tag}: 2 resultados`) })).toBeVisible();
 
