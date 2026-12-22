@@ -2,6 +2,10 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-22 · Tests: date fields in Portuguese
+
+- The e2e browser now starts with a Portuguese language (`LANG`/`LANGUAGE`/`LC_ALL` = pt_PT in `web/playwright.config.ts`). On Linux, Chromium draws date fields in its own process language, not the page locale, so tests and screenshots showed mm/dd/yyyy. They now show dd/mm/yyyy, as the club sees them.
+
 ## 2026-12-18 · Race results, test results and assessments in the panel
 
 - Asked by a coach: **Cronometragem** has "+ Novo resultado" (event, date, distance, category, final and split times, overall and category position, notes), and **Testes** has "+ Novo resultado" (a test from the catalogue, date, value) and "+ Nova avaliação" (segment, 1 to 5, comment). Every row has **Corrigir** and **Eliminar** (with a confirmation).
