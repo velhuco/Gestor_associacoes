@@ -209,6 +209,54 @@ void main() {
       expect(c.message, sessionEndedMessage);
     });
 
+    test('a right Authenticator code unlocks and resets the count', () async {
+      final store = FakePatternStore(right)..fails = 2;
+      final c = LockController(FakeVault(LockMode.pattern, 'rt'), FakeBiometrics(BiometricStrength.none), store);
+      expect(await c.tokenForCode(), 'rt');
+      expect(await c.unlockWithCode(() async => CodeOutcome.ok), isTrue);
+      expect(c.state, AppLockState.unlocked);
+      expect(store.fails, 0);
+      c.onResume(const Duration(minutes: 5));
+      expect(await c.unlockWithPattern(right), isNull, reason: 'session already restored by the code path');
+    });
+
+    test('wrong codes and wrong patterns count together: 5 sign out', () async {
+      final vault = FakeVault(LockMode.pattern, 'rt');
+      final store = FakePatternStore(right);
+      final c = LockController(vault, FakeBiometrics(BiometricStrength.none), store);
+      for (var i = 0; i < 2; i++) {
+        expect(await c.unlockWithCode(() async => CodeOutcome.wrong), isFalse);
+        await c.unlockWithPattern(wrong);
+      }
+      expect(c.state, AppLockState.locked);
+      expect(await c.patternTriesLeft(), 1);
+      await c.unlockWithCode(() async => CodeOutcome.wrong);
+      expect(c.state, AppLockState.signedOut);
+      expect(vault.token, isNull);
+    });
+
+    test('no connection while checking the code stays locked and counts nothing', () async {
+      final store = FakePatternStore(right);
+      final c = LockController(FakeVault(LockMode.pattern, 'rt'), FakeBiometrics(BiometricStrength.none), store);
+      expect(await c.unlockWithCode(() async => CodeOutcome.offline), isFalse);
+      expect(c.state, AppLockState.locked);
+      expect(store.fails, 0);
+    });
+
+    test('a session the server refuses while checking the code signs out', () async {
+      final c = LockController(FakeVault(LockMode.pattern, 'rt'), FakeBiometrics(BiometricStrength.none), FakePatternStore(right));
+      await c.unlockWithCode(() async => CodeOutcome.sessionEnded);
+      expect(c.state, AppLockState.signedOut);
+      expect(c.message, sessionEndedMessage);
+    });
+
+    test('a biometric phone never takes the code path', () async {
+      final c = LockController(FakeVault(LockMode.strong, 'rt'), FakeBiometrics(BiometricStrength.strong));
+      expect(await c.tokenForCode(), isNull);
+      expect(await c.unlockWithCode(() async => CodeOutcome.ok), isFalse);
+      expect(c.state, AppLockState.locked);
+    });
+
     test('signing out forgets the pattern', () async {
       final store = FakePatternStore(right);
       final c = LockController(FakeVault(LockMode.pattern, 'rt'), FakeBiometrics(BiometricStrength.none), store);

@@ -11,8 +11,12 @@ const biometricsGoneMessage = 'A impressão digital ou o rosto deixou de estar a
 const sessionEndedMessage = 'A sua sessão terminou. Entre de novo.';
 const tooManyFailuresMessage = 'Demasiadas tentativas. Entre com o email e a palavra-passe.';
 
+/// What checking an Authenticator code gave.
+enum CodeOutcome { ok, wrong, offline, sessionEnded }
+
 /// Starts locked on every cold start, so an app killed during the prompt reopens locked.
-/// A biometric phone unlocks with [unlock]; a phone without biometrics with [unlockWithPattern].
+/// A biometric phone unlocks with [unlock]. A phone without biometrics unlocks with
+/// [unlockWithCode] when the backend can be reached, and with [unlockWithPattern] when not.
 class LockController extends ChangeNotifier {
   LockController(this._vault, this._biometrics, [this._pattern]);
 
@@ -99,6 +103,38 @@ class LockController extends ChangeNotifier {
       }
     }
     return _unlocked(token);
+  }
+
+  /// The refresh token, for the caller to restore the session before it checks a code.
+  /// Null on a biometric phone, where reading the vault is itself the check.
+  Future<String?> tokenForCode() async => _vault.mode == LockMode.pattern ? _vault.read() : null;
+
+  /// Authenticator code unlock: [check] restores the session if needed and verifies the code.
+  /// Wrong codes count with wrong patterns, on the phone. True when the app is now unlocked.
+  Future<bool> unlockWithCode(Future<CodeOutcome> Function() check) async {
+    final store = _pattern;
+    if (store == null || _vault.mode != LockMode.pattern) return false;
+    if (_state == AppLockState.unlocking || _state == AppLockState.signedOut) return false;
+    _set(AppLockState.unlocking);
+    switch (await check()) {
+      case CodeOutcome.ok:
+        await store.setFailures(0);
+        _unlocked(null);
+        return true;
+      case CodeOutcome.wrong:
+        final n = await store.failures() + 1;
+        await store.setFailures(n);
+        if (n >= maxFailures) {
+          await _signOut(tooManyFailuresMessage);
+        } else {
+          _set(AppLockState.locked);
+        }
+      case CodeOutcome.offline:
+        _set(AppLockState.locked);
+      case CodeOutcome.sessionEnded:
+        await _signOut(sessionEndedMessage);
+    }
+    return false;
   }
 
   String? _unlocked(String? token) {
