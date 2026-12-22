@@ -1,7 +1,4 @@
-import Link from 'next/link';
-import { PerformanceChart } from '@/components/PerformanceChart';
 import { fmtTestValue, type TestUnit } from '@/lib/athlete-format';
-import { fmtPoint, testHistories } from '@/lib/performance';
 import { ptDate, type Segment, segmentLabel } from '@/lib/format';
 import { createServerClient } from '@/lib/supabase/server';
 import s from '../page.module.css';
@@ -27,32 +24,8 @@ export async function TestesTab({ id }: { id: string }) {
   const tests = new Map(((testRows ?? []) as T[]).map((t) => [t.id, t]));
   const sortedBests = [...bests].sort((a, b) => (tests.get(a.test_id)?.name ?? '').localeCompare(tests.get(b.test_id)?.name ?? '', 'pt'));
 
-  const charted = testHistories(results, [...tests.values()]).filter((h) => h.points.length > 1);
-
   return (
     <>
-      <div className="row" style={{ justifyContent: 'flex-end', marginBottom: 8 }}>
-        <Link className="btn" href={`/atletas/${id}/relatorio`}>Exportar PDF</Link>
-      </div>
-
-      {charted.length > 0 && (
-        <section aria-labelledby="graficos">
-          <h2 id="graficos">Gráficos de performance</h2>
-          <div className={s.charts}>
-            {charted.map((h) => (
-              <div key={h.test.id} className={s.chartCard}>
-                <b>{h.test.name}</b>
-                <div className="muted">
-                  {ptDate(h.points[0].date)} a {ptDate(h.latest.date)} · {h.points.length} resultados · {h.test.better === 'lower' ? 'menor é melhor' : 'maior é melhor'}
-                </div>
-                <PerformanceChart h={h} />
-                <div className="muted">Melhor {fmtPoint(h, h.best)} ({ptDate(h.best.date)})</div>
-              </div>
-            ))}
-          </div>
-        </section>
-      )}
-
       <h2>Melhores marcas</h2>
       {sortedBests.length === 0 ? <p className="muted">Sem resultados de testes.</p> : (
         <table data-testid="test-bests">

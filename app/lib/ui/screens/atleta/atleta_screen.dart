@@ -6,6 +6,7 @@ import 'assiduidade_tab.dart';
 import 'biometricos_tab.dart';
 import 'cronometragem_tab.dart';
 import 'ficha_tab.dart';
+import 'performance_tab.dart';
 import 'testes_tab.dart';
 
 /// Athlete record: one tab per area. Each tab lives in its own file and loads its own data.
@@ -18,7 +19,7 @@ class AtletaScreen extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return DefaultTabController(
-      length: 5,
+      length: 6,
       child: Scaffold(
         appBar: AppBar(
           title: Text(name, maxLines: 2, overflow: TextOverflow.ellipsis),
@@ -37,6 +38,7 @@ class AtletaScreen extends StatelessWidget {
             Tab(text: 'Biométricos'),
             Tab(text: 'Cronometragem'),
             Tab(text: 'Testes'),
+            Tab(text: 'Performance'),
           ]),
         ),
         body: TabBarView(children: [
@@ -45,6 +47,7 @@ class AtletaScreen extends StatelessWidget {
           BiometricosTab(athleteId: athleteId, client: client),
           CronometragemTab(athleteId: athleteId, client: client),
           TestesTab(athleteId: athleteId, client: client),
+          PerformanceTab(athleteId: athleteId, name: name, client: client),
         ]),
       ),
     );

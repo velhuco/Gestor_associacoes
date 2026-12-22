@@ -12,6 +12,7 @@ import { BiometricosTab } from './tabs/biometricos';
 import { CronometragemTab } from './tabs/cronometragem';
 import { DadosTab, type AthleteRecord, type GroupException } from './tabs/dados';
 import { HistoricoTab } from './tabs/historico';
+import { PerformanceTab } from './tabs/performance';
 import { TestesTab } from './tabs/testes';
 
 const TABS = [
@@ -20,6 +21,7 @@ const TABS = [
   { key: 'biometricos', label: 'Dados biométricos' },
   { key: 'cronometragem', label: 'Cronometragem' },
   { key: 'testes', label: 'Testes' },
+  { key: 'performance', label: 'Performance' },
   { key: 'historico', label: 'Histórico' },
 ] as const;
 type TabKey = (typeof TABS)[number]['key'];
@@ -108,6 +110,7 @@ export default async function AtletaPage({ params, searchParams }: { params: Pro
         {tab === 'biometricos' && <BiometricosTab id={id} />}
         {tab === 'cronometragem' && <CronometragemTab id={id} />}
         {tab === 'testes' && <TestesTab id={id} />}
+        {tab === 'performance' && <PerformanceTab id={id} />}
         {tab === 'historico' && admin && <HistoricoTab id={id} groupName={groupName} hideValues={anon} />}
       </section>
     </>

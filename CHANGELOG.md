@@ -10,6 +10,10 @@ One entry per sprint (8-minute time box). Newest first.
 - The panel's Treinadores list shows "padrão" under Biometria. Migration `20261222000100` allows `'pattern'` in `profiles.biometric_mode`: applied to production on 2026-12-22 (needed before the new APK, or sign-in on those phones fails).
 - Tests: unit `lock_controller_test` (pattern and code), `pattern_store_test`; widget `pattern_lock_test`; pgTAP `06_alerts_profile`.
 
+## 2026-12-22 · Separador Performance
+
+- App and web panel: **Gráficos de performance** and the **Exportar PDF** button move to a new **Performance** tab on the athlete record (asked by Ricardo: cleaner). The Testes tab keeps only results and assessments. The app bar's PDF icon stays.
+
 ## 2026-12-22 · Gráficos de performance and the performance PDF
 
 - App, athlete record, "Testes" tab: new **Gráficos de performance**, one chart per test with two or more results (every result over time, latest labelled, best below).
