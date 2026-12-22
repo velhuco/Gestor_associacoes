@@ -48,8 +48,9 @@ void main() {
     expect(find.text('2012 · Formação Avançada · Iniciados'), findsOneWidget);
     expect(find.text('Dados biométricos (01/12/2026)'), findsOneWidget);
     expect(find.text('42,5 kg / 152,0 cm'), findsOneWidget);
-    expect(find.text('melhor 0:40,8 (02/11/2026)'), findsOneWidget);
+    expect(find.text('último 0:40,8 (02/11/2026)'), findsOneWidget);
     expect(find.text('83% de presença'), findsOneWidget);
+    expect(find.text('Gráficos de performance'), findsNothing);
     expect(find.text('Contém dados pessoais de um menor. Partilhe apenas com o atleta / encarregado.'), findsOneWidget);
     expect(find.text('Sem dados privados (NIF, morada, emails) nem notas médicas no relatório.'), findsOneWidget);
     expect(f.athletes.privateReads, 0);
@@ -64,7 +65,7 @@ void main() {
     expect(find.text('Época 2026'), findsOneWidget);
     await t.tap(find.text('Últimos 12 meses'));
     await t.pumpAndSettle();
-    expect(find.text('melhor 0:39,5 (20/12/2025)'), findsOneWidget);
+    expect(find.text('último 0:40,8 (02/11/2026)'), findsOneWidget);
     expect(find.text('63% de presença'), findsOneWidget);
 
     await t.tap(find.text('Só biometria'));
@@ -73,6 +74,34 @@ void main() {
     expect(find.text('Testes'), findsNothing);
     expect(find.text('Assiduidade'), findsNothing);
     expect(find.textContaining('presença'), findsNothing);
+  });
+
+  testWidgets('"Performance" shows the full history and the charts, and exports performance-….pdf', (t) async {
+    final (_, share, _) = await open(t);
+    await t.tap(find.text('Performance'));
+    await t.pumpAndSettle();
+    expect(find.text('Relatório de performance · 11/12/2026'), findsOneWidget);
+    expect(find.text('Período'), findsNothing, reason: 'the full history has no period');
+    expect(find.text('Só biometria'), findsNothing);
+    expect(find.text('Histórico de testes'), findsOneWidget);
+    expect(find.text('melhor 0:39,5 (20/12/2025)'), findsOneWidget);
+    expect(find.text('0:41,9'), findsOneWidget);
+    expect(find.text('Gráficos de performance'), findsOneWidget);
+    expect(find.byKey(const Key('report-chart-50 m livres')), findsOneWidget);
+    expect(find.byKey(const Key('report-chart-1000 m')), findsNothing, reason: 'one result is not a chart');
+    expect(find.text('Assiduidade'), findsNothing);
+
+    await t.runAsync(() async {
+      await t.tap(find.text('Partilhar PDF'));
+      await Future<void>.delayed(const Duration(milliseconds: 500));
+    });
+    await t.pumpAndSettle();
+    expect(share.calls.single.$2, 'performance-joao-conceicao-11-12-2026.pdf');
+
+    await t.tap(find.text('Simples'));
+    await t.pumpAndSettle();
+    expect(find.text('Gráficos de performance'), findsNothing);
+    expect(find.text('Período'), findsOneWidget);
   });
 
   testWidgets('"Partilhar PDF" and "Guardar" hand over the PDF with an ASCII file name', (t) async {

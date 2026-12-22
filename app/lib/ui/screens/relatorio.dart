@@ -9,6 +9,7 @@ import '../../report/athlete_report.dart';
 import '../../report/report_loader.dart';
 import '../../util/pt_format.dart';
 import '../theme.dart';
+import '../widgets/evolution_chart.dart';
 
 /// Hands a finished PDF to the system (share sheet, print/save dialog).
 typedef ReportOutput = Future<void> Function(Uint8List bytes, String filename);
@@ -54,6 +55,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
   bool _failed = false, _busy = false;
   ReportPeriod _period = ReportPeriod.season;
   bool _biometricsOnly = false;
+  ReportKind _kind = ReportKind.simple;
 
   @override
   void initState() {
@@ -77,7 +79,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
   }
 
   AthleteReportData _data(ReportInputs i) =>
-      composeReport(i, clubName: _club, today: _loader.today, period: _period, biometricsOnly: _biometricsOnly);
+      composeReport(i, clubName: _club, today: _loader.today, period: _period, biometricsOnly: _kind == ReportKind.simple && _biometricsOnly, kind: _kind);
 
   Future<void> _output(ReportOutput out, {String? done}) async {
     final i = _inputs;
@@ -87,7 +89,7 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
     try {
       final d = _data(i);
       final bytes = await buildAthleteReport(d);
-      await out(bytes, reportFilename(d.firstName, d.lastName, d.generatedOn));
+      await out(bytes, reportFilename(d.firstName, d.lastName, d.generatedOn, kind: d.kind));
       if (done != null) messenger.showSnackBar(SnackBar(content: Text(done)));
     } on Exception {
       messenger.showSnackBar(const SnackBar(content: Text('Não foi possível criar o PDF. Tente de novo.')));
@@ -119,14 +121,26 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
     return Column(children: [
       Expanded(
         child: ListView(padding: const EdgeInsets.all(12), children: [
-          _selector<ReportPeriod>(
-            'Período',
-            _period,
-            {ReportPeriod.season: 'Época $year', ReportPeriod.last12Months: ReportPeriod.last12Months.label},
-            _biometricsOnly ? null : (p) => setState(() => _period = p),
+          _selector<ReportKind>('Tipo', _kind, {for (final k in ReportKind.values) k: k.label}, (k) => setState(() => _kind = k),
+              key: const Key('report-kind')),
+          const SizedBox(height: 4),
+          Text(
+            _kind == ReportKind.simple
+                ? 'Último resultado de cada teste, dados biométricos e assiduidade.'
+                : 'Histórico completo de cada teste com gráficos de performance, e dados biométricos.',
+            style: const TextStyle(color: Brand.mid, fontSize: 12),
           ),
-          const SizedBox(height: 8),
-          _selector<bool>('Incluir', _biometricsOnly, {false: 'Tudo', true: 'Só biometria'}, (b) => setState(() => _biometricsOnly = b)),
+          if (_kind == ReportKind.simple) ...[
+            const SizedBox(height: 8),
+            _selector<ReportPeriod>(
+              'Período',
+              _period,
+              {ReportPeriod.season: 'Época $year', ReportPeriod.last12Months: ReportPeriod.last12Months.label},
+              _biometricsOnly ? null : (p) => setState(() => _period = p),
+            ),
+            const SizedBox(height: 8),
+            _selector<bool>('Incluir', _biometricsOnly, {false: 'Tudo', true: 'Só biometria'}, (b) => setState(() => _biometricsOnly = b)),
+          ],
           const SizedBox(height: 12),
           _ReportPreview(d),
           if (d.minor) ...[
@@ -176,8 +190,8 @@ class _RelatorioScreenState extends State<RelatorioScreen> {
     ]);
   }
 
-  Widget _selector<T>(String label, T value, Map<T, String> options, void Function(T)? onChanged) => Row(children: [
-        SizedBox(width: 64, child: Text(label, style: const TextStyle(color: Brand.mid))),
+  Widget _selector<T>(String label, T value, Map<T, String> options, void Function(T)? onChanged, {Key? key}) => Row(key: key, children: [
+        SizedBox(width: 72, child: Text(label, style: const TextStyle(color: Brand.mid))),
         Expanded(
           child: SegmentedButton<T>(
             showSelectedIcon: false,
@@ -203,7 +217,7 @@ class _ReportPreview extends StatelessWidget {
         padding: const EdgeInsets.all(14),
         child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
           Text(d.clubName, style: const TextStyle(fontWeight: FontWeight.w800, color: Brand.accentDeep, fontSize: 16)),
-          Text('Relatório individual · ${ptDate(d.generatedOn)}', style: const TextStyle(color: Brand.mid, fontSize: 12)),
+          Text('${d.title} · ${ptDate(d.generatedOn)}', style: const TextStyle(color: Brand.mid, fontSize: 12)),
           const SizedBox(height: 10),
           Text(d.name, style: const TextStyle(fontWeight: FontWeight.w800, fontSize: 18)),
           if (subtitle.isNotEmpty) Text(subtitle, style: const TextStyle(color: Brand.mid)),
@@ -224,6 +238,21 @@ class _ReportPreview extends StatelessWidget {
                         Expanded(child: Text(value, textAlign: TextAlign.right, style: const TextStyle(fontWeight: FontWeight.w600))),
                       ]),
               ),
+            if (s.title == testHistoryTitle && d.chartTests.isNotEmpty) ...[
+              const SizedBox(height: 12),
+              const Text(performanceChartsTitle, style: TextStyle(fontWeight: FontWeight.w700, color: Brand.accentDark)),
+              const Divider(height: 8),
+              for (final t in d.chartTests) ...[
+                const SizedBox(height: 6),
+                Text('${t.name} · melhor ${t.best}', style: const TextStyle(fontWeight: FontWeight.w600)),
+                EvolutionChart(
+                  key: Key('report-chart-${t.name}'),
+                  points: [for (final p in t.points) ChartPoint(p.date, p.value)],
+                  latestLabel: t.latest,
+                  height: 110,
+                ),
+              ],
+            ],
           ],
         ]),
       ),

@@ -2,6 +2,14 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-22 · Gráficos de performance and the performance PDF
+
+- App, athlete record, "Testes" tab: new **Gráficos de performance**, one chart per test with two or more results (every result over time, latest labelled, best below).
+- App, "Relatório do atleta": choose the PDF **Tipo**.
+  - **Simples**: as before (period, "Só biometria", biometrics, attendance), but tests now show only the **latest result** of each test.
+  - **Performance**: biometrics plus the **full history** of every test (all results, any date) and the **Gráficos de performance**; no attendance. File `performance-<nome>-<data>.pdf`.
+- Still nothing private in either PDF (no NIF, address, emails, phones, notes or medical notes).
+
 ## 2026-12-15 · Coaches in the web panel
 
 - Coaches can now sign in to the panel, with the same 2-step code as admins (asked by the club).
