@@ -62,6 +62,12 @@
       "better": "lower"
     },
     {
+      "name": "Natação 200m",
+      "segment": "natacao",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
       "name": "Natação 400m",
       "segment": "natacao",
       "unit": "time",
@@ -81,6 +87,12 @@
     },
     {
       "name": "Corrida 400m",
+      "segment": "corrida",
+      "unit": "time",
+      "better": "lower"
+    },
+    {
+      "name": "Corrida 800m",
       "segment": "corrida",
       "unit": "time",
       "better": "lower"

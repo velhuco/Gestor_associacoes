@@ -2,6 +2,10 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-22 · Tests: Natação 200m and Corrida 800m
+
+- Two new standard tests, asked by a coach: **Natação 200m** and **Corrida 800m** (time, lower is better). Added to `clubs/triatlo-viseu.json` and inserted in the Triatlo Viseu database on 2026-12-22, so they already show in "Novo resultado de teste".
+
 ## 2026-12-15 · Coaches in the web panel
 
 - Coaches can now sign in to the panel, with the same 2-step code as admins (asked by the club).
