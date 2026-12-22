@@ -147,6 +147,7 @@ AthleteReportData composeReport(
   required DateTime today,
   required ReportPeriod period,
   required bool biometricsOnly,
+  ReportKind kind = ReportKind.simple,
 }) {
   final day = DateTime(today.year, today.month, today.day);
   final from = periodStart(period, day);
@@ -154,6 +155,10 @@ AthleteReportData composeReport(
     final x = DateTime(d.year, d.month, d.day);
     return !x.isBefore(from) && !x.isAfter(day);
   }
+
+  final performance = kind == ReportKind.performance;
+  // The performance report has the full history of each test, whatever the period.
+  bool testInPeriod(DateTime d) => performance || inPeriod(d);
 
   final ms = i.measurements;
   ReportMeasurements? measurements;
@@ -177,17 +182,29 @@ AthleteReportData composeReport(
   ReportAttendance? attendance;
   if (!biometricsOnly) {
     for (final h in i.tests) {
-      final rs = h.results.where((r) => inPeriod(r.date)).toList()..sort((a, b) => a.date.compareTo(b.date));
+      final rs = h.results.where((r) => testInPeriod(r.date)).toList()..sort((a, b) => a.date.compareTo(b.date));
       if (rs.isEmpty) continue;
       var top = rs.first;
       for (final r in rs) {
         if (h.test.better == BetterDir.lower ? r.value < top.value : r.value > top.value) top = r;
       }
-      tests.add(ReportTestBest(name: h.test.name, best: h.test.format(top.value), date: top.date, results: rs.length));
+      final values = [for (final r in rs) r.value]..sort();
+      tests.add(ReportTestBest(
+        name: h.test.name,
+        best: h.test.format(top.value),
+        date: top.date,
+        results: rs.length,
+        latestDate: rs.last.date,
+        points: [for (final r in rs) ReportValue(r.value, r.date)],
+        pointLabels: [for (final r in rs) h.test.format(r.value)],
+        latest: h.test.format(rs.last.value),
+        lowest: h.test.format(values.first),
+        highest: h.test.format(values.last),
+      ));
     }
     final marks = i.attendance.entries.where((e) => inPeriod(e.day)).toList();
     int n(AttendanceStatus s) => marks.where((e) => e.status == s).length;
-    attendance = ReportAttendance(
+    attendance = performance ? null : ReportAttendance(
       present: n(AttendanceStatus.present),
       absent: n(AttendanceStatus.absent),
       excused: n(AttendanceStatus.excused),
@@ -211,9 +228,10 @@ AthleteReportData composeReport(
     birthYear: dob?.year,
     groupName: i.groupName,
     escalao: i.escalao,
-    periodLabel: periodLabel(period, day),
+    periodLabel: performance ? 'Histórico completo' : periodLabel(period, day),
     biometricsOnly: biometricsOnly,
     minor: minor,
+    kind: kind,
     measurements: measurements,
     tests: tests,
     attendance: attendance,
