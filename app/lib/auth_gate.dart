@@ -8,16 +8,18 @@ import 'package:supabase_flutter/supabase_flutter.dart';
 import 'auth/auth_repository.dart';
 import 'auth/biometrics.dart';
 import 'auth/lock_controller.dart';
+import 'auth/pattern_store.dart';
 import 'auth/session_keeper.dart';
 import 'auth/token_vault.dart';
 import 'config/club_store.dart';
 import 'ui/screens/lock.dart';
 import 'ui/screens/login.dart';
 import 'ui/screens/new_password.dart';
+import 'ui/screens/pattern_setup.dart';
 
 const _vaultModeKey = 'vault_mode';
 
-/// Which screen the signed-in part of the app shows: sign-in, new password, lock, offline retry or home.
+/// Which screen the signed-in part of the app shows: sign-in, pattern setup, new password, lock, offline retry or home.
 class AuthGate extends StatefulWidget {
   const AuthGate({super.key, required this.club, required this.home});
   final ClubConfig club;
@@ -27,10 +29,11 @@ class AuthGate extends StatefulWidget {
   State<AuthGate> createState() => _AuthGateState();
 }
 
-enum _Stage { loading, signIn, newPassword, locked, offline, home }
+enum _Stage { loading, signIn, setPattern, newPassword, locked, offline, home }
 
 class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   final _biometrics = LocalAuthBiometrics();
+  final _pattern = SecurePatternStore();
   late final AuthRepository _repo;
   LockController? _lock;
   _Stage _stage = _Stage.loading;
@@ -61,18 +64,20 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       if (_stage == _Stage.home) _ended();
     }));
     final mode = (await SharedPreferences.getInstance()).getString(_vaultModeKey);
-    if (mode == null) return _show(_Stage.signIn);
-    _useVault(BiometricStrength.values.byName(mode));
+    final known = LockMode.values.where((m) => m.name == mode);
+    if (known.isEmpty) return _show(_Stage.signIn);
+    _useVault(known.first);
     _show(_Stage.locked);
   }
 
-  BiometricStrength? _mode;
-  TokenVault _vaultFor(BiometricStrength s) => SecureTokenVault(s);
+  LockMode? _mode;
+  bool _mustChangePassword = false;
+  TokenVault _vaultFor(LockMode m) => SecureTokenVault(m);
 
-  void _useVault(BiometricStrength s) {
-    _mode = s;
+  void _useVault(LockMode m) {
+    _mode = m;
     _lock?.removeListener(_onLock);
-    _lock = LockController(_vaultFor(s), _biometrics)..addListener(_onLock);
+    _lock = LockController(_vaultFor(m), _biometrics, m == LockMode.pattern ? _pattern : null)..addListener(_onLock);
   }
 
   void _onLock() {
@@ -86,6 +91,18 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
     if (_lock!.state != AppLockState.unlocked) return;
     if (token == null) return _show(_Stage.home); // warm unlock: the session is still in memory
     await _restore(token);
+  }
+
+  /// True when the pattern opened the app.
+  Future<bool> _unlockWithPattern(List<int> dots) async {
+    final token = await _lock!.unlockWithPattern(dots);
+    if (_lock!.state != AppLockState.unlocked) return false;
+    if (token == null) {
+      _show(_Stage.home);
+    } else {
+      await _restore(token);
+    }
+    return true;
   }
 
   Future<void> _restore(String token) async {
@@ -105,18 +122,25 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
   Future<void> _signIn(String email, String password) async {
     final res = await _repo.signIn(email, password);
     final keeper = SessionKeeper(_biometrics, _vaultFor, _repo, (await PackageInfo.fromPlatform()).version);
-    final TokenVault vault;
-    try {
-      vault = await keeper.saveAfterSignIn(res.refreshToken);
-    } on NoBiometricsException {
-      await _repo.signOut();
-      return _toSignIn(noBiometricsMessage);
-    }
-    await (await SharedPreferences.getInstance()).setString(_vaultModeKey, vault.strength.name);
-    _useVault(vault.strength);
-    _lock!.signedIn();
+    final vault = await keeper.saveAfterSignIn(res.refreshToken);
+    _useVault(vault.mode);
+    _mustChangePassword = res.mustChangePassword;
     _message = null;
-    _show(res.mustChangePassword ? _Stage.newPassword : _Stage.home);
+    // No fingerprint or face: the coach draws the app's pattern first. The mode is saved only
+    // once the pattern is, so an app closed half-way through starts again at sign-in.
+    if (vault.mode == LockMode.pattern) return _show(_Stage.setPattern);
+    await _signedIn();
+  }
+
+  Future<void> _savePattern(List<int> dots) async {
+    await _pattern.save(dots);
+    await _signedIn();
+  }
+
+  Future<void> _signedIn() async {
+    await (await SharedPreferences.getInstance()).setString(_vaultModeKey, _mode!.name);
+    _lock!.signedIn();
+    _show(_mustChangePassword ? _Stage.newPassword : _Stage.home);
   }
 
   Future<void> _changePassword(String p) async {
@@ -167,7 +191,14 @@ class _AuthGateState extends State<AuthGate> with WidgetsBindingObserver {
       _Stage.loading => const Scaffold(body: Center(child: CircularProgressIndicator())),
       _Stage.signIn => LoginScreen(clubName: widget.club.name, message: _message, onSignIn: _signIn),
       _Stage.newPassword => NewPasswordScreen(onSave: _changePassword),
-      _Stage.locked => LockScreen(clubName: widget.club.name, onUnlock: _unlock, onSignOut: _signOut),
+      _Stage.setPattern => PatternSetupScreen(onSave: _savePattern, onCancel: _signOut),
+      _Stage.locked => LockScreen(
+          clubName: widget.club.name,
+          onUnlock: _unlock,
+          onSignOut: _signOut,
+          onPattern: _mode == LockMode.pattern ? _unlockWithPattern : null,
+          patternTriesLeft: _mode == LockMode.pattern ? _lock!.patternTriesLeft : null,
+        ),
       _Stage.offline => Scaffold(
           body: SafeArea(
             child: Padding(

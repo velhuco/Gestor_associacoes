@@ -1,21 +1,24 @@
 import 'package:material_ui/material_ui.dart';
 import 'biometrics.dart';
+import 'pattern_store.dart';
 import 'token_vault.dart';
 
 enum AppLockState { locked, unlocking, unlocked, signedOut }
 
 const lockAfter = Duration(minutes: 5);
 const maxFailures = 5;
-const noBiometricsMessage = 'Ative a impressão digital ou o rosto no telemóvel para usar a aplicação.';
+const biometricsGoneMessage = 'A impressão digital ou o rosto deixou de estar ativo neste telemóvel. Entre de novo.';
 const sessionEndedMessage = 'A sua sessão terminou. Entre de novo.';
 const tooManyFailuresMessage = 'Demasiadas tentativas. Entre com o email e a palavra-passe.';
 
 /// Starts locked on every cold start, so an app killed during the prompt reopens locked.
+/// A biometric phone unlocks with [unlock]; a phone without biometrics with [unlockWithPattern].
 class LockController extends ChangeNotifier {
-  LockController(this._vault, this._biometrics);
+  LockController(this._vault, this._biometrics, [this._pattern]);
 
   final TokenVault _vault;
   final Biometrics _biometrics;
+  final PatternStore? _pattern;
   AppLockState _state = AppLockState.locked;
   String? _message;
   int _failures = 0;
@@ -23,18 +26,24 @@ class LockController extends ChangeNotifier {
 
   AppLockState get state => _state;
   String? get message => _message;
+  LockMode get mode => _vault.mode;
 
-  /// Returns the refresh token on the first unlock of this process, so the session can be restored.
+  /// Wrong patterns left before the app asks for the email and password again.
+  Future<int> patternTriesLeft() async => maxFailures - (await _pattern?.failures() ?? 0);
+
+  /// Biometric unlock. Returns the refresh token on the first unlock of this process,
+  /// so the session can be restored.
   Future<String?> unlock() async {
+    if (_vault.mode == LockMode.pattern) return null; // the lock screen draws the pattern instead
     if (_state == AppLockState.unlocking || _state == AppLockState.signedOut) return null;
     if (await _biometrics.strength() == BiometricStrength.none) {
-      await _signOut(noBiometricsMessage);
+      await _signOut(biometricsGoneMessage);
       return null;
     }
     _set(AppLockState.unlocking);
     String? token;
     bool ok;
-    if (!_tokenRead && _vault.strength == BiometricStrength.strong) {
+    if (!_tokenRead && _vault.mode == LockMode.strong) {
       token = await _vault.read(); // the Keystore / Keychain prompt is the biometric check
       ok = token != null;
     } else {
@@ -56,6 +65,43 @@ class LockController extends ChangeNotifier {
       }
       return null;
     }
+    return _unlocked(token);
+  }
+
+  /// Pattern unlock. The count of wrong patterns is kept on the phone, so closing the app
+  /// does not reset it. Returns the refresh token as [unlock] does.
+  Future<String?> unlockWithPattern(List<int> dots) async {
+    final store = _pattern;
+    if (store == null || _vault.mode != LockMode.pattern) return null;
+    if (_state == AppLockState.unlocking || _state == AppLockState.signedOut) return null;
+    _set(AppLockState.unlocking);
+    if (!await store.isSet()) {
+      await _signOut(sessionEndedMessage);
+      return null;
+    }
+    if (!await store.matches(dots)) {
+      final n = await store.failures() + 1;
+      await store.setFailures(n);
+      if (n >= maxFailures) {
+        await _signOut(tooManyFailuresMessage);
+      } else {
+        _set(AppLockState.locked);
+      }
+      return null;
+    }
+    await store.setFailures(0);
+    String? token;
+    if (!_tokenRead) {
+      token = await _vault.read();
+      if (token == null) {
+        await _signOut(sessionEndedMessage);
+        return null;
+      }
+    }
+    return _unlocked(token);
+  }
+
+  String? _unlocked(String? token) {
     _failures = 0;
     _tokenRead = true;
     _message = null;
@@ -82,6 +128,7 @@ class LockController extends ChangeNotifier {
 
   Future<void> _signOut(String? message) async {
     await _vault.clear();
+    await _pattern?.clear();
     _tokenRead = false;
     _failures = 0;
     _message = message;

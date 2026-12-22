@@ -2,6 +2,14 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-22 · App: pattern lock for phones without biometrics
+
+- Some coaches' phones have no fingerprint or face unlock, so the app refused to keep them signed in. Now the app checks the phone at sign-in: with biometrics it works as before; without, the coach draws an unlock pattern (5+ dots, twice) just for this app.
+- The pattern is asked on every open and after 5 minutes away, works offline, and 5 wrong patterns (counted across app restarts) send the coach back to email and password. Only a salted PBKDF2 hash is kept on the phone.
+- Chosen over a code from the authenticator app because that check needs the internet (Supabase verifies it), and coaches open the app at the pool with no signal; also not every coach has set up the authenticator.
+- The panel's Treinadores list shows "padrão" under Biometria. Migration `20261222000100` allows `'pattern'` in `profiles.biometric_mode`: **apply it before installing the new APK**, or sign-in on those phones fails.
+- Tests: unit `lock_controller_test` (pattern group), `pattern_store_test`; widget `pattern_lock_test`; pgTAP `06_alerts_profile`.
+
 ## 2026-12-15 · Coaches in the web panel
 
 - Coaches can now sign in to the panel, with the same 2-step code as admins (asked by the club).
