@@ -62,6 +62,9 @@ the club's key, uploads it to the public Storage bucket `releases` and points `a
    - variable `ANDROID_CERT_SHA256` = the fingerprint from step 1 (the workflow refuses any other certificate).
 3. Delete `keystore.b64`. Never commit the keystore or `app/android/key.properties` (both are git-ignored).
 
+The release APK is built for **arm64 only** (`--target-platform android-arm64`): a universal APK is over the
+50 MB upload limit of the Supabase free plan. 32-bit-only phones (rare, very cheap Android Go models) cannot install it.
+
 **Each release**
 
 1. Raise `version:` in `app/pubspec.yaml` (e.g. `0.2.0+2`: the number after `+` must go up every time).
