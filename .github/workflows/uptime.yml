@@ -1,0 +1,46 @@
+name: uptime
+# Free availability check for the production panel and database, every 30 minutes.
+# A failed run makes GitHub email the repository's admins (Settings → Notifications → Actions: "failed workflows").
+# The database call also counts as activity, so a free-plan Supabase project is not paused for inactivity.
+# Variables (Settings → Secrets and variables → Actions → Variables): PROD_PANEL_URL, PROD_SUPABASE_URL,
+# PROD_SUPABASE_PUBLISHABLE_KEY (the public key the panel already ships, not the service-role key).
+on:
+  schedule:
+    - cron: "*/30 * * * *"
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    if: ${{ vars.PROD_PANEL_URL != '' }}
+    timeout-minutes: 5
+    env:
+      PANEL: ${{ vars.PROD_PANEL_URL }}
+      SB_URL: ${{ vars.PROD_SUPABASE_URL }}
+      SB_KEY: ${{ vars.PROD_SUPABASE_PUBLISHABLE_KEY }}
+    steps:
+      - name: Panel sign-in page answers
+        run: |
+          set -euo pipefail
+          code=$(curl -sS -o /dev/null -w '%{http_code}' --retry 2 --retry-delay 20 --max-time 30 "$PANEL/entrar")
+          echo "panel /entrar: $code"
+          test "$code" = 200
+      - name: Supabase Auth is healthy
+        if: ${{ env.SB_URL != '' }}
+        run: |
+          set -euo pipefail
+          curl -fsS --retry 2 --retry-delay 20 --max-time 30 -H "apikey: $SB_KEY" "$SB_URL/auth/v1/health"
+      - name: Supabase REST answers and refuses anonymous reads
+        if: ${{ env.SB_URL != '' }}
+        run: |
+          set -euo pipefail
+          # Anonymous visitors have no table rights, so 401/403 (or an empty list) proves the API is up and locked.
+          code=$(curl -sS -o body.txt -w '%{http_code}' --retry 2 --retry-delay 20 --max-time 30 \
+            -H "apikey: $SB_KEY" "$SB_URL/rest/v1/athletes?select=id&limit=1")
+          echo "rest athletes (anon): $code"
+          case "$code" in
+            401|403) ;;
+            200) test "$(tr -d '[:space:]' < body.txt)" = "[]" || { echo "::error::Anonymous read returned athlete rows"; exit 1; } ;;
+            *) echo "::error::Unexpected status $code"; exit 1 ;;
+          esac

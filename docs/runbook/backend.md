@@ -73,7 +73,7 @@ Transfer the Supabase project to the club's organisation (Project settings → T
 
 | Club | Project | Region | Status |
 |---|---|---|---|
-| Triatlo Viseu (staging) | `kmbeiblxrlvuedkepndz` | eu-central-1 | Schema + functions + Vault + club config done 2026-12-11; migrations to `20261212000700` and export-xlsx v3 deployed 2026-12-11; test APKs at `releases/gestor-atletas-0.1.0-teste.apk` and `releases/gestor-atletas-0.1.1-teste.apk` (2026-12-15, readable tabs; debug-signed, same key, installs over 0.1.0); panel on Vercel at https://gestorassociacoes.vercel.app (production branch `feat/members-and-profile`, root `web`); first admin created and 38 members loaded from the club list 2026-12-11 |
+| Triatlo Viseu (**production** since 2026-12-16, formerly staging; see go-live.md) | `kmbeiblxrlvuedkepndz` | eu-central-1 | Schema + functions + Vault + club config done 2026-12-11; migrations to `20261212000700` and export-xlsx v3 deployed 2026-12-11; test APKs at `releases/gestor-atletas-0.1.0-teste.apk` and `releases/gestor-atletas-0.1.1-teste.apk` (2026-12-15, readable tabs; debug-signed, same key, installs over 0.1.0); panel on Vercel at https://gestorassociacoes.vercel.app (production branch `feat/members-and-profile`, root `web`); first admin created and 38 members loaded from the club list 2026-12-11 |
 
 ## Local development
 

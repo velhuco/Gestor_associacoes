@@ -59,7 +59,7 @@ class ExportPayload {
 class ExportAccount {
   const ExportAccount({required this.name, this.biometricMode});
   final String name;
-  final String? biometricMode; // 'strong' | 'weak' | null
+  final String? biometricMode; // 'strong' | 'weak' | 'pattern' | null
 }
 
 abstract class ExportsSource {

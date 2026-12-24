@@ -26,7 +26,7 @@ Deno.test("provisions Triatlo Viseu and the first admin", opts, async () => {
   const out = await run(cfgPath);
   assertEquals(out.code, 0, new TextDecoder().decode(out.stderr));
   const { data: cs } = await db.from("club_settings").select("club_name, group_mode, primary_color, default_group_id").single();
-  assertEquals([cs!.club_name, cs!.group_mode, cs!.primary_color], ["Triatlo Viseu", "open", "#4a9b2f"]);
+  assertEquals([cs!.club_name, cs!.group_mode, cs!.primary_color], ["Triatlo Viseu", "open", "#98c43b"]);
   const c = await counts();
   assertEquals(c, { groups: 4, rules: 4, seasons: 1, admins: 1, tests: 5 });
   const anon = createClient(URL, ANON, { auth: { persistSession: false } });

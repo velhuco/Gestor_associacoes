@@ -1,7 +1,7 @@
 name: gestor_atletas
 description: "Gestor de Atletas: app dos treinadores (iPhone e Android)."
 publish_to: 'none'
-version: 0.1.1+2
+version: 1.0.2+5
 
 environment:
   sdk: ^3.14.3
@@ -9,6 +9,7 @@ environment:
 dependencies:
   flutter:
     sdk: flutter
+  crypto: ^3.0.8
   flutter_secure_storage: ^11.2.0
   local_auth: ^3.0.3
   material_ui: ^1.1.0

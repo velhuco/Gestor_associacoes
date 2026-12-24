@@ -163,7 +163,7 @@ class _ExportarScreenState extends State<ExportarScreen> {
               padding: const EdgeInsets.all(12),
               child: Column(children: [
                 _kv('Sessão', _account?.name ?? '…'),
-                _kv('Biometria', switch (_account?.biometricMode) { 'strong' => 'forte', 'weak' => 'fraca', _ => '—' }),
+                _kv('Biometria', switch (_account?.biometricMode) { 'strong' => 'forte', 'weak' => 'fraca', 'pattern' => 'padrão', _ => '—' }),
                 _kv('Versão', _version ?? '…'),
               ]),
             ),

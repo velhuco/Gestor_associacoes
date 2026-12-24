@@ -92,3 +92,24 @@ test('a coach adds and corrects a measurement', async () => {
   await page.getByRole('dialog').getByRole('button', { name: 'Guardar' }).click();
   await expect(page.getByRole('row').filter({ hasText: '01/12/2026' })).toContainText('39,0');
 });
+
+test('a coach records a race and an assessment', async () => {
+  await page.goto(`/atletas/${athleteId}?tab=cronometragem`);
+  await page.getByRole('button', { name: '+ Novo resultado' }).click();
+  let dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Prova').fill(`Duatlo ${tag}`);
+  await dialog.getByLabel('Data').fill('2026-12-06');
+  await dialog.getByLabel('Tempo final').fill('31:05');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('row').filter({ hasText: `Duatlo ${tag}` })).toContainText('31:05');
+
+  await page.goto(`/atletas/${athleteId}?tab=testes`);
+  await page.getByRole('button', { name: '+ Nova avaliação' }).click();
+  dialog = page.getByRole('dialog');
+  await dialog.getByLabel('Segmento').selectOption({ label: 'Corrida' });
+  await dialog.getByLabel('Avaliação (1 a 5)').selectOption('4');
+  await dialog.getByRole('button', { name: 'Guardar' }).click();
+  await expect(dialog).toBeHidden();
+  await expect(page.getByRole('row').filter({ hasText: 'Corrida' })).toContainText('4/5');
+});

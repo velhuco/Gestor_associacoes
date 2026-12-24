@@ -3,6 +3,7 @@ import 'package:material_ui/material_ui.dart';
 import 'package:gestor_atletas/data/tests_repository.dart';
 import 'package:gestor_atletas/ui/screens/atleta/testes_tab.dart';
 import 'package:gestor_atletas/ui/screens/comparacao_grupo.dart';
+import 'package:gestor_atletas/ui/widgets/evolution_chart.dart';
 import 'package:supabase_flutter/supabase_flutter.dart';
 
 import '../fakes/fake_tests_source.dart';
@@ -38,7 +39,7 @@ Future<void> open(WidgetTester t, FakeTestsSource src) async {
 void main() {
   testWidgets('latest and best per test, "Recorde pessoal" only when the latest is the best', (t) async {
     await open(t, sample());
-    expect(find.text('50 m livres'), findsOneWidget);
+    expect(find.descendant(of: find.byKey(const Key('test-t1')), matching: find.text('50 m livres')), findsOneWidget);
     expect(find.text('Último 0:40,8 · 01/11/2026'), findsOneWidget);
     expect(find.text('Melhor 0:40,8'), findsOneWidget);
     expect(find.text('Último 2,9 m · 01/11/2026'), findsOneWidget);
@@ -46,6 +47,12 @@ void main() {
     expect(find.text('Recorde pessoal'), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('test-t1')), matching: find.text('Recorde pessoal')), findsOneWidget);
     expect(find.descendant(of: find.byKey(const Key('test-t2')), matching: find.text('Recorde pessoal')), findsNothing);
+  });
+
+  testWidgets('no charts here: they are on the Performance tab', (t) async {
+    await open(t, sample());
+    expect(find.text('Gráficos de performance'), findsNothing);
+    expect(find.byType(EvolutionChart), findsNothing);
   });
 
   testWidgets('assessments: latest per segment, and only scores 1 to 5 can be given', (t) async {

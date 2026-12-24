@@ -62,6 +62,9 @@ the club's key, uploads it to the public Storage bucket `releases` and points `a
    - variable `ANDROID_CERT_SHA256` = the fingerprint from step 1 (the workflow refuses any other certificate).
 3. Delete `keystore.b64`. Never commit the keystore or `app/android/key.properties` (both are git-ignored).
 
+The release APK is built for **arm64 only** (`--target-platform android-arm64`): a universal APK is over the
+50 MB upload limit of the Supabase free plan. 32-bit-only phones (rare, very cheap Android Go models) cannot install it.
+
 **Each release**
 
 1. Raise `version:` in `app/pubspec.yaml` (e.g. `0.2.0+2`: the number after `+` must go up every time).
@@ -112,7 +115,11 @@ phone model, OS version and result next to each line.
 | 4 | Leave the app in the background for 4 minutes, return | Still unlocked |
 | 5 | Leave it for 6 minutes, return | Locked, biometric prompt |
 | 6 | Fail the biometric 5 times | Back to email + password |
-| 7 | Remove all enrolled fingerprints/faces on the phone, reopen | "Sign in again" path, no access |
+| 7 | Remove all enrolled fingerprints/faces on the phone, reopen | "Sign in again" path, no access; signing in again asks for a pattern |
+| 7a | On a phone with no fingerprint or face: sign in | Draw a pattern of 5+ dots twice; then add the app to the authenticator ("Abrir na app autenticadora" or copy the key) and type its code; the app opens; the panel shows "padrão" under Biometria. A coach who already uses the panel skips the authenticator step |
+| 7b | Same phone, online: close and reopen | Asks for the authenticator code, no pattern, no biometric prompt; the right code opens the app |
+| 7c | Same phone, airplane mode: close and reopen | Asks for the pattern; the right pattern opens the app |
+| 7d | Same phone: 5 wrong codes or patterns in total, closing the app between tries | Back to email + password after the fifth, not later |
 | 8 | Admin revokes the coach's sessions in the panel (Treinadores → Repor palavra-passe or Desativar) | "A sua sessão terminou. Entre de novo." at the next action |
 | 9 | Airplane mode at the pool: mark attendance, save | "Por enviar (sem rede)"; marks kept after closing the app |
 | 10 | Back online, open Semana | Marks sent; the panel shows them |
@@ -127,7 +134,8 @@ phone model, OS version and result next to each line.
 - The refresh token is the only thing kept on the phone, in `flutter_secure_storage`; Supabase's own session storage is switched off.
   - **Strong** phones (Android Class 3, Face ID / Touch ID): the token is encrypted with a key that only a strong biometric opens, once per app process. The device PIN is refused.
   - **Weak** phones (Android Class 2): encrypted storage, with the biometric prompt as the gate.
-  - No biometric enrolled: the app will not keep a session ("Ative a impressão digital ou o rosto no telemóvel…").
+  - **Phones without fingerprint or face** (mode `pattern`): after sign-in the coach draws a pattern of 5 or more dots, just for this app, twice, then adds the app to their authenticator app (the same Supabase TOTP factor the web panel uses; a coach who already has one skips this). To unlock, the app first checks that the backend answers (`/auth/v1/health`, 3 s): if it does, it asks for the authenticator code, which Supabase checks; if not, it asks for the pattern. The token is in encrypted storage with the code or pattern as the gate; only a salted PBKDF2 hash of the pattern is kept. Wrong codes and patterns count together, on the phone, so closing the app does not reset the count. "Esqueci-me do padrão" goes back to email and password.
+  - Biometrics removed from a biometric phone: signed out ("A impressão digital ou o rosto deixou de estar ativo…"); the next sign-in picks the pattern.
 - The app locks on every cold start and after 5 minutes in the background. 5 failed attempts send the coach back to email and password.
 - A session revoked from the panel sends the app to sign-in with "A sua sessão terminou. Entre de novo."
 - Android needs version 9 (API 28) or later; backups of app data are off.

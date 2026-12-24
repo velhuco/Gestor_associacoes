@@ -2,9 +2,50 @@
 
 One entry per sprint (8-minute time box). Newest first.
 
+## 2026-12-23 · App 1.0.2 (Android)
+
+- New Android release with the Performance tab (Gráficos de performance, PDF Simples / Performance) and the unlock for phones without biometrics (Authenticator code online, pattern offline).
+- Brings the 1.0.0/1.0.1 release commits (arm64-only APK, go-live prep of 16 Dec) onto main, where they had never been merged.
+## 2026-12-22 · App: phones without biometrics (Authenticator code online, pattern offline)
+
+- Some coaches' phones have no fingerprint or face unlock, so the app refused to keep them signed in. Now the app checks the phone at sign-in: with biometrics it works as before; without, the coach draws an unlock pattern (5+ dots, twice) and adds the app to their authenticator app. Coaches who already use the panel's 2-step code skip that step: the same entry works.
+- To unlock, the app checks whether the backend answers (Ricardo's choice, 2026-12-22). Online: the 6-digit authenticator code, checked by Supabase. Offline (e.g. at the pool): the pattern. If the connection drops while checking a code, the pattern takes over.
+- Asked on every open and after 5 minutes away. 5 wrong codes or patterns in total, counted across app restarts, send the coach back to email and password. Only a salted PBKDF2 hash of the pattern is kept.
+- The panel's Treinadores list shows "padrão" under Biometria. Migration `20261222000100` allows `'pattern'` in `profiles.biometric_mode`: applied to production on 2026-12-22 (needed before the new APK, or sign-in on those phones fails).
+- Tests: unit `lock_controller_test` (pattern and code), `pattern_store_test`; widget `pattern_lock_test`; pgTAP `06_alerts_profile`.
+
+## 2026-12-22 · Separador Performance
+
+- App and web panel: **Gráficos de performance** and the **Exportar PDF** button move to a new **Performance** tab on the athlete record (asked by Ricardo: cleaner). The Testes tab keeps only results and assessments. The app bar's PDF icon stays.
+
+## 2026-12-22 · Gráficos de performance and the performance PDF
+
+- App, athlete record, "Testes" tab: new **Gráficos de performance**, one chart per test with two or more results (every result over time, latest labelled, best below).
+- App, "Relatório do atleta": choose the PDF **Tipo**.
+  - **Simples**: as before (period, "Só biometria", biometrics, attendance), but tests now show only the **latest result** of each test.
+  - **Performance**: biometrics plus the **full history** of every test (all results, any date) and the **Gráficos de performance**; no attendance. File `performance-<nome>-<data>.pdf`.
+- Web panel, same features: **Gráficos de performance** on the athlete's "Testes" tab, and an **Exportar PDF** button that opens the report (Tipo Simples / Performance, same content as the app) with "Guardar PDF / Imprimir" (the browser's save as PDF).
+- Still nothing private in either PDF (no NIF, address, emails, phones, notes or medical notes).
+
 ## 2026-12-22 · Tests: Natação 200m and Corrida 800m
 
 - Two new standard tests, asked by a coach: **Natação 200m** and **Corrida 800m** (time, lower is better). Added to `clubs/triatlo-viseu.json` and inserted in the Triatlo Viseu database on 2026-12-22, so they already show in "Novo resultado de teste".
+
+## 2026-12-18 · Race results, test results and assessments in the panel
+
+- Asked by a coach: **Cronometragem** has "+ Novo resultado" (event, date, distance, category, final and split times, overall and category position, notes), and **Testes** has "+ Novo resultado" (a test from the catalogue, date, value) and "+ Nova avaliação" (segment, 1 to 5, comment). Every row has **Corrigir** and **Eliminar** (with a confirmation).
+- Times are read like the app and SQL `parse_test_value` ("1:05,3", "65.3", "1:02:03"; seconds or minutes from 60 refused). A test value is checked on the server against the unit of the chosen test. Dates cannot be in the future.
+- Admins and coaches; RLS (`rr_write`, `tr_write`, `as_write`) decides which athletes, and the audit triggers log every change. New tests for the catalogue are still created in the app.
+- Tests: unit `results.test.ts`; e2e in `atleta.spec.ts` (race; test result and assessment) and `treinador.spec.ts` (a coach records a race and an assessment).
+
+## 2026-12-16 · Go-live preparation (web + Android, target 18 Dec)
+
+- The former staging project is now production (free plan allows two projects). Its data is real and is kept.
+- Club decisions recorded and applied: Iniciação 2 is 9–11, alavanca entered by hand, logo green `#98c43b`, postcodes `xxxx-xxx` (unknown ones `3500-000`), holidays cancelled session by session for now.
+- Sessions: access tokens now last 15 minutes (was 1 hour), so a deactivated coach loses access sooner. The app and the panel renew them silently.
+- Dashboard: "Atenção a exportações" when someone exports more than 3 times in 24 hours or between 23:00 and 07:00 Lisbon, with a link to that person's change log. Unit tests in `export-alerts.test.ts`.
+- Free uptime check every 30 minutes (`uptime.yml`): panel, Supabase Auth, and that anonymous reads are still refused. It also keeps the free project from pausing.
+- Guides in pt-PT: `docs/club/guia-do-treinador.md` and `docs/club/guia-do-administrador.md`. Launch checklist: `docs/runbook/go-live.md`.
 
 ## 2026-12-15 · Coaches in the web panel
 

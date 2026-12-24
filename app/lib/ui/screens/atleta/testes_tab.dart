@@ -11,7 +11,7 @@ import '../comparacao_grupo.dart';
 String _segment(String s) => s == 'outro' ? 'Outro' : segmentLabel(s);
 
 /// "Testes" tab of the athlete record: results per test (latest, best, history), coach assessments 1–5,
-/// and the way into the group comparison.
+/// and the way into the group comparison. The charts are on the "Performance" tab.
 class TestesTab extends StatefulWidget {
   const TestesTab({super.key, required this.athleteId, required this.client, this.repo});
   final String athleteId;
