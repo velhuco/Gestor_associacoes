@@ -55,7 +55,11 @@ jobs:
       - name: Signed release APK
         env:
           REQUIRE_RELEASE_SIGNING: 'true'
-        run: flutter build apk --release
+        # arm64 only: a universal APK (arm, arm64, x86_64) is over the 50 MB upload limit of the Supabase free plan.
+        # Every phone that meets the app's minimum (Android 9) and the coaches use is 64-bit ARM.
+        run: |
+          flutter build apk --release --target-platform android-arm64
+          ls -l build/app/outputs/flutter-apk/app-release.apk
       - name: Check the signature is the club's key, not the debug key
         env:
           EXPECTED_CERT_SHA256: ${{ vars.ANDROID_CERT_SHA256 }}

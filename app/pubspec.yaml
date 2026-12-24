@@ -1,7 +1,7 @@
 name: gestor_atletas
 description: "Gestor de Atletas: app dos treinadores (iPhone e Android)."
 publish_to: 'none'
-version: 0.1.1+2
+version: 1.0.2+5
 
 environment:
   sdk: ^3.14.3

@@ -3,6 +3,7 @@ import { Card } from '@/components/ui/Card';
 import { getAdminContext } from '@/lib/auth';
 import { daysUntil, lisbonToday, ptDate, ptDateTime } from '@/lib/format';
 import { createServerClient } from '@/lib/supabase/server';
+import { EXPORTS_PER_DAY_LIMIT, exportAlerts } from '@/lib/export-alerts';
 
 const DOC_LABEL: Record<string, string> = { licence: 'Licença FTP', medical: 'Exame médico (EMD)' };
 
@@ -11,13 +12,18 @@ type Alert = { athlete_id: string; group_id: string; athlete_name: string; kind:
 export default async function PainelPage() {
   const ctx = await getAdminContext();
   const sb = await createServerClient();
-  const [groupsRes, athletesRes, alertsRes, exportRes, weeklyRes] = await Promise.all([
+  const since = new Date(Date.now() - 86_400_000).toISOString();
+  const [groupsRes, athletesRes, alertsRes, exportRes, weeklyRes, recentExportsRes, profilesRes] = await Promise.all([
     sb.from('groups').select('id, name').eq('active', true).order('sort_order'),
     sb.from('athletes').select('group_id, is_member, in_school').neq('status', 'inactive'),
     sb.from('v_expiry_alerts').select('athlete_id, group_id, athlete_name, kind, expiry_date, state').order('expiry_date'),
     sb.from('audit_log').select('at').eq('action', 'export').is('details->>mode', null).order('at', { ascending: false }).limit(1),
     sb.storage.from('exports').list('weekly', { limit: 1, sortBy: { column: 'name', order: 'desc' } }),
+    sb.from('audit_log').select('at, actor').eq('action', 'export').gte('at', since).not('actor', 'is', null),
+    sb.from('profiles').select('id, full_name, email'),
   ]);
+  const exportFlags = exportAlerts(recentExportsRes.data ?? []);
+  const who = new Map((profilesRes.data ?? []).map((p) => [p.id as string, (p.full_name || p.email) as string]));
 
   const groups = groupsRes.data ?? [];
   const athletes = athletesRes.data ?? [];
@@ -40,6 +46,22 @@ export default async function PainelPage() {
         <span className="muted">Modo de grupos: <b>{ctx.groupMode === 'open' ? 'aberto' : 'por grupo'}</b></span>
       </div>
       {failed && <p className="error">Não foi possível carregar todos os dados. Recarregue a página.</p>}
+      {exportFlags.length > 0 && (
+        <div className="error" role="alert" data-testid="export-alert">
+          <b>Atenção a exportações (últimas 24 h):</b>
+          <ul style={{ margin: '4px 0 0' }}>
+            {exportFlags.map((f) => (
+              <li key={f.actor}>
+                {who.get(f.actor) ?? 'Utilizador desconhecido'}: {f.count} {f.count === 1 ? 'exportação' : 'exportações'}
+                {f.reasons.includes('many') && ` (mais de ${EXPORTS_PER_DAY_LIMIT} por dia)`}
+                {f.reasons.includes('off_hours') && `, ${f.offHours} fora do horário 07:00–23:00`}
+                {' · '}<Link href={`/registo?pessoa=${f.actor}`}>ver registo</Link>
+              </li>
+            ))}
+          </ul>
+          <small>Os ficheiros exportados têm dados pessoais de menores. Se não reconhece esta atividade, desative a conta em Treinadores e grupos.</small>
+        </div>
+      )}
 
       <div className="grid g4">
         {groups.map((g) => (
