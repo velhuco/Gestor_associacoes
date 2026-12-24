@@ -27,6 +27,10 @@ One entry per sprint (8-minute time box). Newest first.
 - Web panel, same features: **Gráficos de performance** on the athlete's "Testes" tab, and an **Exportar PDF** button that opens the report (Tipo Simples / Performance, same content as the app) with "Guardar PDF / Imprimir" (the browser's save as PDF).
 - Still nothing private in either PDF (no NIF, address, emails, phones, notes or medical notes).
 
+## 2026-12-22 · Tests: Natação 200m and Corrida 800m
+
+- Two new standard tests, asked by a coach: **Natação 200m** and **Corrida 800m** (time, lower is better). Added to `clubs/triatlo-viseu.json` and inserted in the Triatlo Viseu database on 2026-12-22, so they already show in "Novo resultado de teste".
+
 ## 2026-12-18 · Race results, test results and assessments in the panel
 
 - Asked by a coach: **Cronometragem** has "+ Novo resultado" (event, date, distance, category, final and split times, overall and category position, notes), and **Testes** has "+ Novo resultado" (a test from the catalogue, date, value) and "+ Nova avaliação" (segment, 1 to 5, comment). Every row has **Corrigir** and **Eliminar** (with a confirmation).
